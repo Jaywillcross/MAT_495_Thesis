@@ -1,0 +1,17 @@
+oct 17 --------
+I had a new idea and didnt implement anything below
+
+I tried testing out more powers for velocities to see if they worked 
+( still on the circle)
+My results are that it seems like odd powers work, and **3 is special for
+some reason because its the only one (testing 1-13) that remained unchanged.
+
+oct 12 --------
+finally getting to drivas's point that my "analytic correction" does not work
+in general
+today I tested that on a velocity like y = sin**2 s, x = cos**2 s for a circle
+like x = cos s, y = sin s. And it didn't work, the v_s worked, but the 
+velocity ended up as discontinuous since it didnt meet the periodic boundary
+condition
+
+i want to improve the check intersection algorithm to get faster sims
