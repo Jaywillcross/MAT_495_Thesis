@@ -7,6 +7,8 @@ Edited:     08/18/2024
 """
 
 # ----------
+from parameters import delta_s, delta_t, N, nu
+
 # Import libraries
 import numpy as np
 from numpy.linalg import norm
@@ -20,7 +22,8 @@ import sympy.vector as vt
 
 # FFMpegWriter is needed for FuncAnimation.save to save a file at all
 from time import perf_counter
-from multiprocessing import Pool
+from multiprocessing import Pool, set_start_method
+import os
 
 # Debug plot ------------------------------------------------------------------
 
@@ -589,6 +592,7 @@ def get_cusp_coordinates(i, processes, N_limit, time_steps_per_frame):
         np.max(np.nonzero(np.linalg.norm(r, axis=0)), axis=1)[1] + (i - 1) * N_limit
     )
 
+    cusp_finding_start_time = perf_counter()
     with Pool(processes=processes) as p:
         cusp_coordinates = np.array(
             p.map(
@@ -599,6 +603,8 @@ def get_cusp_coordinates(i, processes, N_limit, time_steps_per_frame):
                 ],
             )
         ).T
+    
+    print(f"Total time for finding the intersections : {perf_counter()-cusp_finding_start_time}")
     return cusp_coordinates
 
 
@@ -989,3 +995,16 @@ def run_tension_test(tension, tension_prev, frame, regularizations):
         return 1
 
     return 0
+
+def change_directory():
+    try:
+        cwd = os.getcwd()
+        directory = os.path.join(
+                cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
+        )
+        os.mkdir(directory)
+    except FileExistsError:
+        pass
+    finally:
+        os.chdir(directory)
+        print(f"Working in {os.getcwd()}")

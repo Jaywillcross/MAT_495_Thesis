@@ -24,6 +24,8 @@ from time import perf_counter
 
 from functions import *
 
+number_of_cores = 14
+
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 # Simulation Time Parameters
 N = 25000
@@ -53,17 +55,18 @@ regularization_coefficients = [nu, epsilon]
 
 # -------------------------------LOAD DATA PARAMETERS--------------------------
 # Memory calculations
-try:
-    cwd = os.getcwd()
-    directory = os.path.join(
-            cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
-    )
-    os.mkdir(directory)
-except FileExistsError:
-    pass
-finally:
-    os.chdir(directory)
-    print(f"Working in {os.getcwd()}")
+def change_directory():
+    try:
+        cwd = os.getcwd()
+        directory = os.path.join(
+                cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
+        )
+        os.mkdir(directory)
+    except FileExistsError:
+        pass
+    finally:
+        os.chdir(directory)
+        print(f"Working in {os.getcwd()}")
 
 # NOTE: memory_limit seems to not entirely scale correctly.
 # It could also be using my swap partition without my noticing

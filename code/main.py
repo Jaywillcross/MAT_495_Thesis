@@ -27,6 +27,7 @@ from numpy.linalg import norm
 import matplotlib.pyplot as plt
 from matplotlib.transforms import Affine2D
 from matplotlib.animation import FuncAnimation, FFMpegWriter
+plt.rcParams['animation.ffmpeg_path']='C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe'
 
 # FFMpegWriter is needed for FuncAnimation.save to save a file at all
 import random
@@ -204,286 +205,296 @@ def main(start_frame):
 
 # END OF main()
 
-if __name__ == "__main__":
-    start_frame, initial_state, r, rdot, sigma = load_from_disk(r, rdot, sigma)
-    r[:, :, 0] = initial_state[0:2, :]
-    rdot[:, :, 0] = initial_state[2:4, :]
-    last_frame, number_of_saves = main(start_frame)
-
-if debug_pre_movie == True:
-    input("Pause before pre-movie calculations. Review errors here")
-
 # Pre-movie calculations ------------------------------------------------------
 
-print("Doing pre-movie calculations")
+def pre_movie_calculations():
+    print("Doing pre-movie calculations")
 
-# Calculate time-dependent quantities that are not essential to the evolution
-# efficiently using numpy built-ins
+    # Calculate time-dependent quantities that are not essential to the evolution
+    # efficiently using numpy built-ins
 
-# calculate the initial_energy
-initial_energy = 1 - get_energy(1, L, 1)[0]
-calculate_passive_variable(
-    "energy", get_energy, number_of_saves, N_limit, [L, initial_energy]
-)
+    # calculate the initial_energy
+    initial_energy = 1 - get_energy(1, L, 1)[0]
+    calculate_passive_variable(
+        "energy", get_energy, number_of_saves, N_limit, [L, initial_energy]
+    )
 
-calculate_passive_variable(
-    "curvature",
-    get_curvature,
-    number_of_saves,
-    N_limit,
-    [
-        delta_s,
-    ],
-)
-
-calculate_passive_variable(
-    "max_curvature",
-    get_maximum_curvature,
-    number_of_saves,
-    N_limit,
-    [],
-)
-
-calculate_passive_variable(
-    "vorticity",
-    get_vorticity,
-    number_of_saves,
-    N_limit,
-    [
-        delta_s,
-    ],
-)
-
-calculate_passive_variable(
-    "max_vorticity",
-    get_maximum_vorticity,
-    number_of_saves,
-    N_limit,
-    [],
-)
-
-calculate_passive_variable(
-    "min_tension",
-    get_minimum_tension,
-    number_of_saves,
-    N_limit,
-    [],
-)
-
-calculate_passive_variable(
-    "cusp_coordinates",
-    get_cusp_coordinates,
-    number_of_saves,
-    N_limit,
-    [
-        6,
+    calculate_passive_variable(
+        "curvature",
+        get_curvature,
+        number_of_saves,
         N_limit,
-        time_steps_per_frame,
-    ],
-)
+        [
+            delta_s,
+        ],
+    )
 
-if debug_movie == True:
-    input("Pause before creating the movie. Review errors here")
+    calculate_passive_variable(
+        "max_curvature",
+        get_maximum_curvature,
+        number_of_saves,
+        N_limit,
+        [],
+    )
+
+    calculate_passive_variable(
+        "vorticity",
+        get_vorticity,
+        number_of_saves,
+        N_limit,
+        [
+            delta_s,
+        ],
+    )
+
+    calculate_passive_variable(
+        "max_vorticity",
+        get_maximum_vorticity,
+        number_of_saves,
+        N_limit,
+        [],
+    )
+
+    calculate_passive_variable(
+        "min_tension",
+        get_minimum_tension,
+        number_of_saves,
+        N_limit,
+        [],
+    )
+
+    calculate_passive_variable(
+        "cusp_coordinates",
+        get_cusp_coordinates,
+        number_of_saves,
+        N_limit,
+        [
+            number_of_cores,
+            N_limit,
+            time_steps_per_frame,
+        ],
+    )
+
+    if debug_movie == True:
+        input("Pause before creating the movie. Review errors here")
+
+    return
 
 
 # Movie maker -----------------------------------------------------------------
 
 
-print("Movie is being made")
+def movie_maker(last_frame):
+    print("Movie is being made")
 
-fig = plt.figure(figsize=(20, 10))
-fig.suptitle(
-    f"Inextensible Chain Simulation (Seed={seed})\n" f"L={L:.2f}, M={M}, dt={delta_t}"
-)
-
-ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
-ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
-ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
-ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
-ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
-ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
-
-ax0.set_aspect(1, adjustable="box")
-
-(line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
-(line01,) = ax1.plot([], [], "-", lw=2)  # Tension
-(line02,) = ax2.plot([], [], "-", lw=2)  # Energy
-(line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
-(line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
-(line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
-
-
-def animate(frame):
-    perf_start_time = perf_counter()
-
-    # Set the right position
-    pos = r[:, :, frame]
-    tension = sigma[:, frame]
-    vorticity = omega[:, frame]
-    curvature = k[:, frame]
-    # energy = energy
-    # cusp coords = cusp coords
-    
-
-    s = np.array([delta_s * j for j in range(M)])
-    t = np.array(range(0, frame)) * delta_t
-
-    # Cusp
-    ax0.set_title(f"Frame: #{frame}, Time:{frame*delta_t:.2f}")
-    line00.set_data(pos[0, :], pos[1, :])  # Cusp
-    line10.set_data(pos[0, :], pos[1, :])  # String evolution
-    c_frame = int(frame / time_steps_per_frame)
-
-    # Cusp transformation to center, align, and scale
-    cusp_transformation = Affine2D().translate(
-        cusp_coordinates[0, c_frame] + 0.5, cusp_coordinates[1, c_frame] + 0.5
-    )
-    cusp_transformation = cusp_transformation.rotate(cusp_coordinates[2, c_frame])
-    scale_shift = 0.50
-    cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
-    cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
-    cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
-    line00.set_transform(cusp_transformation + ax0.transData)
-
-
-    # Evolution
-    ax3.set_xlim(-3, 3)
-    ax3.set_ylim(-3, 3)
-    ax3.axis("equal")
-    ax3.set_title(f"Number of elements M: {M}")
-
-    # Tension
-    ax1.set_title(f"Tension vs length")
-    ax1.set_xlim(0, s[-1])
-    line01.set_data(s, tension)  # Tension
-    # Keep the midpoint of the max and min centered unless negative tension
-    lower_bound = min(0, 2 * (tension.min()))
-    upper_bound = 2 * tension.max()
-    ax1.set_ylim(lower_bound, upper_bound)
-
-    # Vorticity
-    ax4.set_title(f"Vorticity vs length")
-    ax4.set_xlim(0, s[-1])
-    bound_1 = min(1e10, vorticity.max())
-    ax4.set_ylim(-bound_1, bound_1)
-    line11.set_data(s, vorticity)
-
-    # Energy
-    ax2.set_title(f"Energy vs time")
-    ax2.set_xlim(0, last_frame * delta_t)
-    bound_2 = min(2 * energy[0], energy.max())
-    ax2.set_ylim(0, 2 * bound_2)
-    line02.set_data(t, energy[:frame])
-
-    # Curvature
-    ax5.set_title(f"Curvature vs length")
-    ax5.set_xlim(0, s[-1])
-    bound_3 = max(curvature.max(), -curvature.min())
-    ax5.set_ylim(0, bound_3)
-    line12.set_data(s, curvature)
-
-    perf_end_time = perf_counter()
-    total_time = perf_end_time - perf_start_time
-    sys.stdout.flush()
-    sys.stdout.write(
-        f"\rGenerating Movie Frames: {frame}/{last_frame} in {total_time:}s"
+    fig = plt.figure(figsize=(20, 10))
+    fig.suptitle(
+        f"Inextensible Chain Simulation (Seed={seed})\n" f"L={L:.2f}, M={M}, dt={delta_t}"
     )
 
-    return [line00, line01, line02, line10, line11, line12]
+    ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
+    ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
+    ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+    ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
+    ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
+    ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
+
+    ax0.set_aspect(1, adjustable="box")
+
+    (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
+    (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
+    (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+    (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
+    (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
+    (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
 
 
-# for std.flush() in animate
-print()
+    def animate(frame):
+        perf_start_time = perf_counter()
 
-# Make the title
-title_base = f"M={M}_N={last_frame}_dt={delta_t}"
-if c > 0:
-    title_base += f"_c={c}"
-if nu > 0:
-    title_base += f"_nu={nu}"
-if seed != "Thess":
-    title_base += f"_seed={seed}"
+        # Set the right position
+        pos = r[:, :, frame]
+        tension = sigma[:, frame]
+        vorticity = omega[:, frame]
+        curvature = k[:, frame]
+        # energy = energy
+        # cusp coords = cusp coords
+        
 
-# Make a different movie for each file
-for i in range(1, number_of_saves+1):
-    if not os.path.isfile(f"{title_base}_{i}.mp4"):
-        # Make new Figure and Axes objects
-        fig = plt.figure(figsize=(20, 10))
-        fig.suptitle(
-            f"Inextensible Chain Simulation (Seed={seed})\n"
-            f"L={L:.2f}, M={M}, dt={delta_t}"
+        s = np.array([delta_s * j for j in range(M)])
+        t = np.array(range(0, frame)) * delta_t
+
+        # Cusp
+        ax0.set_title(f"Frame: #{frame}, Time:{frame*delta_t:.2f}")
+        line00.set_data(pos[0, :], pos[1, :])  # Cusp
+        line10.set_data(pos[0, :], pos[1, :])  # String evolution
+        c_frame = int(frame / time_steps_per_frame)
+
+        # Cusp transformation to center, align, and scale
+        cusp_transformation = Affine2D().translate(
+            cusp_coordinates[0, c_frame] + 0.5, cusp_coordinates[1, c_frame] + 0.5
+        )
+        cusp_transformation = cusp_transformation.rotate(cusp_coordinates[2, c_frame])
+        scale_shift = 0.50
+        cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
+        cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
+        cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
+        line00.set_transform(cusp_transformation + ax0.transData)
+
+
+        # Evolution
+        ax3.set_xlim(-3, 3)
+        ax3.set_ylim(-3, 3)
+        ax3.axis("equal")
+        ax3.set_title(f"Number of elements M: {M}")
+
+        # Tension
+        ax1.set_title(f"Tension vs length")
+        ax1.set_xlim(0, s[-1])
+        line01.set_data(s, tension)  # Tension
+        # Keep the midpoint of the max and min centered unless negative tension
+        lower_bound = min(0, 2 * (tension.min()))
+        upper_bound = 2 * tension.max()
+        ax1.set_ylim(lower_bound, upper_bound)
+
+        # Vorticity
+        ax4.set_title(f"Vorticity vs length")
+        ax4.set_xlim(0, s[-1])
+        bound_1 = min(1e10, vorticity.max())
+        ax4.set_ylim(-bound_1, bound_1)
+        line11.set_data(s, vorticity)
+
+        # Energy
+        ax2.set_title(f"Energy vs time")
+        ax2.set_xlim(0, last_frame * delta_t)
+        bound_2 = min(2 * energy[0], energy.max())
+        ax2.set_ylim(0, 2 * bound_2)
+        line02.set_data(t, energy[:frame])
+
+        # Curvature
+        ax5.set_title(f"Curvature vs length")
+        ax5.set_xlim(0, s[-1])
+        bound_3 = max(curvature.max(), -curvature.min())
+        ax5.set_ylim(0, bound_3)
+        line12.set_data(s, curvature)
+
+        perf_end_time = perf_counter()
+        total_time = perf_end_time - perf_start_time
+        sys.stdout.flush()
+        sys.stdout.write(
+            f"\rGenerating Movie Frames: {frame}/{last_frame} in {total_time:}s"
         )
 
-        ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
-        ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
-        ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
-        ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
-        ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
-        ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
+        return [line00, line01, line02, line10, line11, line12]
 
-        ax0.set_aspect(1, adjustable="box")
 
-        (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
-        (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
-        (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
-        (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
-        (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
-        (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
+    # for std.flush() in animate
+    print()
 
-        # Load the correct data
-        r = np.load(f"r_data_{i}.npy")
-        sigma = np.load(f"sigma_{i}.npy")
+    # Make the title
+    title_base = f"M={M}_N={last_frame}_dt={delta_t}"
+    if c > 0:
+        title_base += f"_c={c}"
+    if nu > 0:
+        title_base += f"_nu={nu}"
+    if seed != "Thess":
+        title_base += f"_seed={seed}"
 
-        energy = np.load(f"energy_{i}.npy")
-        k = np.load(f"curvature_{i}.npy")
-        omega = np.load(f"vorticity_{i}.npy")
-        cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
-
-        start_frame = int(
-            np.ceil(((i - 1) * N_limit / time_steps_per_frame) * time_steps_per_frame)
-        )
-        last_frame = (
-            np.max(np.nonzero(np.linalg.norm(r, axis=0))[1]) + (i - 1) * N_limit
-        )
-        print(last_frame)
-
-        print(
-            range(start_frame, last_frame, time_steps_per_frame)
+    # Make a different movie for each file
+    for i in range(1, number_of_saves+1):
+        if not os.path.isfile(f"{title_base}_{i}.mp4"):
+            # Make new Figure and Axes objects
+            fig = plt.figure(figsize=(20, 10))
+            fig.suptitle(
+                f"Inextensible Chain Simulation (Seed={seed})\n"
+                f"L={L:.2f}, M={M}, dt={delta_t}"
             )
-        #quit()
-        ani = FuncAnimation(
-            fig,
-            animate,
-            range(start_frame, last_frame, time_steps_per_frame),
-            interval=int(1000 / fps),
-            blit=True,
-        )
 
-        title = f"{title_base}_{i}.mp4"
-        ani.save(title)
-    else:
-        print(f"Part {i} / {number_of_saves} of the movie already exists.")
+            ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
+            ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
+            ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+            ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
+            ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
+            ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
 
-# Combine the movies
-videos = [cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves+1)]
-height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
-width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
-writer = cv2.VideoWriter(
-    f"{title_base}.mp4",
-    #cv2.VideoWriter_fourcc(*"h264"),
-    cv2.VideoWriter_fourcc(*"avc1"),
-    fps,
-    (width, height),  # fps
-)  # resolution
+            ax0.set_aspect(1, adjustable="box")
 
-for i in range(0, number_of_saves - 1):
-    have_more_frame = True
-    while have_more_frame:
-        have_more_frame, frame = videos[i].read()
-        writer.write(frame)
-    videos[i].release()
+            (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
+            (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
+            (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+            (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
+            (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
+            (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
 
-writer.release()
-cv2.destroyAllWindows()
+            # Load the correct data
+            r = np.load(f"r_data_{i}.npy")
+            sigma = np.load(f"sigma_{i}.npy")
 
-print(f"\nMovie saved as {title_base}.mp4")
+            energy = np.load(f"energy_{i}.npy")
+            k = np.load(f"curvature_{i}.npy")
+            omega = np.load(f"vorticity_{i}.npy")
+            cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
+
+            start_frame = int(
+                np.ceil(((i - 1) * N_limit / time_steps_per_frame) * time_steps_per_frame)
+            )
+            last_frame = (
+                np.max(np.nonzero(np.linalg.norm(r, axis=0))[1]) + (i - 1) * N_limit
+            )
+            print(last_frame)
+
+            print(
+                range(start_frame, last_frame, time_steps_per_frame)
+                )
+            #quit()
+            ani = FuncAnimation(
+                fig,
+                animate,
+                range(start_frame, last_frame, time_steps_per_frame),
+                interval=int(1000 / fps),
+                blit=True,
+            )
+
+            title = f"{title_base}_{i}.mp4"
+            ani.save(title)
+        else:
+            print(f"Part {i} / {number_of_saves} of the movie already exists.")
+
+    # Combine the movies
+    videos = [cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves+1)]
+    height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
+    width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
+    writer = cv2.VideoWriter(
+        f"{title_base}.mp4",
+        cv2.VideoWriter_fourcc(*"h264"),
+        #cv2.VideoWriter_fourcc(*"avc1"),
+        fps,
+        (width, height),  # fps
+    )  # resolution
+
+    for i in range(0, number_of_saves - 1):
+        have_more_frame = True
+        while have_more_frame:
+            have_more_frame, frame = videos[i].read()
+            writer.write(frame)
+        videos[i].release()
+
+    writer.release()
+    cv2.destroyAllWindows()
+
+    print(f"\nMovie saved as {title_base}.mp4")
+
+    return
+
+if __name__ == "__main__":
+    change_directory()
+    start_frame, initial_state, r, rdot, sigma = load_from_disk(r, rdot, sigma)
+    r[:, :, 0] = initial_state[0:2, :]
+    rdot[:, :, 0] = initial_state[2:4, :]
+    last_frame, number_of_saves = main(start_frame)
+
+    if debug_pre_movie == True:
+        input("Pause before pre-movie calculations. Review errors here")
+
+    pre_movie_calculations()
+    movie_maker(last_frame)
