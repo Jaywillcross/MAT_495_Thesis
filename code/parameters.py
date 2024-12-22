@@ -24,7 +24,15 @@ from time import perf_counter
 
 from functions import *
 
-number_of_cores = 14
+number_of_cores = 4
+windows_or_linux = "Linux"
+
+if windows_or_linux == "Windows":
+    encoder = "h264"
+    ffmpeg_in_downloads = True
+else:
+    encoder = "avc1"
+    ffmpeg_in_downloads = False
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 # Simulation Time Parameters

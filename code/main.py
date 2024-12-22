@@ -27,7 +27,6 @@ from numpy.linalg import norm
 import matplotlib.pyplot as plt
 from matplotlib.transforms import Affine2D
 from matplotlib.animation import FuncAnimation, FFMpegWriter
-plt.rcParams['animation.ffmpeg_path']='C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe'
 
 # FFMpegWriter is needed for FuncAnimation.save to save a file at all
 import random
@@ -37,6 +36,9 @@ from multiprocessing import Pool, Array
 
 from functions import *
 from parameters import *
+
+if not windows_or_linux:
+    plt.rcParams['animation.ffmpeg_path']='C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe'
 
 
 def load_from_disk(r, rdot, sigma):
@@ -464,13 +466,20 @@ def movie_maker(last_frame):
     videos = [cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves+1)]
     height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
     width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
-    writer = cv2.VideoWriter(
-        f"{title_base}.mp4",
-        cv2.VideoWriter_fourcc(*"h264"),
-        #cv2.VideoWriter_fourcc(*"avc1"),
-        fps,
-        (width, height),  # fps
-    )  # resolution
+    if encoder == "avc1":
+        writer = cv2.videowriter(
+            f"{title_base}.mp4",
+            cv2.videowriter_fourcc(*"avc1"),
+            fps,
+            (width, height),  # fps
+        )  # resolution
+    if encoder == "h264":
+        writer = cv2.videowriter(
+            f"{title_base}.mp4",
+            cv2.videowriter_fourcc(*"h264"),
+            fps,
+            (width, height),  # fps
+        )  # resolution
 
     for i in range(0, number_of_saves - 1):
         have_more_frame = True
