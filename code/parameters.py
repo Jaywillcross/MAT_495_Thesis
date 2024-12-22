@@ -6,7 +6,7 @@ Program:   Holds all of the parameters for a given run of main.py
 
 Author:     James Cross
 Created:    10/17/2024
-Edited:     10/17/2024
+Edited:     12/21/2024
 """
 
 # ----------
@@ -24,15 +24,15 @@ from time import perf_counter
 
 from functions import *
 
-number_of_cores = 4
-windows_or_linux = "Linux"
+windows_or_linux = "Windows"
+# "Windows" or "Linux"
 
 if windows_or_linux == "Windows":
-    encoder = "h264"
     ffmpeg_in_downloads = True
+    number_of_cores = 12
 else:
-    encoder = "avc1"
     ffmpeg_in_downloads = False
+    number_of_cores = 4
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 # Simulation Time Parameters
@@ -40,7 +40,7 @@ N = 25000
 delta_t = 0.001  # time size
 
 # Chain, length, grid spacing parameters
-M = 1000  # number of string segments
+M = 200  # number of string segments
 L = 2 * np.pi  # total string length
 delta_s = L / M  # segment size
 grid_information = [delta_s, M]

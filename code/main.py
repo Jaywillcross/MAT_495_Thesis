@@ -16,7 +16,7 @@ for a given frame specified in functions.py.
 
 Author:     James Cross
 Created:    07/23/2024
-Edited:     10/26/2024
+Edited:     12/21/2024
 """
 
 # ----------
@@ -37,7 +37,7 @@ from multiprocessing import Pool, Array
 from functions import *
 from parameters import *
 
-if not windows_or_linux:
+if windows_or_linux == "Windows":
     plt.rcParams['animation.ffmpeg_path']='C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe'
 
 
@@ -129,8 +129,8 @@ def main(start_frame):
 
         # Unpack the state
         # pos, vel = state
-        pos = state[0:2, :]
-        vel = state[2:4, :]
+        # pos = state[0:2, :]
+        # vel = state[2:4, :]
 
         # Calculate tension ---------------------------------------------------
         sigma[:, i] = get_tension(
@@ -448,7 +448,6 @@ def movie_maker(last_frame):
             print(
                 range(start_frame, last_frame, time_steps_per_frame)
                 )
-            #quit()
             ani = FuncAnimation(
                 fig,
                 animate,
@@ -463,25 +462,19 @@ def movie_maker(last_frame):
             print(f"Part {i} / {number_of_saves} of the movie already exists.")
 
     # Combine the movies
+    os.chdir("..")
     videos = [cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves+1)]
     height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
     width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
-    if encoder == "avc1":
-        writer = cv2.videowriter(
-            f"{title_base}.mp4",
-            cv2.videowriter_fourcc(*"avc1"),
-            fps,
-            (width, height),  # fps
-        )  # resolution
-    if encoder == "h264":
-        writer = cv2.videowriter(
-            f"{title_base}.mp4",
-            cv2.videowriter_fourcc(*"h264"),
-            fps,
-            (width, height),  # fps
-        )  # resolution
+    writer = cv2.VideoWriter(
+        f"{title_base}.mp4",
+        cv2.VideoWriter_fourcc(*"avc1"),
+        #cv2.VideoWriter_fourcc(*"h264"),
+        fps,
+        (width, height),  # fps
+    )  # resolution
 
-    for i in range(0, number_of_saves - 1):
+    for i in range(0, number_of_saves):
         have_more_frame = True
         while have_more_frame:
             have_more_frame, frame = videos[i].read()
