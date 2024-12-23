@@ -29,18 +29,20 @@ windows_or_linux = "Windows"
 
 if windows_or_linux == "Windows":
     ffmpeg_in_downloads = True
-    number_of_cores = 12
+    number_of_cores = 6
 else:
     ffmpeg_in_downloads = False
     number_of_cores = 4
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 # Simulation Time Parameters
-N = 25000
-delta_t = 0.001  # time size
+N = 125000
+#N = 25000
+delta_t = 0.0002  # time size
 
 # Chain, length, grid spacing parameters
-M = 200  # number of string segments
+M = 1000  # number of string segments
+# M= 200
 L = 2 * np.pi  # total string length
 delta_s = L / M  # segment size
 grid_information = [delta_s, M]
@@ -87,7 +89,7 @@ scalar_array_shape = (M, N_limit)
 system_scalar_array_shape = N_limit
 
 # --------------------------------MOVIE PARAMETERS-----------------------------
-time_steps_per_frame = 8  # How many time steps go into each animation frame
+time_steps_per_frame = 40  # How many time steps go into each animation frame
 fps = 15
 start_frame = 0
 last_frame = 0
