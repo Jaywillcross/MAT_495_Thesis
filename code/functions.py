@@ -824,6 +824,11 @@ def gen_transformation_parameters(pos):
         y_translation = float(new_origin[1])
         rotation_angle = float(theta)
         scale_factor = float(1 / (3 * norm(pos_int - new_origin)))
+        # print(f"""
+        # Intersection point: {pos_int} 
+        # New origin: {new_origin} 
+        # scale_factor: {scale_factor}
+        #       """)
     else:
         x_translation = float(pos[0, 3 * M // 4])
         y_translation = float(pos[1, 3 * M // 4])
