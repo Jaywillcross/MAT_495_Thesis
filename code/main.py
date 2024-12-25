@@ -333,15 +333,30 @@ def movie_maker(last_frame):
         c_frame = int(frame / time_steps_per_frame)
 
         # Cusp transformation to center, align, and scale
-        cusp_transformation = Affine2D().translate(
-            cusp_coordinates[0, c_frame] + 0.5, cusp_coordinates[1, c_frame] + 0.5
-        )
-        cusp_transformation = cusp_transformation.rotate(cusp_coordinates[2, c_frame])
-        scale_shift = 0.50
-        cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
-        cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
-        cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
-        line00.set_transform(cusp_transformation + ax0.transData)
+        if windows_or_linux == "Linux":
+            cusp_transformation = Affine2D().translate(
+                cusp_coordinates[0, c_frame] + 0.5, cusp_coordinates[1, c_frame] + 0.5
+            )
+            cusp_transformation = cusp_transformation.rotate(cusp_coordinates[2, c_frame])
+            scale_shift = 0.50
+            cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
+            cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
+            cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
+            line00.set_transform(cusp_transformation + ax0.transData)
+        else:
+            cusp_transformation = Affine2D().translate(
+                cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]
+            )
+            cusp_transformation = cusp_transformation.rotate(
+                cusp_coordinates[2,c_frame]
+            )
+            cusp_transformation = cusp_transformation.translate( 0.5, 0.5)
+            scale_shift = 0.50
+            cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
+            cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
+            cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
+            line00.set_transform(cusp_transformation + ax0.transData)
+
 
 
         # Evolution

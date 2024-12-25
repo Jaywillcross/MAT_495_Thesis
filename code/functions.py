@@ -802,8 +802,8 @@ def gen_transformation_parameters(pos):
     intersection_points = get_intersection(pos, M)
 
     if intersection_points != []:
-        first_intersection = intersection_points[0]
-        x_int, y_int, index_1, index_2 = first_intersection
+        second_intersection = intersection_points[1]
+        x_int, y_int, index_1, index_2 = second_intersection
         index_1 = int(index_1)
         index_2 = int(index_2)
         pos_int = np.array([x_int, y_int])

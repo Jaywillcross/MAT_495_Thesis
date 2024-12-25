@@ -89,7 +89,7 @@ scalar_array_shape = (M, N_limit)
 system_scalar_array_shape = N_limit
 
 # --------------------------------MOVIE PARAMETERS-----------------------------
-time_steps_per_frame = 40  # How many time steps go into each animation frame
+time_steps_per_frame = 40*5  # How many time steps go into each animation frame
 fps = 15
 start_frame = 0
 last_frame = 0
