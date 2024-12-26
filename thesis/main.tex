@@ -88,8 +88,8 @@
 		For a 2D inextensible loop, 
 		I reproduce evidence for a self-similar blowup mechanism, 
 		expand on the presence of curvature $\kappa \coloneqq \pd{ss} x$ and 
-		vorticity $\omega \coloneqq \norm{x_s \times x_st}$ in the equations, 
-		and discuss the open questions and suspicions of the system.
+		vorticity $\omega \coloneqq \pd{s}x \times \pd{st} x$ in the 
+		equations, and discuss the open questions and suspicions of the system.
 	}
 \end{center}
 
@@ -98,20 +98,30 @@
 \section{Introduction}
 
 \subsection{Background}
+% Goal: Introduce the basic equations, definitions, and relations 
+% that will be worked with.
+	% I can move vorticity and curvature definitions to their own section
 % Background
-In previous work done, whips \cite{Preston_Motion}\cite{Preston_H1} and loops 
-\cite{Thess} have been modeled as inextensible strings. 
-In both cases finite-time blow up has been simulated. 
-In this paper, we seek to explore more about the rise of singularities in 
-inextensible loops and the self-similar mechanism \cite{Thess}. 
+In this paper, I reproduce numerical self-similarity results from Thess
+\cite{Thess} on the inextensible 2D closed loop. 
+I simulate the loop using the related inextensible chain system by Preston 
+\cite{Preston_Motion}.
 
-Since the tension is governed by an elliptic equation, the tension in the
-loop is non-local. The presence of the non-local, variable tension makes
-the evolution of the loop nonlinear and non-local. 
+The system is described by the following system of equations.
+
+% REMOVE In both cases finite-time blow up has been simulated. 
+% REMOVE In this paper, we seek to explore more about the rise of singularities in 
+% REMOVE inextensible loops and the self-similar mechanism \cite{Thess}. 
+% The system is described(WC) below.
+
+% REMOVE Since the tension is governed by an elliptic equation, the tension in the
+% REMOVE loop is non-local. The presence of the non-local, variable tension makes
+% REMOVE the evolution of the loop nonlinear and non-local. 
 % This is mentioned in thess as well, is this something worth citing?
 
 % Introduce equations
 \subsection{Basic equations}
+% Simplify and remove unnecessary words
 Let the position of the string be $x : [0,1] \times \R \to \R^2$ and
 the tension in the string as $\sigma : [0,1] \times \R \to \R$.
 The equation of motion is the hyperbolic partial differential equation
@@ -290,6 +300,35 @@ The equation can immediately be recast in terms of $\kappa$ and $\omega$.
 % Due to the physical nature of the problem, several quantities are conserved.
 	% most notably energy
 
+\section{Self-similarity}
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{./time_series.png}
+	\caption{
+		CAPTION
+	}
+\end{figure}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\textwidth]{./time_series_self_similarity.png}
+	\caption{
+		CAPTION
+	}
+\end{figure}
+% Self-similarity
+% Goal: Show the time series from the simulation and plots of the quantities
+
+
+\section{Curvature and vorticity}
+% Curvature and vorticity
+% Goal: Rewrite the tension equation in terms of the vorticity 
+% (double check that thats the vorticity and not something else???)
+% Write the vorticity evolution equation
+% Write the curvature equation of motion
+% TRY obtaining that kappa_s > kappa result again with the basis thing
+
+% Is it worth talking about Gauss-Bonnet theorem that int_C kappa = 2piN?
 
 \section{questions for prof. drivas}
 do I include speculations such as
