@@ -78,7 +78,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} December 26, 2024}
+\date{\note{Draft} December 27, 2024}
 
 \begin{document}
 
@@ -291,18 +291,18 @@ of the loops that forms between one of the self-intersection points \note{wordin
 
 % Introduce vorticity and curvature variables
 \note{roughest draft}
-Now two quantities appear somewhat consistently: 
-curvature 
-\begin{align}
-	\kappa(s,t) \coloneq \pd{ss} x(s,t),
-\end{align} 
-and vorticity 
-\begin{align}
-	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
-\end{align}
+%Now two quantities appear somewhat consistently: 
+%curvature 
+%\begin{align}
+%	\kappa(s,t) \coloneq \pd{ss} x(s,t),
+%\end{align} 
+%and vorticity 
+%\begin{align}
+%	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
+%\end{align}
 
-Let 
-the vorticity in the string $\omega: [0,1]\times \R \to \R$ and
+Now consider two quantities related to the basic equations. 
+Let the vorticity $\omega: [0,1]\times \R \to \R$ and
 curvature $\kappa: [0,1]\times \R \to \R^2$ be defined below by
 \begin{align}
 	\label{eq:vort}
@@ -316,7 +316,7 @@ $z$-axis, so the vorticity can be defined as a scalar. \note{wording}
 
 Furthurmore, $\norm{\omega(s,t)} = \norm{\pd{st} x(s,t)}$ immediately follows 
 from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from 
-\eqref{eq:relation_0}.
+\eqref{eq:relation_0}. \note{Rephrase as a lemma?}
 \begin{align*}
 	&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
 	&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
@@ -331,6 +331,7 @@ from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from
 \note{This doesn't feel very clear, but I feel like it is necessary to prove 
 this even if it is just a simple calculation.}
 
+\note{Rephrase as a lemma?}
 This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \begin{equation}
 	\left(-\pd{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t) 
@@ -339,7 +340,7 @@ This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \end{equation}
 
 I also use the constraint relations to show that 
-$\norm{\pd{s} \kappa} \geq \norm{\kappa}$ using \eqref{eq:relation_3}.
+$\norm{\pd{s} \kappa} \geq \norm{\kappa}^2$ using \eqref{eq:relation_3}.
 \begin{align*}
 	\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
 	\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
