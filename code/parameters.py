@@ -36,22 +36,24 @@ else:
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 # Simulation Time Parameters
-N = 125000
-#N = 25000
-delta_t = 0.0002  # time size
+# N = 125000
+N = 25000
+# delta_t = 0.0002  # time size
+delta_t = 0.001
 
 # Chain, length, grid spacing parameters
-M = 1000  # number of string segments
-# M= 200
+# M = 1000  # number of string segments
+M = 200
 L = 2 * np.pi  # total string length
 delta_s = L / M  # segment size
 grid_information = [delta_s, M]
 s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
 
 # Regularizations
-do_dissipation = False # x_sst
+do_dissipation = True  # x_sst
 # nu = 0.5 * (delta_s**2) is the best
-nu = 0.5 * (delta_s**2)
+# nu = 0.5 * (delta_s**2)
+nu = 1e-7
 if do_dissipation == False:
     nu = 0
 
@@ -63,13 +65,14 @@ if do_elasticity == False:
 regularizations = [do_dissipation, do_elasticity]
 regularization_coefficients = [nu, epsilon]
 
+
 # -------------------------------LOAD DATA PARAMETERS--------------------------
 # Memory calculations
 def change_directory():
     try:
         cwd = os.getcwd()
         directory = os.path.join(
-                cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
+            cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
         )
         os.mkdir(directory)
     except FileExistsError:
@@ -78,10 +81,11 @@ def change_directory():
         os.chdir(directory)
         print(f"Working in {os.getcwd()}")
 
+
 # NOTE: memory_limit seems to not entirely scale correctly.
 # It could also be using my swap partition without my noticing
 memory_limit = 5 * 10**9  # in bytes
-N_limit = min(N, memory_limit // (5 * M * 8))+1  # in frames
+N_limit = min(N, memory_limit // (5 * M * 8)) + 1  # in frames
 # a solution for a frame is 5 quantities defined for M elements stored as 8 byte floats
 
 vector_array_shape = (2, M, N_limit)
@@ -89,7 +93,8 @@ scalar_array_shape = (M, N_limit)
 system_scalar_array_shape = N_limit
 
 # --------------------------------MOVIE PARAMETERS-----------------------------
-time_steps_per_frame = 40*5  # How many time steps go into each animation frame
+time_steps_per_frame = 40
+# time_steps_per_frame = 40*5  # How many time steps go into each animation frame
 fps = 15
 start_frame = 0
 last_frame = 0
@@ -98,7 +103,7 @@ last_frame = 0
 r = np.empty(vector_array_shape)  # position
 rdot = np.empty(vector_array_shape)  # velocity
 sigma = np.empty(scalar_array_shape)  # tension
-# sigma[j,i] is the tension between elements 
+# sigma[j,i] is the tension between elements
 # The grid is staggered from r and rdot
 
 minimum_sigma = np.empty(system_scalar_array_shape)

@@ -6,10 +6,11 @@ from parameters import *
 # First intersect 8.76, Blowup 17.05
 frame_times = [
     8.76,
-    (17.05-8.76)*(1/4)+8.76,
-    (17.05-8.76)*(2/4)+8.76,
-    (17.05-8.76)*(3/4)+8.76,
-    17.05]
+    (17.05 - 8.76) * (1 / 4) + 8.76,
+    (17.05 - 8.76) * (2 / 4) + 8.76,
+    (17.05 - 8.76) * (3 / 4) + 8.76,
+    17.05,
+]
 
 
 if __name__ == "__main__":
@@ -21,57 +22,58 @@ if __name__ == "__main__":
         print("The error given was")
         print(error)
     # instantiate a figure with as many axes slots as the length of frame_times
-        # make the width based on nummber of entries
-    fig, axes = plt.subplots(1,
-                             len(frame_times), 
-                             figsize=(2*len(frame_times),5),
-                             subplot_kw=dict(
-                                #aspect=1,
-                                box_aspect=1,
-                             )
-                             )
-    # load data for one frame, plot it, trash it, load the next 
-    for time,axis in zip(frame_times,axes):
-        frame = int(time//delta_t)
+    # make the width based on nummber of entries
+    fig, axes = plt.subplots(
+        1,
+        len(frame_times),
+        figsize=(2 * len(frame_times), 5),
+        subplot_kw=dict(
+            # aspect=1,
+            box_aspect=1,
+        ),
+    )
+    # load data for one frame, plot it, trash it, load the next
+    for time, axis in zip(frame_times, axes):
+        frame = int(time // delta_t)
         c_frame = int(frame / time_steps_per_frame)
         # counting is ones-based for the data
         r = np.load(f"r_data_{int(1 + frame//N_limit)}.npy")
         cusp_coordinates = np.load(f"cusp_coordinates_{int(1 + frame//N_limit)}.npy")
-        (line,) = axis.plot(r[0,:,frame], 
-                           r[1,:,frame],
-                           )
+        (line,) = axis.plot(
+            r[0, :, frame],
+            r[1, :, frame],
+        )
 
         cusp_transformation = Affine2D().translate(
             cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]
         )
-        cusp_transformation = cusp_transformation.rotate(
-            cusp_coordinates[2,c_frame]
-        )
-        cusp_transformation = cusp_transformation.translate( 0.5, 0.5)
+        cusp_transformation = cusp_transformation.rotate(cusp_coordinates[2, c_frame])
+        cusp_transformation = cusp_transformation.translate(0.5, 0.5)
         scale_shift = 0.50
         cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
-        cusp_transformation = cusp_transformation.scale(3*cusp_coordinates[3, c_frame])
+        cusp_transformation = cusp_transformation.scale(
+            3 * cusp_coordinates[3, c_frame]
+        )
         cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
         line.set_transform(cusp_transformation + axis.transData)
 
         axis.axis("off")
-        axis.set_title(f"t={time:.2f}",
-                       fontsize=20,
-                       fontweight="bold",
-                       )
-    
+        axis.set_title(
+            f"t={time:.2f}",
+            fontsize=20,
+            fontweight="bold",
+        )
+
     max_x_boundary = np.max([axis.get_xlim()[1] for axis in axes])
     max_y_boundary = np.max([axis.get_ylim()[1] for axis in axes])
-    max_boundary = np.max((max_x_boundary, 
-                           max_y_boundary))
+    max_boundary = np.max((max_x_boundary, max_y_boundary))
     for axis in axes:
-        axis.set(xlim=(-max_boundary,max_boundary),
-                 ylim=(-max_boundary,max_boundary))
-    
+        axis.set(xlim=(-max_boundary, max_boundary), ylim=(-max_boundary, max_boundary))
+
     fig.tight_layout()
 
-        
-    print("Figure saved as \"time_series_self_similarity.png\" ")
-    plt.savefig("time_series_self_similarity.png",
-                pad_inches=0,
-                )
+    print('Figure saved as "time_series_self_similarity.png" ')
+    plt.savefig(
+        "time_series_self_similarity.png",
+        pad_inches=0,
+    )

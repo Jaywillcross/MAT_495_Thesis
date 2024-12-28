@@ -38,7 +38,9 @@ from functions import *
 from parameters import *
 
 if windows_or_linux == "Windows":
-    plt.rcParams['animation.ffmpeg_path']='C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe'
+    plt.rcParams["animation.ffmpeg_path"] = (
+        "C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe"
+    )
 
 
 def load_from_disk(r, rdot, sigma):
@@ -54,7 +56,7 @@ def load_from_disk(r, rdot, sigma):
             last_frame = (
                 np.max(np.nonzero(norm(r, axis=0)), axis=1)[1]
                 + (number_of_saves - 1) * N_limit
-            ) 
+            )
 
             start_frame = last_frame
             print(
@@ -79,8 +81,8 @@ def set_initial_conditions(seed, c, speed, series_length):
     initial_position_y = L / (2 * np.pi) * np.sin(s)
 
     if seed == "Thess":
-        initial_velocity_x = -0.1 * np.cos(s) + c * np.cos(s)
-        initial_velocity_y = +0.1 * np.sin(s) + c * np.sin(s)
+        initial_velocity_x = -speed * np.cos(s) + c * np.cos(s)
+        initial_velocity_y = +speed * np.sin(s) + c * np.sin(s)
     else:
         odd_coeff_x = np.array([random.uniform(-1, 1) for j in range(series_length)])
         even_coeff_x = np.array([random.uniform(-1, 1) for j in range(series_length)])
@@ -108,7 +110,9 @@ def set_initial_conditions(seed, c, speed, series_length):
             initial_velocity_y,
         ]
     )
-    initial_state = expensive_correct_velocity(initial_state, grid_information)
+    # initial_state = expensive_correct_velocity(initial_state, grid_information)
+
+    initial_state = analytical_correct_velocity(initial_state, grid_information)
 
     return initial_state
 
@@ -209,6 +213,7 @@ def main(start_frame):
 
 # Pre-movie calculations ------------------------------------------------------
 
+
 def pre_movie_calculations():
     print("Doing pre-movie calculations")
 
@@ -291,7 +296,8 @@ def movie_maker(last_frame):
 
     fig = plt.figure(figsize=(20, 10))
     fig.suptitle(
-        f"Inextensible Chain Simulation (Seed={seed})\n" f"L={L:.2f}, M={M}, dt={delta_t}"
+        f"Inextensible Chain Simulation (Seed={seed})\n"
+        f"L={L:.2f}, M={M}, dt={delta_t}"
     )
 
     ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
@@ -310,7 +316,6 @@ def movie_maker(last_frame):
     (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
     (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
 
-
     def animate(frame):
         perf_start_time = perf_counter()
 
@@ -321,7 +326,6 @@ def movie_maker(last_frame):
         curvature = k[:, frame]
         # energy = energy
         # cusp coords = cusp coords
-        
 
         s = np.array([delta_s * j for j in range(M)])
         t = np.array(range(0, frame)) * delta_t
@@ -337,27 +341,39 @@ def movie_maker(last_frame):
             cusp_transformation = Affine2D().translate(
                 cusp_coordinates[0, c_frame] + 0.5, cusp_coordinates[1, c_frame] + 0.5
             )
-            cusp_transformation = cusp_transformation.rotate(cusp_coordinates[2, c_frame])
+            cusp_transformation = cusp_transformation.rotate(
+                cusp_coordinates[2, c_frame]
+            )
             scale_shift = 0.50
-            cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
-            cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
-            cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
+            cusp_transformation = cusp_transformation.translate(
+                -scale_shift, -scale_shift
+            )
+            cusp_transformation = cusp_transformation.scale(
+                cusp_coordinates[3, c_frame]
+            )
+            cusp_transformation = cusp_transformation.translate(
+                scale_shift, scale_shift
+            )
             line00.set_transform(cusp_transformation + ax0.transData)
         else:
             cusp_transformation = Affine2D().translate(
                 cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]
             )
             cusp_transformation = cusp_transformation.rotate(
-                cusp_coordinates[2,c_frame]
+                cusp_coordinates[2, c_frame]
             )
-            cusp_transformation = cusp_transformation.translate( 0.5, 0.5)
+            cusp_transformation = cusp_transformation.translate(0.5, 0.5)
             scale_shift = 0.50
-            cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
-            cusp_transformation = cusp_transformation.scale(cusp_coordinates[3, c_frame])
-            cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
+            cusp_transformation = cusp_transformation.translate(
+                -scale_shift, -scale_shift
+            )
+            cusp_transformation = cusp_transformation.scale(
+                cusp_coordinates[3, c_frame]
+            )
+            cusp_transformation = cusp_transformation.translate(
+                scale_shift, scale_shift
+            )
             line00.set_transform(cusp_transformation + ax0.transData)
-
-
 
         # Evolution
         ax3.set_xlim(-3, 3)
@@ -404,7 +420,6 @@ def movie_maker(last_frame):
 
         return [line00, line01, line02, line10, line11, line12]
 
-
     # for std.flush() in animate
     print()
 
@@ -418,7 +433,7 @@ def movie_maker(last_frame):
         title_base += f"_seed={seed}"
 
     # Make a different movie for each file
-    for i in range(1, number_of_saves+1):
+    for i in range(1, number_of_saves + 1):
         if not os.path.isfile(f"{title_base}_{i}.mp4"):
             # Make new Figure and Axes objects
             fig = plt.figure(figsize=(20, 10))
@@ -453,16 +468,16 @@ def movie_maker(last_frame):
             cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
 
             start_frame = int(
-                np.ceil(((i - 1) * N_limit / time_steps_per_frame) * time_steps_per_frame)
+                np.ceil(
+                    ((i - 1) * N_limit / time_steps_per_frame) * time_steps_per_frame
+                )
             )
             last_frame = (
                 np.max(np.nonzero(np.linalg.norm(r, axis=0))[1]) + (i - 1) * N_limit
             )
             print(last_frame)
 
-            print(
-                range(start_frame, last_frame, time_steps_per_frame)
-                )
+            print(range(start_frame, last_frame, time_steps_per_frame))
             ani = FuncAnimation(
                 fig,
                 animate,
@@ -478,13 +493,15 @@ def movie_maker(last_frame):
 
     # Combine the movies
     os.chdir("..")
-    videos = [cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves+1)]
+    videos = [
+        cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves + 1)
+    ]
     height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
     width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
     writer = cv2.VideoWriter(
         f"{title_base}.mp4",
         cv2.VideoWriter_fourcc(*"avc1"),
-        #cv2.VideoWriter_fourcc(*"h264"),
+        # cv2.VideoWriter_fourcc(*"h264"),
         fps,
         (width, height),  # fps
     )  # resolution
@@ -502,6 +519,7 @@ def movie_maker(last_frame):
     print(f"\nMovie saved as {title_base}.mp4")
 
     return
+
 
 if __name__ == "__main__":
     change_directory()
