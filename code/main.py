@@ -313,8 +313,33 @@ def movie_maker(last_frame):
     (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
     (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
     (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
-    (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
+    (line11_extra, line11) = ax4.plot([], [], "-", 
+                                      [], [], "r--", 
+                                      lw=2
+                                      )  # Vorticity
+    # TESTING WITH SLIDERS ---------------------------------------------------- 
+    # s = np.array([delta_s * j for j in range(M)])
+    # omega = np.load(f"vorticity_{1}.npy")
+    # vorticity_guess = guess_vorticity(17.05, L, 100) 
+    # FRAME1 = int(input("Frame1 ")) #10000
+    # FRAME2 = int(input("Frame2 "))
+    # # Frame 1 and 2 pairs that work sort of
+    # # 15000, 11500
+    # guessed_data_rescaling = 0.44 * omega.max() / vorticity_guess(s, FRAME2*delta_t).max()
+    # (line11, line11_extra) = ax4.plot(s, omega[:,FRAME1], "-", 
+    #          s, guessed_data_rescaling*vorticity_guess(s, FRAME2*delta_t), "r--", 
+    #          lw=2)  # Vorticity
+
+    # ax4.set_xlim(0, s[-1])
+    # bound_1 = min(1e10, omega.max())
+    # ax4.set_ylim(-bound_1, bound_1)
+    # plt.show()
+
+    # quit()
+    # TESTING WITH SLIDERS ---------------------------------------------------- 
     (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
+
+    vorticity_guess = guess_vorticity(17.05, L, 50) 
 
     def animate(frame):
         perf_start_time = perf_counter()
@@ -395,7 +420,12 @@ def movie_maker(last_frame):
         ax4.set_xlim(0, s[-1])
         bound_1 = min(1e10, vorticity.max())
         ax4.set_ylim(-bound_1, bound_1)
-        line11.set_data(s, vorticity)
+        line11_extra.set_data(s, vorticity)
+        #line11.set_data(s, np.full(vorticity.shape, 0))
+        guessed_data = vorticity_guess(s, frame*delta_t)
+        guessed_data_rescaling = 0.44 * vorticity.max() / guessed_data.max()
+        line11.set_data(s, guessed_data * guessed_data_rescaling)
+        
 
         # Energy
         ax2.set_title(f"Energy vs time")
@@ -418,7 +448,7 @@ def movie_maker(last_frame):
             f"\rGenerating Movie Frames: {frame}/{last_frame} in {total_time:}s"
         )
 
-        return [line00, line01, line02, line10, line11, line12]
+        return [line00, line01, line02, line10, line11, line11_extra, line12]
 
     # for std.flush() in animate
     print()

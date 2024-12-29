@@ -1,0 +1,10 @@
+Comparison compares two runs at roughly the same time with all the same 
+parameters except one has nu=1e-7 and the other has nu=0. The loops and 
+the tension profiles look nearly identical. The major difference is the 
+vorticity profile. Looking at the initial vorticities, the initial velocities
+may be different. The friction run can be found at
+file:///home/cross/Coding/Chain_Evolution/old/mp_intersect/M=1000_N=124999_dt=0.0002_nu=1.00e-07.mp4
+
+The vorticity (on the one with friction) looks like it fits to arctangents
+asymptotically. My prediction is that the spacing between the blue and red
+curve shrinks in finite time and eventually the asymptote "appears".

@@ -207,15 +207,6 @@ def analytical_correct_velocity(initial_state, grid_information):
 
     rdot_at_s = sp.simplify(rdot_from_0_to_s + rdot_at_0)
 
-    print(rdot_at_s)
-    print(
-        sp.simplify(
-            sp.Matrix([sp.cos(d), sp.sin(d), 0]).cross(
-                sp.Matrix([rdot_at_s.coeff(N.i), rdot_at_s.coeff(N.j), 0]))
-            #.coeff(N.k)
-                    )
-    )
-    quit()
     xdot_func = sp.lambdify(d, rdot_at_s.coeff(N.i), "numpy")
     ydot_func = sp.lambdify(d, rdot_at_s.coeff(N.j), "numpy")
 
@@ -583,6 +574,34 @@ def get_vorticity(i, delta_s):
     vorticity = r_s[0, :, :] * rdot_s[1, :, :] - r_s[1, :, :] * rdot_s[0, :, :]
 
     return vorticity
+
+def guess_vorticity(t_0, L, res):
+    """ 
+    t is the time to calculate for
+    t_0 is the apriori guess for the blowup time 
+    L is the total string length
+    res is the total number of terms for the Fourier series truncation
+
+    output is a nummpy function that takes in a tuple input
+    for s and t (in order) produced by sympy.lambdify 
+    """
+    s, t, n = sp.symbols("s t n")
+    # there may be a better way to normalize the time and length
+    # instead of numerically here
+    omega = (
+            -2 
+            #* (sp.cos( sp.pi * t / (2*t_0) ) )**(3/2) 
+            * (
+                sp.sin(2 * sp.pi * (2*s)/L)
+                + sp.Sum(
+                    (-t/t_0)**(n-1) * sp.sin(2 * n *sp.pi * (2*s)/L),
+                    (n, 2, res)
+                    )
+                )
+            )
+    omega_function = sp.lambdify( [s, t], omega, "numpy" )
+
+    return omega_function
 
 
 def get_maximum_curvature(i):
