@@ -1,0 +1,173 @@
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+from functions import *
+from parameters import *
+
+# Purpose is to recreate the self-similar plots and
+# Fit for the exponents
+
+# Each frame time is when in the simulation to grab the frame
+frame_times = [0, 17.05 // 4, 17.05 // 2, (3 * 17.04) // 4, 17.05]
+frames = [int(time // delta_t) for time in frame_times]
+i_list = [int(1 + frame // N_limit) for frame in frames]
+
+
+def lin_func(x, a, b):
+    return a * x + b
+
+
+def exp_func(x, a, b):
+    return np.exp(lin_func(x, a, b))
+
+
+if __name__ == "__main__":
+    # try to change directory, if it fails quit
+    try:
+        original_path = os.getcwd()
+        change_directory()
+    except OSError as error:
+        print(
+            "Check that the parameters in parameters.py match an existing simulation."
+        )
+        print("The error given was")
+        print(error)
+
+    # DOES NOT work with multiple i's or chunked data
+    i = 1
+    curvature = get_curvature(i, delta_s)
+    vorticity = get_vorticity(i, delta_s)
+    tension = np.load(f"sigma_{i}.npy")
+    maximum_curvature = get_maximum_curvature(i)
+
+    # DOES NOT need to be saved
+    # fig, axes = create_self_similar_plots(
+    #     [tension, curvature, vorticity],  # SS quantities
+    #     [delta_s, M, L],  # "space" information
+    #     [delta_t, N],  # "time" information
+    #     maximum_curvature,  # max curvature
+    # )
+
+    # 
+    # titles = ["Curvature", "Vorticity", "Tension"]
+    # for axis, title in zip(axes, titles):
+    #     axis.set_title(
+    #         title,
+    #         fontsize=20,
+    #         fontweight="bold",
+    #     )
+    #     axis.axis("off")
+    # fig.tight_layout()
+
+    # os.chdir(original_path)
+    # title = "curvature_vorticity_tension.png"
+    # print(f"Figure saved as {title} ")
+    # plt.savefig(title, pad_inches=0)
+
+    # FITTING STUFF
+
+    # variables used in the function
+    # probably a bad idea to copy-paste code instead of rewriting the function
+    # to accept the variables as arguments and avoid mismatched versions
+    beta = 3 / 2
+    gamma = 2 * beta - 2
+
+    t = np.array(range(N)) * delta_t
+    s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
+
+    blow_up_i = maximum_curvature.argmax()  # index of the blowup
+    T = blow_up_i * delta_t  # blowup time
+    T -= 0.02
+    blow_up_i = int(T / delta_t)
+    tau = T - t[:blow_up_i]  # time until blowup time
+
+    j = M // 4  # blow up element
+    width = 5
+    s_mask = np.logical_and(
+        (s >= (j - width) * delta_s), (s <= (j + width - 1) * delta_s)
+    )
+    # M // 1000  # how many elements to each side of the blow up element is
+    # considered to be 'within the vicinity of' of it. M // 64 is the same as
+    # L / 64 away or between 3pi/32 and 5pi/32 for L = 2pi
+
+    x_lim = (1e-2, 1e3)
+
+    xi = np.outer(s[s_mask], tau ** (-beta))
+    # all of this data is log'd compared to the original
+    compensated_tension = np.log(
+        tension[j - width : j + width, :blow_up_i]
+        * np.broadcast_to(
+            (tau ** (-gamma)), tension[j - width : j + width, :blow_up_i].shape
+        )
+    )
+    compensated_curvature = np.log(
+        curvature[j - width : j + width, :blow_up_i]
+        * np.broadcast_to(tau**beta, curvature[j - width : j + width, :blow_up_i].shape)
+    )
+    compensated_vorticity = np.log(
+        abs(
+            vorticity[j - width : j + width, :blow_up_i]
+            * np.broadcast_to(tau, vorticity[j - width : j + width, :blow_up_i].shape)
+        )
+    )
+
+    xi_cutoff = 5e-1
+    xi_mask = xi >= xi_cutoff
+    vorticity_mask = compensated_vorticity >= -20
+    mask = np.logical_and(xi_mask, vorticity_mask)
+    masked_xi = np.log(xi[mask])
+    masked_tension = compensated_tension[mask]
+    masked_vorticity = compensated_vorticity[mask]
+    masked_curvature = compensated_curvature[mask]
+
+    tension_opt, tension_cov = curve_fit(lin_func, masked_xi, masked_tension)
+    vorticity_opt, vorticity_cov = curve_fit(lin_func, masked_xi, masked_vorticity)
+    curvature_opt, curvature_cov = curve_fit(lin_func, masked_xi, masked_curvature)
+
+    xi_space = np.linspace(masked_xi.min(), masked_xi.max(), 100)
+    print(xi_space[0], xi_space[-1])
+
+    scale = 2
+    ss_fig, ss_axes = plt.subplots(
+        1,
+        3,
+        figsize=(6 * scale, 3 * scale),
+        subplot_kw=dict(
+            box_aspect=1,
+        ),
+    )
+    masked_quantities = [masked_curvature, masked_vorticity, masked_tension]
+    opt_params = [curvature_opt, vorticity_opt, tension_opt]
+    for (quantity, ss_axis, opt) in zip(masked_quantities, ss_axes, opt_params):
+        ss_axis.scatter(
+                np.exp(masked_xi), 
+                np.exp(quantity), 
+                s=2, 
+                color="black", 
+                alpha=0.5)
+        ss_axis.loglog(
+                np.exp(xi_space),
+                np.exp(lin_func(xi_space, opt[0], opt[1])),
+                linestyle="dashed",
+                color="red",
+        )
+
+    titles = ["Compensated curvature", "Compensated vorticity", "Compensated tension"]
+    formulas = [r"$\tau^{\beta}\kappa$", 
+                r"$\beta \xi \tau^{\beta} \kappa$", 
+                r"$\tau^{2-2\beta}\sigma$"]
+    for ss_axis, formula, title in zip(ss_axes, formulas, titles):
+        ss_axis.set_title(
+            title,
+            fontsize=16,
+            fontweight="bold",
+        )
+        ss_axis.set_ylabel(formula)
+        ss_axis.set_xlabel(r"Self-similar variable $\xi$")
+        set_aspect_ratio_log(ss_axis, 1)
+
+    ss_fig.tight_layout()
+
+    os.chdir(original_path)
+    title = "curvature_vorticity_tension_ss.png"
+    print(f"Figure saved as {title} ")
+    plt.savefig(title, pad_inches=0)
