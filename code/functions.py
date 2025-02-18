@@ -162,19 +162,32 @@ def expensive_correct_velocity(state, grid_information):
     for i in range(M):
         new_vel += 0.5 * (temp_vel_ccw[i] + temp_vel_cw[i]) / M
 
-    return np.vstack([pos, new_vel]) 
+    return np.vstack([pos, new_vel])
 
 
 # ORIGINAL
-def analytical_correct_velocity(s, x, y, xdot, ydot):
+def analytical_correct_velocity(initial_state, grid_information):
     """
+    ONLY does Thess initial conditions
+    initial_state, same as expensive_correct_velocity()
+    grid_information, same as ^^^ but unused
+
+    OLD prameters below
+    Used to be ```def analytical_correct_velocity(s, x, y, xdot, ydot):'''
     s is a numpy array of the arc lengths.
     x, y, xdot, and ydot are all sympy functions of s_sym.
     The output is a numpy array for the initial velocity in the shape (2,M).
     """
+    delta_s, M = grid_information
+    L = delta_s * M
+    s = np.arange(M) * (delta_s / L * 2 * np.pi)
 
     N = vt.CoordSys3D("N")
     s_sym, d, c = sp.symbols("s d c")
+    x = sp.cos(s_sym)
+    y = sp.sin(s_sym)
+    xdot = -0.1 * sp.cos(s_sym)
+    ydot = 0.1 * sp.sin(s_sym)
 
     r = x * N.i + y * N.j
     rdot = xdot * N.i + ydot * N.j
@@ -197,7 +210,9 @@ def analytical_correct_velocity(s, x, y, xdot, ydot):
     xdot_func = sp.lambdify(d, rdot_at_s.coeff(N.i), "numpy")
     ydot_func = sp.lambdify(d, rdot_at_s.coeff(N.j), "numpy")
 
-    return np.stack([xdot_func(s), ydot_func(s)])
+    return np.vstack(
+        [initial_state[0, :], initial_state[1, :], xdot_func(s), ydot_func(s)]
+    )
 
 
 def correct_velocity_debug(state, grid_information):
@@ -260,7 +275,7 @@ def correct_velocity_debug(state, grid_information):
         headaxislength=my_headaxislength,
     )
 
-    vel = expensive_correct_velocity(state, grid_information)[2:4,:]
+    vel = expensive_correct_velocity(state, grid_information)[2:4, :]
 
     # Re-calculate vel_s for the debug plot
     for j in range(M):
@@ -505,10 +520,12 @@ def calculate_passive_variable(
     """
 
     # number_of_saves is 1's based
-    for i in range(1, number_of_saves+1):
+    for i in range(1, number_of_saves + 1):
         try:
             variable = np.load(f"{variable_name}_{i}.npy")
-            print(f"Loading {variable_name} from frames {(i-1)*N_limit} to {i*(N_limit-1)}")
+            print(
+                f"Loading {variable_name} from frames {(i-1)*N_limit} to {i*(N_limit-1)}"
+            )
         except OSError:
             print(
                 f"Calculating {variable_name} for frames {(i-1)*N_limit} to {i*(N_limit-1)}"
@@ -516,7 +533,9 @@ def calculate_passive_variable(
             variable = get_function(i, *args)
 
             np.save(f"{variable_name}_{i}.npy", variable)
-            print(f"Saving {variable_name} for frames {(i-1)*N_limit} to {i*(N_limit-1)}")
+            print(
+                f"Saving {variable_name} for frames {(i-1)*N_limit} to {i*(N_limit-1)}"
+            )
 
     return
 
@@ -561,9 +580,37 @@ def get_vorticity(i, delta_s):
     )
 
     # cross product of x_s and x_st
-    vorticity = r_s[0, :, :] * rdot_s[1, :, :] - r[1, :, :] * rdot[0, :, :]
+    vorticity = r_s[0, :, :] * rdot_s[1, :, :] - r_s[1, :, :] * rdot_s[0, :, :]
 
     return vorticity
+
+def guess_vorticity(t_0, L, res):
+    """ 
+    t is the time to calculate for
+    t_0 is the apriori guess for the blowup time 
+    L is the total string length
+    res is the total number of terms for the Fourier series truncation
+
+    output is a nummpy function that takes in a tuple input
+    for s and t (in order) produced by sympy.lambdify 
+    """
+    s, t, n = sp.symbols("s t n")
+    # there may be a better way to normalize the time and length
+    # instead of numerically here
+    omega = (
+            -2 
+            #* (sp.cos( sp.pi * t / (2*t_0) ) )**(3/2) 
+            * (
+                sp.sin(2 * sp.pi * (2*s)/L)
+                + sp.Sum(
+                    (-t/t_0)**(n-1) * sp.sin(2 * n *sp.pi * (2*s)/L),
+                    (n, 2, res)
+                    )
+                )
+            )
+    omega_function = sp.lambdify( [s, t], omega, "numpy" )
+
+    return omega_function
 
 
 def get_maximum_curvature(i):
@@ -612,8 +659,10 @@ def get_cusp_coordinates(i, processes, N_limit, time_steps_per_frame):
                 ],
             )
         ).T
-    
-    print(f"Total time for finding the intersections : {perf_counter()-cusp_finding_start_time}")
+
+    print(
+        f"Total time for finding the intersections : {perf_counter()-cusp_finding_start_time}"
+    )
     return cusp_coordinates
 
 
@@ -811,8 +860,14 @@ def gen_transformation_parameters(pos):
     intersection_points = get_intersection(pos, M)
 
     if intersection_points != []:
-        second_intersection = intersection_points[1]
-        x_int, y_int, index_1, index_2 = second_intersection
+        # Try to do it based on the second intersection point, but if there is
+        # only one then use the first
+        try:
+            second_intersection = intersection_points[1]
+            x_int, y_int, index_1, index_2 = second_intersection
+        except IndexError:
+            first_intersection = intersection_points[0]
+            x_int, y_int, index_1, index_2 = first_intersection
         index_1 = int(index_1)
         index_2 = int(index_2)
         pos_int = np.array([x_int, y_int])
@@ -1005,11 +1060,12 @@ def run_tension_test(tension, tension_prev, frame, regularizations):
 
     return 0
 
+
 def change_directory():
     try:
         cwd = os.getcwd()
         directory = os.path.join(
-                cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
+            cwd, f"data_for_ds_{delta_s/np.pi:.2e}_dt_{delta_t}_N_{N}_nu_{nu:.2e}"
         )
         os.mkdir(directory)
     except FileExistsError:

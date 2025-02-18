@@ -112,8 +112,8 @@ The system is described by the following system of equations.
 % Introduce equations
 % Simplify and remove unnecessary words
 Consider a map $x: [0,1] \times \R \to \R^2$, whose image is a 
-loop $x(s,t) = x(s+1,t)$ with
-variable tension $\sigma: [0,1] \times \R \to \R$, $\sigma(s,t) = \sigma(s+1,t)$.
+loop $x(s,t) = x(s+L,t)$ of length $L$ with
+variable tension $\sigma: [0,1] \times \R \to \R$, $\sigma(s,t) = \sigma(s+L,t)$.
 The loop is inextensible
 \begin{equation}
 	\norm{\pd{s} x(s,t)}^2 = 1,
@@ -245,12 +245,11 @@ continuous loop.
 % I want to say what they are
 % I want to say what figure they're in
 Figure \ref{fig:time_series} shows the evolution of the full loop using similar
-initial conditions to Thess \cite{Thess}.
-\note{Re-run with scaled down radius and the true power-to-the-3rd 
-initial conditions}
+initial conditions to Thess \cite{Thess}. The loop total length is $L = 2\pi$,
+and the initial velocity is scaled by $\times 0.1$.
 \begin{align}
-	x(s,0) &= \frac{1}{2\pi}\cos(s) e_x + \frac{1}{2\pi} \sin(s) e_y \\
-	\pd{t} x(s,0) &= \frac{1}{3}\sin^3(s) e_x + \frac{1}{3} \cos^3(s) e_y
+	x(s,0) &= \cos(s) e_x + \sin(s) e_y \\
+	\pd{t} x(s,0) &= \frac{-2}{30}\cos^3(s) e_x + \frac{2}{30} \sin^3(s) e_y
 \end{align}
 \begin{figure}[H]
 	\centering
@@ -290,8 +289,7 @@ of the loops that forms between one of the self-intersection points \note{wordin
 % Is it worth talking about Gauss-Bonnet theorem that int_C kappa = 2piN?
 
 % Introduce vorticity and curvature variables
-\note{roughest draft}
-Now two quantities appear somewhat consistently: 
+Two quantities appear somewhat consistently: 
 curvature 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t),
@@ -301,8 +299,8 @@ and vorticity
 	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
 \end{align}
 
-Let 
-the vorticity in the string $\omega: [0,1]\times \R \to \R$ and
+Now consider two quantities related to the basic equations. 
+Let the vorticity $\omega: [0,1]\times \R \to \R$ and
 curvature $\kappa: [0,1]\times \R \to \R^2$ be defined below by
 \begin{align}
 	\label{eq:vort}
@@ -316,7 +314,7 @@ $z$-axis, so the vorticity can be defined as a scalar. \note{wording}
 
 Furthurmore, $\norm{\omega(s,t)} = \norm{\pd{st} x(s,t)}$ immediately follows 
 from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from 
-\eqref{eq:relation_0}.
+\eqref{eq:relation_0}. \note{Rephrase as a lemma?}
 \begin{align*}
 	&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
 	&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
@@ -331,6 +329,7 @@ from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from
 \note{This doesn't feel very clear, but I feel like it is necessary to prove 
 this even if it is just a simple calculation.}
 
+\note{Rephrase as a lemma?}
 This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \begin{equation}
 	\left(-\pd{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t) 
@@ -339,7 +338,7 @@ This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \end{equation}
 
 I also use the constraint relations to show that 
-$\norm{\pd{s} \kappa} \geq \norm{\kappa}$ using \eqref{eq:relation_3}.
+$\norm{\pd{s} \kappa} \geq \norm{\kappa}^2$ using \eqref{eq:relation_3}.
 \begin{align*}
 	\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
 	\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
@@ -349,6 +348,16 @@ $\norm{\pd{s} \kappa} \geq \norm{\kappa}$ using \eqref{eq:relation_3}.
 
 
 \section{Discussion}
+
+There are several open questions that I still have. Each question and my
+thoughts on it \note{WC} will be addressed in their own paragraph.
+
+\note{draft}
+I think the singularity formed is a corner bc if the self similar region 
+shrinks the self intersection point becomes the only well self intersection.
+also in contrast being a cusp is not possible as the singular point because 
+then the two loops would have to pass through each other making it no longer
+self similar.
 
 % \section{questions for prof. drivas}
 % do I include speculations such as
