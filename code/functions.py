@@ -528,6 +528,15 @@ def get_energy(i, L, initial_energy):
 
     return energy
 
+def get_sigmaxss(i, delta_s):
+    xss = get_curvature(i, delta_s)
+    sigma = np.load(f"sigma_{i}.npy")
+    print(sigma.shape)
+    print(xss.shape)
+    sigmaxss = sigma * norm(xss, axis=0)**2
+    print(sigmaxss.shape)
+
+    return sigmaxss
 
 def get_curvature(i, delta_s):
     r = np.load(f"r_data_{i}.npy")

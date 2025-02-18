@@ -222,6 +222,10 @@ def pre_movie_calculations():
     )
 
     calculate_passive_variable(
+        "sigmaxss", get_sigmaxss, number_of_saves, N_limit, [delta_s, ],
+    )
+
+    calculate_passive_variable(
         "curvature",
         get_curvature,
         number_of_saves,
@@ -296,7 +300,8 @@ def movie_maker(last_frame):
 
     ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
     ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
-    ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+    # ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+    ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Sigmaxss
     ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
     ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
     ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
@@ -305,7 +310,8 @@ def movie_maker(last_frame):
 
     (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
     (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
-    (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+    #(line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+    (line02,) = ax2.plot([], [], "-", lw=2)  # Sigmaxss
     (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
     (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
     (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
@@ -319,6 +325,7 @@ def movie_maker(last_frame):
         tension = sigma[:, frame]
         vorticity = omega[:, frame]
         curvature = k[:, frame]
+        # sigmaxss = sigmaxss
         # energy = energy
         # cusp coords = cusp coords
         
@@ -382,11 +389,16 @@ def movie_maker(last_frame):
         line11.set_data(s, vorticity)
 
         # Energy
-        ax2.set_title(f"Energy vs time")
-        ax2.set_xlim(0, last_frame * delta_t)
-        bound_2 = min(2 * energy[0], energy.max())
-        ax2.set_ylim(0, 2 * bound_2)
-        line02.set_data(t, energy[:frame])
+        # ax2.set_title(f"Energy vs time")
+        # ax2.set_xlim(0, last_frame * delta_t)
+        # bound_2 = min(2 * energy[0], energy.max())
+        # ax2.set_ylim(0, 2 * bound_2)
+        # line02.set_data(t, energy[:frame])
+
+        # Sigmaxss
+        ax2.set_title(f"Tension times curvature squared")
+        ax2.set_xlim(0, s[-1])
+        line02.set_data(s, sigmaxss)
 
         # Curvature
         ax5.set_title(f"Curvature vs length")
@@ -429,7 +441,8 @@ def movie_maker(last_frame):
 
             ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
             ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
-            ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+            #ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+            ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Sigmaxss
             ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
             ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
             ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
@@ -438,7 +451,8 @@ def movie_maker(last_frame):
 
             (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
             (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
-            (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+            #(line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+            (line02,) = ax2.plot([], [], "-", lw=2)  # Sigmaxss
             (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
             (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
             (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
@@ -447,7 +461,8 @@ def movie_maker(last_frame):
             r = np.load(f"r_data_{i}.npy")
             sigma = np.load(f"sigma_{i}.npy")
 
-            energy = np.load(f"energy_{i}.npy")
+            sigmaxss = np.load(f"sigmaxss_{i}.npy")
+            # energy = np.load(f"energy_{i}.npy")
             k = np.load(f"curvature_{i}.npy")
             omega = np.load(f"vorticity_{i}.npy")
             cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")

@@ -78,7 +78,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} December 26, 2024}
+\date{\note{Draft} January 18, 2025}
 
 \begin{document}
 
@@ -347,6 +347,7 @@ $\norm{\pd{s} \kappa} \geq \norm{\kappa}$ using \eqref{eq:relation_3}.
 	\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2
 \end{align*}
 
+
 \section{Discussion}
 
 % \section{questions for prof. drivas}
@@ -420,6 +421,22 @@ derived.
 	0 &= \pd{tt} x(s,t) - \pd{s} (\sigma(s,t) \pd{s}x(s,t)) \\
 	\Aboxed{\pd{tt} x(s,t) &= \pd{s} (\sigma(s,t) \pd{s} x(s,t))}
 \end{align*}
+
+\subsection{Conserved Quantities}
+Several quantities are conserved due to the symmetries of the system \eqref{eq:constraint} and
+\eqref{eq:eom}. 
+I apply Noether's theorem to the show conservation. 
+\begin{align}
+	\frac{d}{dx^\nu} \left\{
+		\left(\pd{\eta_{\rho,\nu}} \mathscr{L} \cdot \eta_{\rho,\nu} 
+		- \mathscr{L} \delta_\sigma^\nu \right) X_\rho^\sigma 
+		- \pd{\eta_{\rho,\nu}}\mathscr{L} \cdot \Psi_{r\rho}
+		\right\} &= 0
+\end{align}
+\subsubsection{Energy}
+\subsubsection{Circulation}
+\subsubsection{Total linear momentum}
+\subsubsection{Total angular momentum}
 
 \bibliography{ref}
 \bibliographystyle{plain}
