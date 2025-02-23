@@ -112,7 +112,9 @@ def set_initial_conditions(seed, c, speed, series_length):
     )
     # initial_state = expensive_correct_velocity(initial_state, grid_information)
 
-    initial_state = analytical_correct_velocity(initial_state, grid_information)
+    initial_state = analytical_correct_velocity(initial_state, 
+                                                speed,
+                                                grid_information)
 
     return initial_state
 
@@ -313,10 +315,11 @@ def movie_maker(last_frame):
     (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
     (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
     (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
-    (line11_extra, line11) = ax4.plot([], [], "-", 
-                                      [], [], "r--", 
-                                      lw=2
-                                      )  # Vorticity
+    (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
+    #(line11_extra, line11) = ax4.plot([], [], "-", 
+    #                                  [], [], "r--", 
+    #                                  lw=2
+    #                                  )  # Vorticity
     # TESTING WITH SLIDERS ---------------------------------------------------- 
     # s = np.array([delta_s * j for j in range(M)])
     # omega = np.load(f"vorticity_{1}.npy")
@@ -339,7 +342,7 @@ def movie_maker(last_frame):
     # TESTING WITH SLIDERS ---------------------------------------------------- 
     (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
 
-    vorticity_guess = guess_vorticity(17.05, L, 50) 
+    #vorticity_guess = guess_vorticity(17.05, L, 50) 
 
     def animate(frame):
         perf_start_time = perf_counter()
@@ -420,11 +423,11 @@ def movie_maker(last_frame):
         ax4.set_xlim(0, s[-1])
         bound_1 = min(1e10, vorticity.max())
         ax4.set_ylim(-bound_1, bound_1)
-        line11_extra.set_data(s, vorticity)
+        line11.set_data(s, vorticity)
         #line11.set_data(s, np.full(vorticity.shape, 0))
-        guessed_data = vorticity_guess(s, frame*delta_t)
-        guessed_data_rescaling = 0.44 * vorticity.max() / guessed_data.max()
-        line11.set_data(s, guessed_data * guessed_data_rescaling)
+        #guessed_data = vorticity_guess(s, frame*delta_t)
+        #guessed_data_rescaling = 0.44 * vorticity.max() / guessed_data.max()
+        #line11.set_data(s, guessed_data * guessed_data_rescaling)
         
 
         # Energy
@@ -448,7 +451,7 @@ def movie_maker(last_frame):
             f"\rGenerating Movie Frames: {frame}/{last_frame} in {total_time:}s"
         )
 
-        return [line00, line01, line02, line10, line11, line11_extra, line12]
+        return [line00, line01, line02, line10, line11, line12] #line11_extra, line12]
 
     # for std.flush() in animate
     print()

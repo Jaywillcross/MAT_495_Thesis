@@ -166,7 +166,7 @@ def expensive_correct_velocity(state, grid_information):
 
 
 # ORIGINAL
-def analytical_correct_velocity(initial_state, grid_information):
+def analytical_correct_velocity(initial_state, speed, grid_information):
     """
     ONLY does Thess initial conditions
     initial_state, same as expensive_correct_velocity()
@@ -211,7 +211,12 @@ def analytical_correct_velocity(initial_state, grid_information):
     ydot_func = sp.lambdify(d, rdot_at_s.coeff(N.j), "numpy")
 
     return np.vstack(
-        [initial_state[0, :], initial_state[1, :], xdot_func(s), ydot_func(s)]
+        [
+            initial_state[0, :], 
+            initial_state[1, :], 
+            speed*xdot_func(s), 
+            speed*ydot_func(s)
+         ]
     )
 
 
@@ -365,7 +370,7 @@ def get_tension(state, grid_information, regularizations, reg_coefficients):
 # Functions to get derivatives of vectors and other mathematical quantities ---
 
 
-def get_tangent(state, grid_information):
+def solve_tangent(state, grid_information):
     """Solve for the tangent vector to the string (x_s)"""
     # Unpack the state and the grid
     pos = state[0:2, :]
@@ -381,7 +386,7 @@ def get_tangent(state, grid_information):
     return tangent
 
 
-def get_curvature(state, grid_information):
+def solve_curvature(state, grid_information):
     """Solve for the curvature (x_ss)"""
     # Unpack the state and the grid
     pos = state[0:2, :]
@@ -395,7 +400,7 @@ def get_curvature(state, grid_information):
     return curvature
 
 
-def get_tangent_vel(state, grid_information):
+def solve_tangent_vel(state, grid_information):
     """Solve for the tangent vector to the string (x_st)"""
     # Unpack the state and the grid
     pos = state[0:2, :]
@@ -413,7 +418,7 @@ def get_tangent_vel(state, grid_information):
     return tangent_vel
 
 
-def get_curvature_vel(state, grid_information):
+def solve_curvature_vel(state, grid_information):
     """Solve for the curvature of the velocity (x_sst)"""
     # Unpack the state and the grid
     pos = state[0:2, :]
@@ -430,7 +435,7 @@ def get_curvature_vel(state, grid_information):
     return curvature_vel
 
 
-def get_curvature_tangent_vel(state, grid_information):
+def solve_curvature_tangent_vel(state, grid_information):
     """
     Solve for the curvature of the tangent velocity (x_ssst)
     or alternatively understood as the tangent to the curvature of the velocity
@@ -440,7 +445,7 @@ def get_curvature_tangent_vel(state, grid_information):
     vel = state[2:4, :]
     delta_s, M = grid_information
 
-    vel_ss = get_curvature_vel(state, grid_information)
+    vel_ss = solve_curvature_vel(state, grid_information)
 
     curvature_tangent_vel = np.empty_like(vel)
     for j in range(M):
@@ -452,14 +457,14 @@ def get_curvature_tangent_vel(state, grid_information):
     return curvature_tangent_vel
 
 
-def get_curvature_curvature(state, grid_information):
+def solve_curvature_curvature(state, grid_information):
     """Solve for the 4-th s derivative of position (x_ssss)"""
     # Unpack the state and the grid
     pos = state[0:2, :]
     vel = state[2:4, :]
     delta_s, M = grid_information
 
-    pos_ss = get_curvature(state, grid_information)
+    pos_ss = solve_curvature(state, grid_information)
 
     curvature_curvature = np.empty_like(pos_ss)
     for j in range(M):
@@ -471,14 +476,14 @@ def get_curvature_curvature(state, grid_information):
     return curvature_curvature
 
 
-def get_curvature_curvature_tangent(state, grid_information):
+def solve_curvature_curvature_tangent(state, grid_information):
     """Solve for the 5-th s derivative of position (x_sssss)"""
     # Unpack the state and the grid
     pos = state[0:2, :]
     vel = state[2:4, :]
     delta_s, M = grid_information
 
-    pos_ssss = get_curvature_curvature(state, grid_information)
+    pos_ssss = solve_curvature_curvature(state, grid_information)
 
     curvature_curvature_tangent = np.empty_like(pos_ssss)
     for j in range(M):
@@ -490,15 +495,15 @@ def get_curvature_curvature_tangent(state, grid_information):
     return curvature_curvature_tangent
 
 
-def get_radius_of_curvature(state, grid_information):
+def solve_radius_of_curvature(state, grid_information):
     """Solve for the radius of curvature"""
     # Unpack the state and the grid
     pos = state[0:2, :]
     vel = state[2:4, :]
     delta_s, M = grid_information
 
-    pos_s = get_tangent(state, grid_information)
-    pos_ss = get_curvature(state, grid_information)
+    pos_s = solve_tangent(state, grid_information)
+    pos_ss = solve_curvature(state, grid_information)
 
     radius_of_curvature = np.empty_like(delta_s)
     # formula for radius of curvature from Wolfram Mathworld
@@ -724,7 +729,8 @@ def create_self_similar_plots(
         xscale="log",
         yscale="log",
         xlim=x_lim,
-        ylim=(compensated_tension.min(), compensated_tension.max()),
+        ylim=(compensated_tension.min(), 
+              min(1e-1, compensated_tension.max()),)
     )
     set_aspect_ratio_log(ax_0, 1)
 
@@ -740,7 +746,8 @@ def create_self_similar_plots(
         xscale="log",
         yscale="log",
         xlim=x_lim,
-        ylim=(compensated_curvature.min(), compensated_curvature.max()),
+        ylim=(max(1e-3, compensated_curvature.min()), 
+              compensated_curvature.max()),
     )
     set_aspect_ratio_log(ax_1, 1)
 

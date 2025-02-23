@@ -50,10 +50,10 @@ grid_information = [delta_s, M]
 s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
 
 # Regularizations
-do_dissipation = True  # x_sst
+do_dissipation = False  # x_sst
 # nu = 0.5 * (delta_s**2) is the best
 # nu = 0.5 * (delta_s**2)
-nu = 1e-7
+nu = 0 # 1e-7
 if do_dissipation == False:
     nu = 0
 
@@ -112,6 +112,6 @@ minimum_sigma = np.empty(system_scalar_array_shape)
 # seed = 1000
 seed = "Thess"
 c = 0.0  # Rotation speed
-speed = 0.1  # Scales the harmonics in the Fourier series for velocity
+speed = 1.5  # Scales the harmonics in the Fourier series for velocity
 series_length = 5  # Up to which harmonic should the Fourier series for the
 # initial velocity go to?
