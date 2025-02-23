@@ -68,7 +68,7 @@ if __name__ == "__main__":
     # variables used in the function
     # probably a bad idea to copy-paste code instead of rewriting the function
     # to accept the variables as arguments and avoid mismatched versions
-    beta = 3 / 2
+    beta = 3/2 #3 / 2
     gamma = 2 * beta - 2
 
     t = np.array(range(N)) * delta_t
@@ -81,7 +81,7 @@ if __name__ == "__main__":
     tau = T - t[:blow_up_i]  # time until blowup time
 
     j = M // 4  # blow up element
-    width = 5
+    width = 10
     s_mask = np.logical_and(
         (s >= (j - width) * delta_s), (s <= (j + width - 1) * delta_s)
     )
@@ -150,6 +150,9 @@ if __name__ == "__main__":
                 linestyle="dashed",
                 color="red",
         )
+    print("curvature", f"{curvature_opt[0]} \pm {np.sqrt(curvature_cov[0][0])}")
+    print("vorticity", f"{vorticity_opt[0]} \pm {np.sqrt(vorticity_cov[0][0])}")
+    print("tension", f"{tension_opt[0]} \pm {np.sqrt(tension_cov[0][0])}")
 
     titles = ["Compensated curvature", "Compensated vorticity", "Compensated tension"]
     formulas = [r"$\tau^{\beta}\kappa$", 

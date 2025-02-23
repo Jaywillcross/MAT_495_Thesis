@@ -34,11 +34,11 @@ if __name__ == "__main__":
     # load all of the data, plot all of the data
     prev_i = -1
     for (i, frame, time) in zip(i_list, frames, frame_times):
-        tension = np.load(f"sigma_{i}.npy")
 
         if i != prev_i:
             curvature = get_curvature(i, delta_s)
             vorticity = get_vorticity(i, delta_s)
+            tension = np.load(f"sigma_{i}.npy")
 
         axes[0].plot(
             np.linspace(0, L, M),  # arclength parameter, s

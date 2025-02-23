@@ -78,7 +78,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} January 18, 2025}
+\date{\note{Draft} February 22, 2025}
 
 \begin{document}
 
@@ -88,10 +88,12 @@
 	\Large{Abstract} \\ \vspace{0.2cm}
 	\normalsize{
 		For a 2D inextensible loop, 
-		I reproduce evidence for a self-similar blowup mechanism, 
-		expand on the presence of curvature $\kappa \coloneqq \pd{ss} x$ and 
-		vorticity $\omega \coloneqq \pd{s}x \times \pd{st} x$ in the 
-		equations, and discuss the open questions and suspicions of the system.
+		I reproduce numerical evidence for a self-similar blow up mechanism. 
+		Using the language of germs, I also provide evidence for 
+		singularity classification. 
+		I also rewrite the main equations in terms of 
+		curvature $\kappa \coloneqq \pd{ss} x$, and 
+		vorticity $\omega \coloneqq \pd{s}x \times \pd{st} x$.
 	}
 \end{center}
 
@@ -270,8 +272,7 @@ of the loops that forms between one of the self-intersection points \note{wordin
 	\caption{
 		Rescaled view of the evolution of the loop between the blow up point
 		and the self-intersection point. Each successive image is scaled down
-		from the last. \note{Should I include the scale factors to give a sense
-		of size?}
+		from the last. 
 	}
 	\label{fig:time_series_self_similarity}
 \end{figure}
@@ -310,9 +311,9 @@ curvature $\kappa: [0,1]\times \R \to \R^2$ be defined below by
 \end{align}
 I define $\omega$ in this way because the $\pd{s} x$ and $x$ are defined 
 in the same plane. This means that their cross product is always in the 
-$z$-axis, so the vorticity can be defined as a scalar. \note{wording}
+$z$-axis, so the vorticity can be defined as a scalar. 
 
-Furthurmore, $\norm{\omega(s,t)} = \norm{\pd{st} x(s,t)}$ immediately follows 
+Furthermore, $\norm{\omega(s,t)} = \norm{\pd{st} x(s,t)}$ immediately follows 
 from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from 
 \eqref{eq:relation_0}. \note{Rephrase as a lemma?}
 \begin{align*}
@@ -326,10 +327,7 @@ from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from
 				& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
 				& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \\
 \end{align*}
-\note{This doesn't feel very clear, but I feel like it is necessary to prove 
-this even if it is just a simple calculation.}
 
-\note{Rephrase as a lemma?}
 This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \begin{equation}
 	\left(-\pd{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t) 
@@ -352,12 +350,20 @@ $\norm{\pd{s} \kappa} \geq \norm{\kappa}^2$ using \eqref{eq:relation_3}.
 There are several open questions that I still have. Each question and my
 thoughts on it \note{WC} will be addressed in their own paragraph.
 
-\note{draft}
-I think the singularity formed is a corner bc if the self similar region 
-shrinks the self intersection point becomes the only well self intersection.
-also in contrast being a cusp is not possible as the singular point because 
-then the two loops would have to pass through each other making it no longer
-self similar.
+Can the singular point be located by wherever $\omega = 0$? How does the zero
+move through time?
+
+Solving for $\omega$ means one can find $\pd{t}x$ up to a constant, 
+since $\pd{s}x$ is given and orthogonal to $\pd{st}x$.
+
+If $\kappa \to \infty$, then $\sigma\norm{\kappa} \to 0$
+(or $\norm{\kappa}^2 \sigma \to 0$) in order to not get infinite force
+at the singular point / keep the force continuous through the apparent blow
+up time.
+If the singularity is a cusp, then evolution past the singular point is ill-
+defined / questionable, but if the singularity is a corner, then evolution past
+the singular point is actually well-defined and should produce the shockwaves
+seen in the simulation because of the above reasoning.
 
 % \section{questions for prof. drivas}
 % do I include speculations such as
@@ -385,13 +391,13 @@ self similar.
 The equation of motion \eqref{eq:eom} can be derived using the Lagrangian 
 formalism of mechanics. The Lagrangian density is the following.
 \begin{equation*}
-	\mathscr{L} = \frac{1}{2} \norm{\pd{t}x(s,t)}^2 
+	\mathscr{L} = \frac{1}{2} \rho(s) \norm{\pd{t}x(s,t)}^2 
 \end{equation*}
 
 The constrained Lagrangian density is given by the following where 
 $\frac{1}{2}\sigma(s,t)$ is the Lagrange multiplier.
 \begin{equation*}
-	\mathscr{L} = \frac{1}{2} \pd{t} x(s,t)^2 
+	\mathscr{L} = \frac{1}{2} \rho(s) \pd{t} x(s,t)^2 
 	- \frac{1}{2} \sigma(s,t) (1 - \norm{\pd{s}x}^2)
 \end{equation*}
 
@@ -400,11 +406,11 @@ of the action $S[x(s,t)] = \int_0^1 \int_{t_1}^{t_2} \mathscr{L} dt ds$
 and set it to $0$ to obtain a stationary point.
 \begin{align*}
     S[x(s,t)] &= \int_0^1 \int_{t_1}^{t_2} \left(
-		\frac{1}{2} \norm{\pd{t} x(s,t)}^2 
+		\frac{1}{2} \rho(s) \norm{\pd{t} x(s,t)}^2 
 		- \frac{1}{2} \sigma(s,t) (1-\norm{\pd{s} x(s,t)}^2) 
 	\right) dt ds \\
 	\delta S[x(s,t)] = 0 &= \int_0^1 \int_{t_1}^{t_2} \left(
-		\langle \pd{t}x(s,t), \delta \pd{t} x(s,t) \rangle 
+		\langle \rho(s)\pd{t}x(s,t), \delta \pd{t} x(s,t) \rangle 
 	- \sigma(s,t) \langle \pd{s} x(s,t), \delta \pd{s} x(s,t) \rangle 
 	\right) dt ds
 \end{align*}
@@ -413,13 +419,13 @@ Apply integration by parts to shift the derivatives off of
 $\delta \pd{t} x$ and $\delta \pd{s} x$.
 \begin{align*}
 	0 =	& \int_0^1 \int_{t_1}^{t_2} 
-		\langle \pd{tt} x(s,t) - \pd{s}(\sigma(s,t) \pd{s} x(s,t)), 
+		\langle \rho(s) \pd{tt} x(s,t) - \pd{s}(\sigma(s,t) \pd{s} x(s,t)), 
 			\delta x(s,t) \rangle dt ds \\
     	&- \int_0^1 
-		\left. \langle \pd{t} x(s,t), \delta x(s,t)\rangle \right|_{t_1}^{t_2} ds 
+		\left. \langle \rho(s) \pd{t} x(s,t), \delta x(s,t)\rangle \right|_{t_1}^{t_2} ds 
 		- \int_{t_1}^{t_2} \left. \langle \pd{s} x(s,t), 
 			\delta x(s,t) \rangle \right|_0^L dt \\
-	0 =& \int_0^1 \int_{t_1}^{t_2} \langle \pd{tt} x(s,t) 
+	0 =& \int_0^1 \int_{t_1}^{t_2} \langle \rho(s) \pd{tt} x(s,t) 
 		- \pd{s} (\sigma(s,t) \pd{s} x(s,t)), \delta x(s,t) \rangle dt ds
 \end{align*}
 
@@ -427,9 +433,150 @@ By the calculus of variations, the integrand is zero $\forall s \in [0,1]$ and
 $\forall t$ where $\pd{t} x$ exists. From this, the equation of motion is 
 derived.
 \begin{align*}
-	0 &= \pd{tt} x(s,t) - \pd{s} (\sigma(s,t) \pd{s}x(s,t)) \\
-	\Aboxed{\pd{tt} x(s,t) &= \pd{s} (\sigma(s,t) \pd{s} x(s,t))}
+	0 &= \rho(s) \pd{tt} x(s,t) - \pd{s} (\sigma(s,t) \pd{s}x(s,t)) \\
+	\Aboxed{\rho(s) \pd{tt} x(s,t) &= \pd{s} (\sigma(s,t) \pd{s} x(s,t))}
 \end{align*}
+
+In this, I only consider the uniform string, $\rho(s) = 1$.
+\begin{align*}
+	\pd{tt}x(s,t) &= \pd{s}(\sigma(s,t) \pd{s}x(s,t))
+\end{align*}
+
+\subsection{Numerical Simulation}
+The numerical simulation is based off the physical approximation of the string
+by a discrete chain. This turns the tension equation into a matrix equation
+\note{REF} . Time-evolution is discretized by a simple Euler method. The inspi-
+ration for approximating the string with a chain comes from Preston \note{[1]}, 
+and the choice of initial conditions is similar to \note{[2]}.
+However, the initial conditions in Thess \note{[2]} do not satisfy \note{(3)}. 
+The modified initial velocity chosen is \note{(13)}.
+The combination of discrete time steps and Preston’s chain scheme make it
+so the blow up time and configuration are effectively “skipped” over. While
+its accuracy is questionable, post-“blow up” evoluton is possible resulting in
+what appear to be shocks.
+In this section of the appendix, I’ll go over the chain scheme, the modification
+to Thess’s initial conditions, and the post-``blow up” evolution.
+
+\subsubsection{Derivation of chain equation of motion}
+Consider a chain loop of length $1$ constructed out of $n$ joints 
+$(x_1, \dots, x_n)$ connected by uniform, rigid link of length 
+$\delta s = \frac{1}{n}$. As a loop, the indices are periodic with period $n$.
+For clarity let 
+$q = (x_1, \dots, x_n)$ and 
+$\pd{t} q = (\pd{t} x_1, \dots, \pd{t}x_n)$ when expressing the degrees of
+freedom of the system.
+
+The Lagrangian $L$ of the system is a function of the position and velocity. 
+\begin{align*}
+	&L(q,\pd{t} q) = \frac{1}{2} \sum_{i=1}^n |\pd{t }x_{i}(t)|^2 \\
+    &\forall i \in \mathbb{Z} \quad |x_{i+1}-x_i| = \Delta s \\
+    &\forall i \in \mathbb{Z} \quad x_i(t) = x_{i+n}(t)
+\end{align*}
+
+We add the discretized non-stretch constraint to form the constrained Lagrangian.
+Let the $\sigma_i(t)$ be the $i$-th Lagrange multiplier for the $i$-th 
+constraint.
+\begin{align*}
+	L(q,\pd{t}q) = \sum_{i=1}^n \left( 
+		\frac{1}{2}|\pd{t} x_i(t)|^2 - \frac{1}{2}\sigma_i(t) 
+		\left( 1-\norm{\frac{x_{i+1}(t) - x_i(t)}{\Delta s}} ^2 \right) 
+	\right)
+\end{align*}
+
+This defines the action $S$ between times $t_1$ and $t_2$ as
+\begin{align*}
+    S[q] &= \int_{t_1}^{t_2} \sum_{i=1}^n \left( 
+		\frac{1}{2}\norm{\pd{t} x_i(t)}^2 
+		- \frac{1}{2}\sigma_i(t) \left( 1-\norm{\frac{x_{i+1}(t) - x_i(t)}{\Delta s}}^2 \right) 
+		\right) dt
+\end{align*}
+
+To find a stationary point of the action, take the variational derivative and set it equal to $0$.
+\begin{align*}
+    \delta S[q] = 0 &= \int_{t_1}^{t_2} \sum_{i=1}^n \left( 
+		\pd{t} x_i(t) \cdot \delta \pd{t} x_i(t) 
+		+ \sigma_i(t) \left( \frac{x_{i+1}(t) - x_i(t)}{(\Delta s)^2} \cdot \delta(x_{i+1}(t) - x_i(t)) \right )
+		\right)  dt
+\end{align*}
+
+Apply integration by parts to shift the derivative off of $\delta \pd{t} x$ and 
+expand dot products into separate sums.
+\begin{align*}
+    0 = \int_{t_1}^{t_2} & \left(\sum_{i=1}^n 
+    \left ( \pd{tt} x_i(t) - \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) \cdot \delta x_i(t) \right ) \right.\\
+    &+ \left. \sum_{i=1}^n \left ( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) \cdot \delta x_{i+1}(t) \right ) \right) dt \\
+	&- \sum_{i=1}^n ( \pd{t}x_i(t) \cdot \delta x_i(t) )|_{t_1}^{t_2} \\
+    = \int_{t_1}^{t_2} & \left(\sum_{i=1}^n 
+    \left ( \pd{tt} x_i(t) - \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) \cdot \delta x_i(t) \right ) \right.\\
+    &+ \left. \sum_{i=1}^n \left ( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) \cdot \delta x_{i+1}(t) \right ) \right) dt 
+\end{align*}
+
+Shift the indices of the second summation and combine the two summations.
+
+\begin{align*}
+    0 = \int_{t_1}^{t_2} & \left(\sum_{i=1}^n 
+    \left \langle \pd{tt} x_i(t) - \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)), \delta x_i(t) \right \rangle \right.\\
+    &+ \left. \sum_{i=1}^n \left \langle \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)), \delta x_i(t) \right \rangle \right) dt \\
+    = \int_{t_1}^{t_2} & \sum_{i=1}^n \left \langle \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right), \delta x_i(t) \right \rangle dt \\
+    = \sum_{i=1}^n & \int_{t_1}^{t_2} \left \langle \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right), \delta x_i(t) \right \rangle dt
+\end{align*}
+
+By expanding the inner product and applying the fundamental lemma of the 
+calculus of variations term-wise, the summation in the integrand of each term 
+is $0$. This immediately yields the desired equation of motion for each link.
+\begin{align*}
+    0 &= \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right) \\
+    \Aboxed{\pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) - \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)}
+\end{align*}
+
+In this suggestive form, it becomes clear that as the spacing of the joints $\Delta s \to 0$ 
+(equivalently number of joints $n \to \infty$) that the discrete system of the 
+chain approaches that of the loop if $x_i(t) \to x(s,t)$ and $\sigma_i(t) \to \sigma(s,t)$.
+
+\subsubsection{Chain Tension Equation Derivation}
+The tension equation for the chain is also derived in a similar procedure as the tension equation of the loop.
+
+Subtract the equations of motion between the $(i+1)$-st and the $i$-th equations of motion.
+\begin{align*}
+    \pd{tt} x_{i+1}(t) - \pd{tt} x_i(t) =&\frac{\sigma_{i+1}(t)}{\Delta s} \left( \frac{x_{i+2}(t)-x_{i+1}(t)}{\Delta s} \right) - \frac{\sigma_i(t)}{\Delta s} \left (\frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) \\&- \frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) + \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right) \\
+    =& \frac{\sigma_{i+1}(t)}{\Delta s} \left( \frac{x_{i+2}(t)-x_{i+1}(t)}{\Delta s} \right)
+    - 2\frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t) - x_i(t)}{\Delta s} \right) \\
+    &+ \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)
+\end{align*}
+
+Take the inner product against the difference between the position of $(i+1)$-st and $i$-th joint.
+\begin{align*}
+    \langle \pd{tt} x_{i+1}(t) - \pd{tt} x_i(t), x_{i+1}(t) - x_i(t) \rangle =
+    &\sigma_{i+1}(t) \left \langle \frac{x_{i+2}(t) - x_{i+1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)} {\Delta s}  \right \rangle \\
+    &- 2 \sigma_i(t) \\
+    &+ \sigma_{i-1}(t) \left \langle \frac{x_i(t) - x_{i-1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)}{\Delta s}  \right \rangle
+\end{align*}
+
+Analagously to the continuous loop,
+it can be shown through the product rule that
+\begin{equation}
+	\langle \pd{tt} x_{i+1}(t) - \pd{tt} x_i(t), x_{i+1}(t) - x_i(t) \rangle = -|\pd{t} x_{i+1}(t) - \pd{t}x_i(t)|^2
+    \label{eq:discrete_constraint}
+\end{equation}
+
+Substituting in this relation \eqref{eq:discrete_constraint} yields the final form of the chain tension equation.
+\begin{equation*}
+\boxed{
+    \begin{gathered}
+		-|\pd{t} x_{i+1}(t) - \pd{t} x_i(t)|^2 =
+    \sigma_{i+1}(t) \left \langle \frac{x_{i+2}(t) - x_{i+1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)} {\Delta s}  \right \rangle - 2 \sigma_i(t) \\
+    + \sigma_{i-1}(t) \left \langle \frac{x_i(t) - x_{i-1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)}{\Delta s}  \right \rangle 
+	\end{gathered} 
+}
+\end{equation*}
+Notice that the right side is a linear combination of $\sigma_i$'s. 
+This equation is easily rewritten as a real matrix equation of the form 
+$A\sigma=b$. 
+Here, where $A$ is a diagonally-dominant tridiagonal coefficient matrix with 
+two additional terms in the upper right and bottom left corners. 
+$\sigma$ here is a column vector containing the $\sigma_i$'s. 
+$b$ is a vector containing the LHS of the boxed final form of the chain 
+tension equation. \bigskip \\
 
 \subsection{Conserved Quantities}
 Several quantities are conserved due to the symmetries of the system \eqref{eq:constraint} and
