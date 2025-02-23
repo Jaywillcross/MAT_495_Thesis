@@ -24,7 +24,7 @@ from time import perf_counter
 
 from functions import *
 
-windows_or_linux = "Linux"
+windows_or_linux = "Windows"
 # "Windows" or "Linux"
 
 if windows_or_linux == "Windows":
