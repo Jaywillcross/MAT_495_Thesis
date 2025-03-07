@@ -68,50 +68,50 @@ if __name__ == "__main__":
     # variables used in the function
     # probably a bad idea to copy-paste code instead of rewriting the function
     # to accept the variables as arguments and avoid mismatched versions
-    beta = 3/2 #3 / 2
-    gamma = 2 * beta - 2
+    beta = 3/2
 
     t = np.array(range(N)) * delta_t
     s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
     T = blow_up_i * delta_t  # blowup time
-    T -= 0.02
+    T -= delta_t
     blow_up_i = int(T / delta_t)
-    tau = T - t[:blow_up_i]  # time until blowup time
+    start_i = int(15 / delta_t)
+    tau_slice = slice(start_i, blow_up_i)
+    tau = T - t[tau_slice]  # time until blowup time
+    print(tau.shape)
 
     j = M // 4  # blow up element
-    width = 10
-    s_mask = np.logical_and(
-        (s >= (j - width) * delta_s), (s <= (j + width - 1) * delta_s)
-    )
+    width = 5
+    s_slice = slice(j-width, j+width+1)
     # M // 1000  # how many elements to each side of the blow up element is
     # considered to be 'within the vicinity of' of it. M // 64 is the same as
     # L / 64 away or between 3pi/32 and 5pi/32 for L = 2pi
 
-    x_lim = (1e-2, 1e3)
+    xi = np.outer(s[s_slice], tau ** (-beta))
 
-    xi = np.outer(s[s_mask], tau ** (-beta))
     # all of this data is log'd compared to the original
     compensated_tension = np.log(
-        tension[j - width : j + width, :blow_up_i]
+        tension[s_slice, tau_slice]
         * np.broadcast_to(
-            (tau ** (-gamma)), tension[j - width : j + width, :blow_up_i].shape
+            (tau**(2-2*beta)), tension[s_slice, tau_slice].shape
         )
     )
     compensated_curvature = np.log(
-        curvature[j - width : j + width, :blow_up_i]
-        * np.broadcast_to(tau**beta, curvature[j - width : j + width, :blow_up_i].shape)
+        curvature[s_slice, tau_slice]
+        * np.broadcast_to(tau**(beta), curvature[s_slice, tau_slice].shape)
     )
     compensated_vorticity = np.log(
         abs(
-            vorticity[j - width : j + width, :blow_up_i]
-            * np.broadcast_to(tau, vorticity[j - width : j + width, :blow_up_i].shape)
+            vorticity[s_slice, tau_slice]
+            * np.broadcast_to(tau, vorticity[s_slice, tau_slice].shape)
         )
     )
 
-    xi_cutoff = 5e-1
-    xi_mask = xi >= xi_cutoff
+    xi_lower = 1e1 
+    xi_upper = 1e5
+    xi_mask = np.logical_and(xi >= xi_lower, xi <= xi_upper)
     vorticity_mask = compensated_vorticity >= -20
     mask = np.logical_and(xi_mask, vorticity_mask)
     masked_xi = np.log(xi[mask])
@@ -119,9 +119,9 @@ if __name__ == "__main__":
     masked_vorticity = compensated_vorticity[mask]
     masked_curvature = compensated_curvature[mask]
 
-    tension_opt, tension_cov = curve_fit(lin_func, masked_xi, masked_tension)
-    vorticity_opt, vorticity_cov = curve_fit(lin_func, masked_xi, masked_vorticity)
-    curvature_opt, curvature_cov = curve_fit(lin_func, masked_xi, masked_curvature)
+    tension_opt, tension_cov        = curve_fit(lin_func, masked_xi, masked_tension)
+    vorticity_opt, vorticity_cov    = curve_fit(lin_func, masked_xi, masked_vorticity)
+    curvature_opt, curvature_cov    = curve_fit(lin_func, masked_xi, masked_curvature)
 
     xi_space = np.linspace(masked_xi.min(), masked_xi.max(), 100)
     print(xi_space[0], xi_space[-1])
@@ -150,9 +150,9 @@ if __name__ == "__main__":
                 linestyle="dashed",
                 color="red",
         )
-    print("curvature", f"{curvature_opt[0]} \pm {np.sqrt(curvature_cov[0][0])}")
-    print("vorticity", f"{vorticity_opt[0]} \pm {np.sqrt(vorticity_cov[0][0])}")
-    print("tension", f"{tension_opt[0]} \pm {np.sqrt(tension_cov[0][0])}")
+    print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
+    print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
+    print("tension", f"{tension_opt[0]} pm {np.sqrt(tension_cov[0][0])}")
 
     titles = ["Compensated curvature", "Compensated vorticity", "Compensated tension"]
     formulas = [r"$\tau^{\beta}\kappa$", 
@@ -171,6 +171,6 @@ if __name__ == "__main__":
     ss_fig.tight_layout()
 
     os.chdir(original_path)
-    title = "curvature_vorticity_tension_ss.png"
+    title = f"curvature_vorticity_tension_ss_{beta}.png"
     print(f"Figure saved as {title} ")
     plt.savefig(title, pad_inches=0)
