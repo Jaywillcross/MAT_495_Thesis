@@ -89,8 +89,8 @@
 	\normalsize{
 		For a 2D inextensible loop, 
 		I reproduce numerical evidence for a self-similar blow up mechanism. 
-		Using the language of germs, I also provide evidence for 
-		singularity classification. 
+		% Using the language of germs, I also provide evidence for 
+		% singularity classification. 
 		I also rewrite the main equations in terms of 
 		curvature $\kappa \coloneqq \pd{ss} x$, and 
 		vorticity $\omega \coloneqq \pd{s}x \times \pd{st} x$.
@@ -185,7 +185,7 @@ everywhere and positive for `most' cases if it is continuous on $[0,1]$.
 % linear ordinary differential equation in the variable $s$. 
 
 \subsection{Positivity of the tension}
-\begin{thm}
+\begin{res}
 	If $\forall t\in \R$ such that 
 	$x:[0,1] \times \R \to \R^2$ is periodic and continuous in $s$ and 
 	$\sigma:[0,1] \times \R \to \R$ is periodic and continuous in $s$,
@@ -198,7 +198,8 @@ everywhere and positive for `most' cases if it is continuous on $[0,1]$.
 	\begin{align}
 		\forall s\in[0,1], \sigma(s,t) > 0.
 	\end{align}
-\end{thm}
+	\label{res:positive_tension}
+\end{res}
 \begin{proof}
 	Let $t\in\R$ be fixed.  By the extreme value theorem, 
 	\begin{align*}
@@ -255,7 +256,7 @@ and the initial velocity is scaled by $\times 0.1$.
 \end{align}
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{./time_series.png}
+	\includegraphics[width=\textwidth]{./images/time_series.png}
 	\caption{
 		To-scale evolution of the entire loop at times $t=0,4,8,12,17.05$.
 	}
@@ -268,7 +269,7 @@ Figure \ref{fig:time_series_self_similarity}, shows a rescaled view of one
 of the loops that forms between one of the self-intersection points \note{wording/clarity}.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{./time_series_self_similarity.png}
+	\includegraphics[width=\textwidth]{./images/time_series_self_similarity.png}
 	\caption{
 		Rescaled view of the evolution of the loop between the blow up point
 		and the self-intersection point. Each successive image is scaled down
@@ -277,7 +278,29 @@ of the loops that forms between one of the self-intersection points \note{wordin
 	\label{fig:time_series_self_similarity}
 \end{figure}
 
-\note{Continue with the log-log plots of the different quantities}
+Thess \cite{Thess} also plots curvature, tension, and vorticity if they were
+self-similar. In that paper the data from the simulation collapses onto a 
+single line. My versions of these plots are below.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss.png}
+	\caption{
+		\note{CAPTION} $\beta = 3/2$.
+	}
+	\label{fig:curvature_vorticity_tension_ss}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension.png}
+	\caption{
+		\note{Re-add horizontal axis}
+		Curvature, vorticity, and tension through time. Darker lines are closer
+		to blow up.
+	}
+	\label{fig:curvature_vorticity_tension_ss}
+\end{figure}
 
 
 \section{Curvature and vorticity}
@@ -290,7 +313,7 @@ of the loops that forms between one of the self-intersection points \note{wordin
 % Is it worth talking about Gauss-Bonnet theorem that int_C kappa = 2piN?
 
 % Introduce vorticity and curvature variables
-Two quantities appear somewhat consistently: 
+It is physically insightful to define the following two quantities:
 curvature 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t),
@@ -300,33 +323,27 @@ and vorticity
 	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
 \end{align}
 
-Now consider two quantities related to the basic equations. 
-Let the vorticity $\omega: [0,1]\times \R \to \R$ and
-curvature $\kappa: [0,1]\times \R \to \R^2$ be defined below by
-\begin{align}
-	\label{eq:vort}
-	\omega(s,t) &= \left( \pd{s} x(s,t) \times \pd{t} x(s,t) \right) \cdot e_z \\
-	\label{eq:curv}
-	\kappa(s,t) &= \pd{ss} x(s,t)
-\end{align}
-I define $\omega$ in this way because the $\pd{s} x$ and $x$ are defined 
-in the same plane. This means that their cross product is always in the 
-$z$-axis, so the vorticity can be defined as a scalar. 
+Vorticity $\omega$ is defined this way to be explicitly identified as a scalar 
+quantity.
 
-Furthermore, $\norm{\omega(s,t)} = \norm{\pd{st} x(s,t)}$ immediately follows 
-from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from 
-\eqref{eq:relation_0}. \note{Rephrase as a lemma?}
-\begin{align*}
-	&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
-	&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
-	&0 = \norm{\pd{st} x(s,t)} \cos(\theta) \\
-	\Rightarrow &(\norm{\pd{st} x(s,t)} = 0) \vee (\cos\theta = 0) \\
-				& \theta = \frac{2n+1}{2} \pi, \; n = 0, \pm 1, \pm 2, \dots \\
-	\Rightarrow & \norm{\omega(s,t)} = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
-				& \norm{\omega(s,t)} = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
-				& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
-				& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \\
-\end{align*}
+\begin{res}
+	$\norm{\omega(s,t)} = \norm{x(s,t)}$
+\end{res}
+\begin{proof}
+	This immediately follows from the orthogonality of $\pd{s} x(s,t)$ and 
+	$\pd{st} x(s,t)$ from \eqref{eq:relation_0}. 
+	\begin{align*}
+		&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
+		&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
+		&0 = \norm{\pd{st} x(s,t)} \cos(\theta) \\
+		\Rightarrow &(\norm{\pd{st} x(s,t)} = 0) \vee (\cos\theta = 0) \\
+					& \theta = \frac{2n+1}{2} \pi, \; n = 0, \pm 1, \pm 2, \dots \\
+		\Rightarrow & \norm{\omega(s,t)} = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
+					& \norm{\omega(s,t)} = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
+					& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
+					& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} 
+	\end{align*}
+\end{proof}
 
 This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \begin{equation}
@@ -335,14 +352,35 @@ This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 	\label{eq:sigma_recast}
 \end{equation}
 
-I also use the constraint relations to show that 
-$\norm{\pd{s} \kappa} \geq \norm{\kappa}^2$ using \eqref{eq:relation_3}.
-\begin{align*}
-	\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
-	\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
-	\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
-	\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2
-\end{align*}
+\begin{res}
+	$ \norm{\pd{s} \kappa} \geq \norm{\kappa}^2 $
+\end{res}
+\begin{proof}
+	Using \eqref{eq:relation_3},
+	\begin{align*}
+		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
+		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
+		\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
+		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2.
+	\end{align*}
+\end{proof}
+
+\begin{res}
+	The tension is convex at vorticity zeros.
+\end{res}
+\begin{proof}
+	Recall the recast tension equation \eqref{eq:sigma_recast}, and let
+	$t_0 \in \R, s_0 \in [0, 1]$ such that $\omega(s_0,t_0) = 0$.
+	\begin{align}
+		-\pd{ss}\sigma(s_0,t_0) - \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) &= 
+		\norm{\omega(s_0,t_0)}^2 = 0 \\
+	\end{align}
+	By the non-negativity of the tension in result \eqref{res:positive_tension}, 
+	\begin{align}
+		\pd{ss} \sigma(s_0,t_0) = \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) \geq 0
+	\end{align}
+	Therefore, $\sigma$ is convex in $s$ around $s_0, \omega(s_0,t_0) = 0$.
+\end{proof}
 
 \section{Discussion}
 
