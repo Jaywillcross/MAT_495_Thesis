@@ -18,7 +18,6 @@ from matplotlib.transforms import Affine2D
 from matplotlib.animation import FuncAnimation, FFMpegWriter
 
 # FFMpegWriter is needed for FuncAnimation.save to save a file at all
-import random
 import os
 from time import perf_counter
 
