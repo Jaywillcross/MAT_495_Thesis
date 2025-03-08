@@ -479,6 +479,7 @@ def movie_maker(last_frame):
 
     # Make a different movie for each file
     for i in range(1, number_of_saves + 1):
+        print(i)
         if not os.path.isfile(f"{title_base}_{i}.mp4"):
             # Make new Figure and Axes objects
             fig = plt.figure(figsize=(20, 10))

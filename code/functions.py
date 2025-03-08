@@ -870,11 +870,11 @@ def gen_transformation_parameters(pos):
         # Try to do it based on the second intersection point, but if there is
         # only one then use the first
         try:
-            second_intersection = intersection_points[1]
-            x_int, y_int, index_1, index_2 = second_intersection
-        except IndexError:
             first_intersection = intersection_points[0]
             x_int, y_int, index_1, index_2 = first_intersection
+        except IndexError:
+            second_intersection = intersection_points[1]
+            x_int, y_int, index_1, index_2 = second_intersection
         index_1 = int(index_1)
         index_2 = int(index_2)
         pos_int = np.array([x_int, y_int])
@@ -900,8 +900,14 @@ def gen_transformation_parameters(pos):
         y_translation = float(pos[1, 3 * M // 4])
         rotation_angle = float(0)
         scale_factor = float(1)
+        bend_index = 0
+        index_1 = 0
+        index_2 = 0
 
-    return [x_translation, y_translation, rotation_angle, scale_factor]
+    return [x_translation, y_translation, rotation_angle, scale_factor,
+            # Index at the top of the loop, and the two indeces of 
+            # self-intersection
+            bend_index, index_1, index_2]
 
 
 def get_intersection_guess(pos, M, guess):

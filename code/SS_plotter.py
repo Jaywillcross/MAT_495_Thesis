@@ -39,29 +39,6 @@ if __name__ == "__main__":
     tension = np.load(f"sigma_{i}.npy")
     maximum_curvature = get_maximum_curvature(i)
 
-    # DOES NOT need to be saved
-    # fig, axes = create_self_similar_plots(
-    #     [tension, curvature, vorticity],  # SS quantities
-    #     [delta_s, M, L],  # "space" information
-    #     [delta_t, N],  # "time" information
-    #     maximum_curvature,  # max curvature
-    # )
-
-    # 
-    # titles = ["Curvature", "Vorticity", "Tension"]
-    # for axis, title in zip(axes, titles):
-    #     axis.set_title(
-    #         title,
-    #         fontsize=20,
-    #         fontweight="bold",
-    #     )
-    #     axis.axis("off")
-    # fig.tight_layout()
-
-    # os.chdir(original_path)
-    # title = "curvature_vorticity_tension.png"
-    # print(f"Figure saved as {title} ")
-    # plt.savefig(title, pad_inches=0)
 
     # FITTING STUFF
 
@@ -77,10 +54,9 @@ if __name__ == "__main__":
     T = blow_up_i * delta_t  # blowup time
     T -= delta_t
     blow_up_i = int(T / delta_t)
-    start_i = int(15 / delta_t)
+    start_i = int(17 / delta_t)
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
-    print(tau.shape)
 
     j = M // 4  # blow up element
     width = 5
@@ -90,6 +66,8 @@ if __name__ == "__main__":
     # L / 64 away or between 3pi/32 and 5pi/32 for L = 2pi
 
     xi = np.outer(s[s_slice], tau ** (-beta))
+    print(f"xi.shape: {xi.shape}")
+    print(f"tau.shape: {tau.shape}")
 
     # all of this data is log'd compared to the original
     compensated_tension = np.log(
@@ -155,9 +133,9 @@ if __name__ == "__main__":
     print("tension", f"{tension_opt[0]} pm {np.sqrt(tension_cov[0][0])}")
 
     titles = ["Compensated curvature", "Compensated vorticity", "Compensated tension"]
-    formulas = [r"$\tau^{\beta}\kappa$", 
-                r"$\beta \xi \tau^{\beta} \kappa$", 
-                r"$\tau^{2-2\beta}\sigma$"]
+    formulas = [r"$\tau^{\beta} \kappa$", 
+                r"$\tau \omega$", 
+                r"$\tau^{2-2\beta} \sigma$"]
     for ss_axis, formula, title in zip(ss_axes, formulas, titles):
         ss_axis.set_title(
             title,

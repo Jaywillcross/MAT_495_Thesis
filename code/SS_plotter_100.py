@@ -76,7 +76,7 @@ if __name__ == "__main__":
     T = blow_up_i * delta_t  # blowup time
     T -= delta_t
     blow_up_i = int(T / delta_t)
-    start_i = int(15 / delta_t)
+    start_i = int(17 / delta_t)
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
 
@@ -85,8 +85,8 @@ if __name__ == "__main__":
     s_slice = slice(j-width, j+width+1)
 
     central_beta = 1.5
-    refinement = 0.05
-    number = 1000
+    refinement = 0.25
+    number = 100
     # DO NOT FORGET to change the precision on f-strings to save
     # distinct images for the video
 
@@ -177,7 +177,7 @@ if __name__ == "__main__":
             f"Tension: {tension_opt[0]:.2f} pm {np.sqrt(tension_cov[0][0]):.2f}"
             ]
         formulas = [r"$\tau^{\beta}\kappa$", 
-                    r"$\beta \xi \tau^{\beta} \kappa$", 
+                    r"$\tau \omega$", 
                     r"$\tau^{2-2\beta}\sigma$"]
         for ss_axis, formula, title in zip(ss_axes, formulas, titles):
             ss_axis.set_title(
