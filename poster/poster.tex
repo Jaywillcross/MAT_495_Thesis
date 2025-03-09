@@ -1,0 +1,286 @@
+%% HKUST unofficial poster template
+% By Ching Ting Leung, class of 2025 in BEng
+
+% Forked from Gemini theme
+% https://github.com/anishathalye/gemini
+
+% Required Compiler: LuaLaTeX
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern} % width and heigh are precisely 48x36 inches
+\usepackage[size=custom,width=121.92,height=91.44,scale=1.4]{beamerposter} % default
+% \usepackage[orientation=landscape,size=a0,scale=1.4]{beamerposter} % custom
+% scale: scaling factor of all font
+
+\usetheme{gemini}
+\usecolortheme{Tuebingen} % Customize in beamercolorthemeTuebingen.sty
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usepackage{anyfontsize}
+
+% ====================
+% Lengths
+% ====================
+
+% If you have N columns, choose \sepwidth and \colwidth such that
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.3\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Title
+% ====================
+
+\title{Self-similar blow up of inextensible loop}
+
+\author{James Cross \inst{1}} % \and You \inst{2} \and Us \inst{2}}
+
+\institute[shortinst]{\inst{1} Department of Mathematics, Stony Brook University}% \and \inst{2} Department of Computer Science and Engineering, Hong Kong University of Science and Technology}
+
+% ====================
+% Footer (optional)
+% ====================
+
+\footercontent{
+  \href{sites.google.com/stonybrook.edu/self-similar-blow-up}{sites.google.com/stonybrook.edu/self-similar-blow-up} 
+  \hspace{6cm}
+  Undergraduate Physics and Astronomy Research Day (UPARD)
+  2025 %--- XYZ-1234 
+  \hfill
+  \href{mailto:youremail}{james.cross@stonybrook.edu}}
+% (can be left out to remove footer)
+
+% ====================
+% Logo (optional)
+% ====================
+
+% use this to include logos on the left and/or right side of the header:
+\logoright{\includegraphics[height=6cm]{SBU_White_Logo.eps}}
+% \logoleft{\includegraphics[height=7cm]{logo2.pdf}}
+
+% ====================
+% New Commands
+% ====================
+
+\newcommand{\pd}[1]{\partial_{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lvert{#1}\right\rvert}
+
+% ====================
+% Body
+% ====================
+
+% Outline:
+% Introduction
+% Self-similarity
+% Germ
+% Numerics
+% Results
+
+\begin{document}
+
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{block}{Introduction}
+    Consider a loop of string $x:[0,1] \times [0,T) \to \R^2, \; x(0,t) = x(1,t)$ with tension $\sigma:[0,1] \times [0,T) \to \R^2, \; \sigma(0,t) = \sigma(1,t)$
+    that exists for some time $T>0$.
+
+    The equations below describe the equation of motion \eqref{eq:eom} and constraint \eqref{eq:constraint}.
+    
+    \begin{align}
+	   \pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t)       \pd{s}x(s,t)\right) \label{eq:eom} \\
+      \norm{\pd{s} x(s,t)}^2 &= 1
+	   \label{eq:constraint}
+    \end{align}
+
+    Given certain initial conditions, the curvature of an inextensible string can
+    be shown to grow very large in finite time.
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=\colwidth]{time_series.png}
+      \caption{Numerical simulation of the string at different times. 
+      It has the initial position of a circle with initial velocity 
+      pinching its the middle.}
+    \end{figure}
+
+    At the top and bottom of the string, loops form and shrink. As the loops shrink, the curvature in them becomes large. When this happens the curvature is said to `blow up.' The time and location on the string that this happens is called a `singularity.'
+    
+  \end{block}
+
+  \begin{block}{Questions}
+
+    This is called a singularity in finite time, and it raises several questions:
+
+    \begin{itemize}
+      \item \textbf{Existence:} What could post-blow up evolution look like?
+      \item \textbf{Classification:} Does the singularity form a cusp or a corner?
+      \item \textbf{Formation:} Under what conditions does the singularity form?
+    \end{itemize}
+
+    On this poster, we look at the first two of these issues.
+
+  \end{block}
+
+  \begin{alertblock}{Why does finite-time blow up matter?}
+
+    Finite-time blow up is important to study because it gives a specific point where the `blowing up' function does not exist.
+    If the function does not exist at a point but is used in other formulas, then those formulas are no longer well-defined either.
+
+    This prevents what is called `global existence' because there is a point where the function does not exist.
+    Proving that finite-blow up happens would disprove global existence for a system.
+
+  \end{alertblock}
+
+\end{column}
+
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{block}{Self-similar evolution}
+
+    In the simulation, the loops appeared to have self-similar structure leading up to the blow up time.
+
+    \begin{figure}
+      \centering
+      \includegraphics[width=\colwidth]{time_series_self_similarity.png}
+      \caption{Scaled view of the loops showing self-similarity.}
+    \end{figure}
+
+    \textbf{TEMP} Evidence from other work suggest the functional form, and we were able to fit the form. Based on the parameter from the fit, the singularity is likely to be a \textbf{(corner/cusp)}.
+
+  \end{block}
+  
+  \begin{block}{Vorticity and Curvature}
+      \begin{align}
+        \omega(s,t) &= \partial_s x(s,t) \times \partial_{st} x(s,t) \\
+        \kappa(s,t) &= \partial_{ss} x(s,t) \\
+        \norm{\omega(s,t)}^2 &= \left(-\partial_{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t)
+      \end{align}
+  \end{block}
+
+  \begin{block}{Numerical methods}
+
+    Etiam sit amet tempus lorem, aliquet condimentum velit. Donec et nibh
+    consequat, sagittis ex eget, dictum orci. Etiam quis semper ante. Ut eu
+    mauris purus. Proin nec consectetur ligula. Mauris pretium molestie
+    ullamcorper. Integer nisi neque, aliquet et odio non, sagittis porta justo.
+
+    \begin{itemize}
+      \item \textbf{Sed consequat} id ante vel efficitur. Praesent congue massa
+        sed est scelerisque, elementum mollis augue iaculis.
+        \begin{itemize}
+          \item In sed est finibus, vulputate
+            nunc gravida, pulvinar lorem. In maximus nunc dolor, sed auctor eros
+            porttitor quis.
+          \item Fusce ornare dignissim nisi. Nam sit amet risus vel lacus
+            tempor tincidunt eu a arcu.
+          \item Donec rhoncus vestibulum erat, quis aliquam leo
+            gravida egestas.
+        \end{itemize}
+      \item \textbf{Sed luctus, elit sit amet} dictum maximus, diam dolor
+        faucibus purus, sed lobortis justo erat id turpis.
+      \item \textbf{Pellentesque facilisis dolor in leo} bibendum congue.
+        Maecenas congue finibus justo, vitae eleifend urna facilisis at.
+    \end{itemize}
+
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{exampleblock}{What is self-similarity?}
+
+    A different kind of highlighted block.
+
+    $$
+    \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+    $$
+
+    Interdum et malesuada fames $\{1, 4, 9, \ldots\}$ ac ante ipsum primis in
+    faucibus. Cras eleifend dolor eu nulla suscipit suscipit. Sed lobortis non
+    felis id vulputate.
+
+    \heading{A heading inside a block}
+
+    Praesent consectetur mi $x^2 + y^2$ metus, nec vestibulum justo viverra
+    nec. Proin eget nulla pretium, egestas magna aliquam, mollis neque. Vivamus
+    dictum $\mathbf{u}^\intercal\mathbf{v}$ sagittis odio, vel porta erat
+    congue sed. Maecenas ut dolor quis arcu auctor porttitor.
+
+    \heading{Another heading inside a block}
+
+    Sed augue erat, scelerisque a purus ultricies, placerat porttitor neque.
+    Donec $P(y \mid x)$ fermentum consectetur $\nabla_x P(y \mid x)$ sapien
+    sagittis egestas. Duis eget leo euismod nunc viverra imperdiet nec id
+    justo.
+
+  \end{exampleblock}
+
+  \begin{block}{Post-blow up evolution OR Germs}
+
+    Class aptent taciti sociosqu ad litora torquent per conubia nostra, per
+    inceptos himenaeos. Phasellus libero enim, gravida sed erat sit amet,
+    scelerisque congue diam. Fusce dapibus dui ut augue pulvinar iaculis.
+
+    \begin{table}
+      \centering
+      \begin{tabular}{l r r c}
+        \toprule
+        \textbf{First column} & \textbf{Second column} & \textbf{Third column} & \textbf{Fourth} \\
+        \midrule
+        Foo & 13.37 & 384,394 & $\alpha$ \\
+        Bar & 2.17 & 1,392 & $\beta$ \\
+        Baz & 3.14 & 83,742 & $\delta$ \\
+        Qux & 7.59 & 974 & $\gamma$ \\
+        \bottomrule
+      \end{tabular}
+      \caption{A table caption.}
+    \end{table}
+
+    Donec quis posuere ligula. Nunc feugiat elit a mi malesuada consequat. Sed
+    imperdiet augue ac nibh aliquet tristique. Aenean eu tortor vulputate,
+
+  \end{block}
+
+  \begin{block}{Acknowledgments}
+      I would like to personally thank my advisor professor Theodore Drivas for his guidance throughout this project, and
+      I would like to thank
+  \end{block}
+
+  \begin{block}{References}
+
+    \nocite{*}
+    \footnotesize{\bibliographystyle{plain}\bibliography{poster}}
+
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+\end{columns}
+\end{frame}
+
+\end{document}

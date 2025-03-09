@@ -46,7 +46,7 @@
 % What am I trying to communicate? 
 
 % I am trying to communicate multiple things.
-% Primarily I want to report replicated results around the self-similar blowup 
+% Primarily I want to report replicated results around the self-similar blow up 
 % of the curvature in an inextensible string.
 	% I want to show the force ``arrows" for a loop
 % Secondarily, I want to explore the curvature and vorticity
@@ -58,7 +58,7 @@
 	% the possibility that blow up 
 		% itself is an artifact of the simulation loss of resolution 
 		% is irrelevant like how the frequency of a metal puck blows up
-	% the blowup point as a fixed point
+	% the blow up point as a fixed point
 
 % -----------------------------------------------------------------------------
 % NOTES vvv
@@ -71,14 +71,14 @@
 % -----------------------------------------------------------------------------
 % START OF DOCUMENT vvv
 
-\title{Curvature and vorticity in 2D inextensible loop}
+\title{Self-similar singularity formation in 2D inextensible loop}
 \author{
 	James Cross \\
 	Stony Brook University \\
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} February 22, 2025}
+\date{\note{Draft} March 08, 2025}
 
 \begin{document}
 
@@ -87,29 +87,73 @@
 \begin{center}
 	\Large{Abstract} \\ \vspace{0.2cm}
 	\normalsize{
-		For a 2D inextensible loop, 
-		I reproduce numerical evidence for a self-similar blow up mechanism. 
+		In a 2D inextensible loop, self-similar evolution can produce a 
+		singularity in finite-time. This write up repeats the numerical 
+		evidence for this mechanism and contains other minor results about
+		the system.
 		% Using the language of germs, I also provide evidence for 
 		% singularity classification. 
-		I also rewrite the main equations in terms of 
-		curvature $\kappa \coloneqq \pd{ss} x$, and 
-		vorticity $\omega \coloneqq \pd{s}x \times \pd{st} x$.
 	}
 \end{center}
 
+\newpage
 \tableofcontents
 
+\newpage
 \section{Introduction}
+\label{sec:intro}
 
 % Goal: Introduce the basic equations, definitions, and relations 
 % that will be worked with.
 	% I can move vorticity and curvature definitions to their own section
 % Background
-In this paper, I reproduce numerical self-similarity results from Thess
-\cite{Thess} on the inextensible 2D closed loop. 
-I simulate the loop using the related inextensible chain system by Preston 
-\cite{Preston_Motion}. 
-The system is described by the following system of equations.
+This writeup reviews numerical work done by Preston \cite{Preston_Motion} and
+Thess et al. \cite{Thess} on the system governing an inextensible loop of thread. 
+Section \ref{sec:system} introduces the basic equations governing the system.
+Section \ref{sec:curv_vort} defines curvature and vorticity for the 
+string and some minor results regarding them.
+Section \ref{sec:self-sim} reviews the self-similar behavior and curvature
+blow up seen in Thess et al. \cite{Thess}.
+Section \ref{sec:disc} discusses the status of what is known about singularity
+formation.
+Section \ref{sec:appendix} is the appendix containing the longer derivations 
+and the details of the numerical scheme inspired by Preston's chain 
+approximation \cite{Preston_Motion}.
+
+As noted in Thess et al., the motivation for studying this system comes from
+its qualitative similarities to the Euler equations. Both are evolution 
+equations of a continuum of particles with a volume- or length-preserving 
+constraint. Information about the string could give better insight for 
+analysis of fluids. Most relevantly, the inextensible string is capable of 
+forming singularities as pictured below in Figure \ref{fig:time_series}. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/time_series.png}
+	\caption{
+		To-scale evolution of $2\pi$-long loop at 
+		times $t=0,4,8,12,17.05$ with
+		initial position $x(s,0) = \cos(s) e_x + \sin(s) e_y$ and initial
+		velocity $\pd{t} x(s,0) =-2/30 \cos^3(s) e_x + 2/30 \sin^3(s) e_y$
+		by a numerical simulation.
+	}
+	\label{fig:time_series}
+\end{figure}
+
+Questions one may ask about the singularity include:
+\begin{enumerate}
+	\item{ Is the singularity a cusp or a corner? }
+	\item{ Is there evolution after the singularity? }
+	\item{ When does the singularity form? }
+\end{enumerate}
+
+This write up provides numerical evidence for the first two of these and 
+discusses work being done towards answering the last.
+
+\section{The system}
+\label{sec:system}
+
+The inextensible loop is described by the following system of equations.
 
 % Introduce equations
 % Simplify and remove unnecessary words
@@ -133,7 +177,7 @@ in the appendix \ref{sec:Appendix}.
 % Constraint relations
 Different partial derivatives of \eqref{eq:constraint} provide useful 
 constraints.
-Functional dependencies are dropped for brevity.
+%Functional dependencies are dropped for brevity.
 \begin{align}
 	\nonumber
 	\sqrt{\norm{\pd{s} x}} = \pd{s} x \cdot \pd{s} x &= 1 \\
@@ -150,7 +194,7 @@ Functional dependencies are dropped for brevity.
 % Introduce the sigma equation
 Using \eqref{eq:eom}, \eqref{eq:relation_1}, 
 \eqref{eq:relation_2}, and \eqref{eq:relation_3}, the following 
-linear elliptic differential equation for $\sigma$ is derived.
+linear ordinary differential equation for $\sigma$ is derived.
 \begin{equation}
 	-\pd{ss} \sigma(s,t) + \norm{\pd{ss} x(s,t)}^2 \sigma(s,t) 
 	= \norm{\pd{st}x}^2
@@ -215,95 +259,24 @@ everywhere and positive for `most' cases if it is continuous on $[0,1]$.
 	\end{align} \bigskip
 	Therefore, $\sigma(s',t)$ is non-negative.
 	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
-	Additionally, for non-trivial motion $\norm{\pd{st} x(s,t)} > 0$, 
-	the result can be improved to $\sigma(s,t)$ being positive if $\sigma$ is
-	continuous in $s$.
-	\begin{align*}
-		0 \leq \pd{ss} \sigma(s',t) < \norm{\pd{ss}x(s',t)}^2 \sigma(s',t)
-	\end{align*}
 	Therefore, $\forall t \in \R$ if $\sigma(s,t)$ is continuous in $s$ on 
 	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
-	If $\forall s \in [0,1], \; \norm{\pd{st} x}>0$ , 
-	then $\sigma(s,t)$ is positive $\forall s \in [0,1]$.
+
+	% I want to somehow add that 0's of tension can only happen at 0's of 
+	% vorticity. Below, what I have is true, but not necessarily useful.
+	% If I could say that the magnitude of vorticity is strictly positive at
+	% Minima of tension, then I would be okay to say tension positive. 
+	% Additionally, for $s$ where $\norm{\pd{st} x(s,t)} >0$, it
+	% must hold that $\sigma (s,t) > 0$:
+	% \begin{align*}
+	% 	0 \leq \pd{ss} \sigma(s',t) < \norm{\pd{ss}x(s',t)}^2 \sigma(s',t)
+	% \end{align*}
+	% If $\forall s \in [0,1], \; \norm{\pd{st} x}>0$ , 
+	% then $\sigma(s,t)$ is positive $\forall s \in [0,1]$.
 \end{proof}
 
-
-% \section{Conserved quantities}
-% Show which quantities are conserved
-% Due to the physical nature of the problem, several quantities are conserved.
-	% most notably energy
-
-\section{Self-similarity}
-% Self-similarity
-% Goal: Show the time series from the simulation and plots of the quantities
-In previous work done by Thess et al. \cite{Thess}, numerical evidence was 
-found for finite-time blowup of $\pd{ss} x$ by a self-similar mechanism.
-I created my own numerical simulation following the prescription for an
-inextensible chain or discrete loop by Preston \cite{Preston_Motion} rather 
-than an adaptive mesh finite-difference approximation of the equations for a 
-continuous loop. 
-
-% What do I want to say?
-% I used the same initial conditions as Thess
-% I want to say what they are
-% I want to say what figure they're in
-Figure \ref{fig:time_series} shows the evolution of the full loop using similar
-initial conditions to Thess \cite{Thess}. The loop total length is $L = 2\pi$,
-and the initial velocity is scaled by $\times 0.1$.
-\begin{align}
-	x(s,0) &= \cos(s) e_x + \sin(s) e_y \\
-	\pd{t} x(s,0) &= \frac{-2}{30}\cos^3(s) e_x + \frac{2}{30} \sin^3(s) e_y
-\end{align}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./images/time_series.png}
-	\caption{
-		To-scale evolution of the entire loop at times $t=0,4,8,12,17.05$.
-	}
-	\label{fig:time_series}
-\end{figure}
-
-In Thess, they had found evidence for self-similar evolution near the
-point where the curvature blows up. 
-Figure \ref{fig:time_series_self_similarity}, shows a rescaled view of one 
-of the loops that forms between one of the self-intersection points \note{wording/clarity}.
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./images/time_series_self_similarity.png}
-	\caption{
-		Rescaled view of the evolution of the loop between the blow up point
-		and the self-intersection point. Each successive image is scaled down
-		from the last. 
-	}
-	\label{fig:time_series_self_similarity}
-\end{figure}
-
-Thess \cite{Thess} also plots curvature, tension, and vorticity if they were
-self-similar. In that paper the data from the simulation collapses onto a 
-single line. My versions of these plots are below.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss.png}
-	\caption{
-		\note{CAPTION} $\beta = 3/2$.
-	}
-	\label{fig:curvature_vorticity_tension_ss}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension.png}
-	\caption{
-		\note{Re-add horizontal axis}
-		Curvature, vorticity, and tension through time. Darker lines are closer
-		to blow up.
-	}
-	\label{fig:curvature_vorticity_tension_ss}
-\end{figure}
-
-
 \section{Curvature and vorticity}
+\label{sec:curv_vort}
 % Curvature and vorticity
 % Goal: Rewrite the tension equation in terms of the vorticity 
 % Write the vorticity evolution equation
@@ -313,8 +286,7 @@ single line. My versions of these plots are below.
 % Is it worth talking about Gauss-Bonnet theorem that int_C kappa = 2piN?
 
 % Introduce vorticity and curvature variables
-It is physically insightful to define the following two quantities:
-curvature 
+It is physically insightful to define curvature 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t),
 \end{align} 
@@ -373,7 +345,7 @@ This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 	$t_0 \in \R, s_0 \in [0, 1]$ such that $\omega(s_0,t_0) = 0$.
 	\begin{align}
 		-\pd{ss}\sigma(s_0,t_0) - \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) &= 
-		\norm{\omega(s_0,t_0)}^2 = 0 \\
+		\norm{\omega(s_0,t_0)}^2 = 0
 	\end{align}
 	By the non-negativity of the tension in result \eqref{res:positive_tension}, 
 	\begin{align}
@@ -383,7 +355,65 @@ This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 \end{proof}
 
 
+\section{Self-similarity}
+\label{sec:self-sim}
+% Self-similarity
+% Goal: Show the time series from the simulation and plots of the quantities
+In figure \ref{fig:time_series_self_similarity} from the simulation, 
+self-similar behavior of the loops near the singularity is apparent.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/time_series_self_similarity.png}
+	\caption{
+		Rescaled view of the evolution of the loop between the blow up point
+		and the self-intersection point. Each successive image is scaled down
+		from the last until resolution the becomes coarse just before the blow 
+		up.
+	}
+	\label{fig:time_series_self_similarity}
+\end{figure}
+In Thess et al. \cite{Thess}, a self-similar angle $\phi$ for the tangent vector $\pd{s} x$ 
+is used.
+
+% In previous work done by Thess et al. \cite{Thess}, numerical evidence was 
+% found for finite-time blow up of $\pd{ss} x$. 
+% Near the finite-time singularity, evolution of the string is self-similar. 
+
+Let $T$ be the blow up time, $\tau = T-t$ the time until blow up, and 
+$\pd{s}x(s,t) = \cos(\phi(s,t))e_x + \sin(\phi(s,t))e_y$ the tangent vector.
+For all $s,t$, this tangent vector obeys the no stretch constraint 
+\eqref{eq:constraint}.
+
+\begin{align}
+	\phi(s,t) &= \tau^\alpha f\left(\frac{s}{\tau^\beta}\right) \\
+	\sigma(s,t) &= \tau^\gamma g\left(\frac{s}{\tau^\beta}\right)
+\end{align}
+Thess showed that by applying equations \eqref{eq:eom} and \eqref{eq:sigma},
+one finds that $\alpha = 1$ and $\gamma = 2\beta - 2$ in order for the 
+evolution to be self-similar. 
+Additionally, vorticity and curvature are $\omega = \pd{t} \phi$ and 
+$\kappa = \pd{s} \phi$.
+From this, one should expect to find the following self-similar functions of
+$\xi = s\tau^{-\beta}$ by compensating with some power of $\tau$:
+\begin{align}
+	 \tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\
+	 \tau^\beta 	 \kappa(s,t) &= f'(\xi) \\
+	 \tau^{2-2\beta} \sigma(s,t) &= g(\xi)
+\end{align}
+
+Thess uses a numerical shooting method to show $\beta$ is near $3/2$. 
+Henceforth, $\beta = 3/2$ for any calculations.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss.png}
+	\caption{
+		\note{CAPTION} $\beta = 3/2$.
+	}
+	\label{fig:curvature_vorticity_tension_ss}
+\end{figure}
+
 \section{Discussion}
+\label{sec:disc}
 
 There are several open questions that I still have. Each question and my
 thoughts on it \note{WC} will be addressed in their own paragraph.
@@ -413,7 +443,7 @@ seen in the simulation because of the above reasoning.
 % 	% immersed loop anymore, but it can still be smooth possibly?
 % 	\item{
 % 			that I think the singularity formed is a not a cusp, but a corner
-% 			if self-similarity is the mechanism of blowup.
+% 			if self-similarity is the mechanism of blow up.
 % 		}
 % 	\item{
 % 			that energy is likely conserved past the singularity if evolution
@@ -422,6 +452,7 @@ seen in the simulation because of the above reasoning.
 % \end{enumerate}
 
 \section{Appendix}
+\label{sec:appendix}
 \label{sec:Appendix}
 
 % Derive the equation of motion
@@ -632,6 +663,19 @@ I apply Noether's theorem to the show conservation.
 \subsubsection{Total linear momentum}
 \subsubsection{Total angular momentum}
 
+\section{Where do I put this}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension.png}
+	\caption{
+		\note{Re-add horizontal axis}
+		Curvature, vorticity, and tension through time. Darker lines are closer
+		to blow up.
+	}
+	\label{fig:curvature_vorticity_tension_ss}
+\end{figure}
+
+
 \bibliography{ref}
 \bibliographystyle{plain}
 
@@ -650,13 +694,13 @@ I apply Noether's theorem to the show conservation.
 % initial conditions, $x(s,0) = \cos(s) e_x + \sin(s) e_y$ and 
 % $\pd{t} x(s,0) = -0.1\cos(s) e_x + 0.1\sin(s) e_y$. As the simulation approaches
 % $t \sim 17$, curvature $\norm{\kappa}$ apparently grows without bound at the 
-% top and bottom of the loops. This appears to suggest finite-time blowup of
+% top and bottom of the loops. This appears to suggest finite-time blow up of
 % the curvature, which affects the system \ref{eq:eom}, \ref{eq:sigma}. 
 % 
 % In Preston's paper \cite{Preston_Motion}, he approximates the 
 % physics of a string with a chain. 
 % By simulating the discrete chain instead of discretizing the string equations,
-% the simulation is able to continue past any would-be blowup time. 
+% the simulation is able to continue past any would-be blow up time. 
 % 
 % \note{discretized eom and constr here}
 % 
@@ -835,7 +879,7 @@ I apply Noether's theorem to the show conservation.
 % % Odd and even-ness
 % \note{odd vs even-ness of when velocity correction works for particular IC}
 % 
-% \subsection{Evidence for self-similar blowup}
+% \subsection{Evidence for self-similar blow up}
 % % predictions from thess
 % % time series of the loop exhibiting self-similat behavior
 % % graphs of those quantities from the simulation
@@ -845,6 +889,6 @@ I apply Noether's theorem to the show conservation.
 % % it where under the transformation of scaling by xi by lambda the output is
 % % scaled by lambda to some power.
 % 
-% \subsection{Evidence for weak shocks post-blowup}
+% \subsection{Evidence for weak shocks post-blow up}
 % % image of post singularity evolution
 
