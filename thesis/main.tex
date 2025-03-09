@@ -382,6 +382,7 @@ This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
 	Therefore, $\sigma$ is convex in $s$ around $s_0, \omega(s_0,t_0) = 0$.
 \end{proof}
 
+
 \section{Discussion}
 
 There are several open questions that I still have. Each question and my
@@ -614,6 +615,22 @@ two additional terms in the upper right and bottom left corners.
 $\sigma$ here is a column vector containing the $\sigma_i$'s. 
 $b$ is a vector containing the LHS of the boxed final form of the chain 
 tension equation. \bigskip \\
+
+\subsection{Conserved Quantities}
+Several quantities are conserved due to the symmetries of the system \eqref{eq:constraint} and
+\eqref{eq:eom}. 
+I apply Noether's theorem to the show conservation. 
+\begin{align}
+	\frac{d}{dx^\nu} \left\{
+		\left(\pd{\eta_{\rho,\nu}} \mathscr{L} \cdot \eta_{\rho,\nu} 
+		- \mathscr{L} \delta_\sigma^\nu \right) X_\rho^\sigma 
+		- \pd{\eta_{\rho,\nu}}\mathscr{L} \cdot \Psi_{r\rho}
+		\right\} &= 0
+\end{align}
+\subsubsection{Energy}
+\subsubsection{Circulation}
+\subsubsection{Total linear momentum}
+\subsubsection{Total angular momentum}
 
 \bibliography{ref}
 \bibliographystyle{plain}

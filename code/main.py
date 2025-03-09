@@ -2,6 +2,7 @@
 CURRENTLY BROKEN: 
     half the runs load from disk wrong somehow and the other half run even if
     there is alr calcuated data
+    Windows doesn't produce videos correctly anymore.
 
 Program:    Solver for system of ordinary differential equations describing
 a finite number of identical masses on a massless, inextensible string. This 
@@ -16,7 +17,7 @@ for a given frame specified in functions.py.
 
 Author:     James Cross
 Created:    07/23/2024
-Edited:     12/21/2024
+Edited:     03/08/2025
 """
 
 # ----------
@@ -43,16 +44,17 @@ if windows_or_linux == "Windows":
     )
 
 
-def load_from_disk(r, rdot, sigma):
+def load_from_disk():
     try:
         number_of_saves = 1
         last_frame = -1
         start_frame = 0
 
-        while (last_frame + 1) % N_limit == 0 and last_frame < N - 1:
+        while (last_frame + 1) % N_limit == 0 and last_frame < N - 1: #why is this -1?
             r = np.load(f"r_data_{number_of_saves}.npy")
             rdot = np.load(f"rdot_data_{number_of_saves}.npy")
             sigma = np.load(f"sigma_{number_of_saves}.npy")
+            minimum_sigma = np.load(f"min_tension_{number_of_saves}.npy")
             last_frame = (
                 np.max(np.nonzero(norm(r, axis=0)), axis=1)[1]
                 + (number_of_saves - 1) * N_limit
@@ -66,12 +68,26 @@ def load_from_disk(r, rdot, sigma):
 
         initial_state = np.vstack([r[:, :, 0], rdot[:, :, 0]])
     except OSError:
-        state = np.empty((4, M))
-        s = np.arange(M) * (delta_s / L * 2 * np.pi)
+
+        # Set position and velocity
         if number_of_saves == 1:
             initial_state = set_initial_conditions(seed, c, speed, series_length)
 
-    return start_frame, initial_state, r, rdot, sigma
+        # Initialize the tension
+        # N+1 so it has the same shape as r and rdot, which
+        # need the extra dimension so trying to evolve them on the
+        # last frame doesn't break
+        r = np.empty((2,M, N_limit))
+        rdot = np.empty((2,M, N_limit))
+        sigma = np.empty((M, N_limit))
+        # sigma[j,i] is the tension between elements
+        # The grid is staggered from r and rdot
+        minimum_sigma = np.empty(N_limit)
+
+    # start_frame signals what frame the simulation was saved on, 
+    # this can be in the middle of a block, so the state, r, rdot
+    # and sigma from the previous frames in that block may be needed
+    return start_frame, initial_state, r, rdot, sigma, minimum_sigma
 
 
 def set_initial_conditions(seed, c, speed, series_length):
@@ -106,8 +122,7 @@ def set_initial_conditions(seed, c, speed, series_length):
         [
             initial_position_x,
             initial_position_y,
-            initial_velocity_x,
-            initial_velocity_y,
+            initial_velocity_x,            initial_velocity_y,
         ]
     )
     # initial_state = expensive_correct_velocity(initial_state, grid_information)
@@ -120,91 +135,111 @@ def set_initial_conditions(seed, c, speed, series_length):
 
 
 # START OF main()
-def main(start_frame):
-    number_of_saves = start_frame // N_limit
+def main(start_frame, initial_state, r, rdot, sigma, minimum_sigma):
+    number_of_saves = start_frame // (N_limit-1)
+    # N_limit-1 because start frame tracks index (0-based)
+    # but N_limit tracks size, (1-based)
+
+    # last frame successfully calculated
     last_frame = start_frame
-    for i in range(start_frame, N):
-        # print(f'Start of frame {i} --------------------------------------')
-        perf_start_time = perf_counter()
 
-        i_unshifted = i
-        i -= N_limit * number_of_saves
+    # Unpack the initial state
+    r[:, :, 0] = initial_state[0:2, :]
+    rdot[:, :, 0] = initial_state[2:4, :]
+    
+    # This if is necessary to also contain the behavior for a break in the loop
+    # by tension_test. If I tried leaving this then, the number of saves
+    # counter will update for empty loops (i.e. all the data exits already)
+    # and data that doesnt exist will tried to be saved. 
+    # If I tried using a for...else construct to have it only happend when the
+    # loop finished, then it would get bypassed by break, which is not intended,
+    # as I want the problematic data saved for checking. 
+    if start_frame != N:
+        for i in range(start_frame, N):
+            # print(f'Start of frame {i} --------------------------------------')
+            perf_start_time = perf_counter()
 
-        # Define the state with copies for use in functions
-        state = np.vstack([r[:, :, i].copy(), rdot[:, :, i].copy()])
+            # unshifted i tacks where in the overall calculation we are
+            # i tracks where in the variable arrays, which are smaller than
+            # the calculation
+            i_unshifted = i
+            i -= N_limit * number_of_saves
 
-        # Unpack the state
-        # pos, vel = state
-        # pos = state[0:2, :]
-        # vel = state[2:4, :]
+            # Define the state with copies for use in functions
+            state = np.vstack([r[:, :, i].copy(), rdot[:, :, i].copy()])
 
-        # Calculate tension ---------------------------------------------------
-        sigma[:, i] = get_tension(
-            state, grid_information, regularizations, regularization_coefficients
-        )
-
-        minimum_sigma[i] = sigma[:, i].min()
-
-        # Tension Tests -------------------------------------------------------
-        if tension_test == True:
-            error_code = run_tension_test(
-                sigma[:, i].copy(), sigma[:, i - 1].copy(), i, regularizations
+            # Calculate tension ---------------------------------------------------
+            sigma[:, i] = get_tension(
+                state, grid_information, regularizations, regularization_coefficients
             )
-            if error_code != 0:
-                break
 
-        # Calculate forces ----------------------------------------------------
+            minimum_sigma[i] = sigma[:, i].min()
 
-        # tension force
-        force = (
-            sigma[:, i] * (np.roll(r[:, :, i], -1, axis=1) - r[:, :, i])
-            - np.roll(sigma[:, i], 1) * (r[:, :, i] - np.roll(r[:, :, i], 1, axis=1))
-        ) / (delta_s**2)
+            # Tension Tests -------------------------------------------------------
+            if tension_test == True:
+                error_code = run_tension_test(
+                    sigma[:, i].copy(), sigma[:, i - 1].copy(), i, regularizations
+                )
+                if error_code != 0:
+                    break
 
-        # dissipative force
-        force += (nu / (delta_s**2)) * (
-            np.roll(rdot[:, :, i], -1, axis=1)
-            - 2 * rdot[:, :, i]
-            + np.roll(rdot[:, :, i], 1, axis=1)
-        )
+            # Calculate forces ----------------------------------------------------
 
-        # Calculate position and velocity -------------------------------------
-        if i == N_limit - 1:
-            number_of_saves = (i_unshifted + 1) // N_limit
+            # tension force
+            force = (
+                sigma[:, i] * (np.roll(r[:, :, i], -1, axis=1) - r[:, :, i])
+                - np.roll(sigma[:, i], 1) * (r[:, :, i] - np.roll(r[:, :, i], 1, axis=1))
+            ) / (delta_s**2)
 
-            # Save the data to .npy files
-            print("\nSaving data chunk")
-            np.save(f"r_data_{number_of_saves}.npy", r)
-            np.save(f"rdot_data_{number_of_saves}.npy", rdot)
-            np.save(f"sigma_{number_of_saves}.npy", sigma)
+            # dissipative force
+            force += (nu / (delta_s**2)) * (
+                np.roll(rdot[:, :, i], -1, axis=1)
+                - 2 * rdot[:, :, i]
+                + np.roll(rdot[:, :, i], 1, axis=1)
+            )
 
-            # Advance the state to the start of the array
-            r[:, :, 0] = r[:, :, i] + rdot[:, :, i] * delta_t
-            rdot[:, :, 0] = rdot[:, :, i] + delta_t * force
+            # Calculate position and velocity -------------------------------------
+            if i == N_limit - 1: # -1 here to save on the last frame
+                number_of_saves = (i_unshifted + 1) // N_limit
 
-            # Wipe the rest of the array
-            r[:, :, 1:] = np.zeros_like(r[:, :, 1:])
-            rdot[:, :, 1:] = np.zeros_like(rdot[:, :, 1:])
-            sigma[:, 1:] = np.zeros_like(sigma[:, 1:])
-        else:
-            # MODIFY TO USE STATE INSTEAD OF R AND RDOT DIRECTLY
-            # Advance the state
-            r[:, :, i + 1] = r[:, :, i] + rdot[:, :, i] * delta_t
-            rdot[:, :, i + 1] = rdot[:, :, i] + delta_t * force
+                # Save the data to .npy files
+                print("\nSaving data chunk")
+                np.save(f"r_data_{number_of_saves}.npy", r)
+                np.save(f"rdot_data_{number_of_saves}.npy", rdot)
+                np.save(f"sigma_{number_of_saves}.npy", sigma)
 
-        # Mark the last frame successfully computed
-        last_frame = i_unshifted
+                # Advance the state to the start of the array
+                r[:, :, 0] = r[:, :, i] + rdot[:, :, i] * delta_t
+                rdot[:, :, 0] = rdot[:, :, i] + delta_t * force
+                # tension not included because it will be calculated
 
-        perf_end_time = perf_counter()
-        total_time = perf_end_time - perf_start_time
+                # Wipe the rest of the array
+                r[:, :, 1:] = np.zeros_like(r[:, :, 1:])
+                rdot[:, :, 1:] = np.zeros_like(rdot[:, :, 1:])
+                sigma[:, 1:] = np.zeros_like(sigma[:, 1:])
+            else:
+                # Advance the state
+                r[:, :, i + 1] = r[:, :, i] + rdot[:, :, i] * delta_t
+                rdot[:, :, i + 1] = rdot[:, :, i] + delta_t * force
 
-        sys.stdout.flush()
-        sys.stdout.write(f"\rSimulation frames: {i+1}/{N} in {total_time:}s")
+            # Mark the last frame successfully computed
+            last_frame = i_unshifted
 
-    number_of_saves += 1
-    np.save(f"r_data_{number_of_saves}.npy", r)
-    np.save(f"rdot_data_{number_of_saves}.npy", rdot)
-    np.save(f"sigma_{number_of_saves}.npy", sigma)
+            perf_end_time = perf_counter()
+            total_time = perf_end_time - perf_start_time
+
+            sys.stdout.flush()
+            sys.stdout.write(f"\rSimulation frames: {i+1}/{N} in {total_time:}s")
+
+        number_of_saves += 1
+        np.save(f"r_data_{number_of_saves}.npy", r)
+        np.save(f"rdot_data_{number_of_saves}.npy", rdot)
+        np.save(f"sigma_{number_of_saves}.npy", sigma)
+    else:
+        last_frame -= 1
+        # Completely full saved data has size 1 larger than N to compensate
+        # for saving the last frame. This makes the last_frame 1 larger than
+        # what gets plotted
 
     # Make a new line after the counter
     print()
@@ -226,6 +261,10 @@ def pre_movie_calculations():
     initial_energy = 1 - get_energy(1, L, 1)[0]
     calculate_passive_variable(
         "energy", get_energy, number_of_saves, N_limit, [L, initial_energy]
+    )
+
+    calculate_passive_variable(
+        "sigmaxss", get_sigmaxss, number_of_saves, N_limit, [delta_s, ],
     )
 
     calculate_passive_variable(
@@ -294,55 +333,6 @@ def pre_movie_calculations():
 
 
 def movie_maker(last_frame):
-    print("Movie is being made")
-
-    fig = plt.figure(figsize=(20, 10))
-    fig.suptitle(
-        f"Inextensible Chain Simulation (Seed={seed})\n"
-        f"L={L:.2f}, M={M}, dt={delta_t}"
-    )
-
-    ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
-    ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
-    ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
-    ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
-    ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
-    ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
-
-    ax0.set_aspect(1, adjustable="box")
-
-    (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
-    (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
-    (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
-    (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
-    (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
-    #(line11_extra, line11) = ax4.plot([], [], "-", 
-    #                                  [], [], "r--", 
-    #                                  lw=2
-    #                                  )  # Vorticity
-    # TESTING WITH SLIDERS ---------------------------------------------------- 
-    # s = np.array([delta_s * j for j in range(M)])
-    # omega = np.load(f"vorticity_{1}.npy")
-    # vorticity_guess = guess_vorticity(17.05, L, 100) 
-    # FRAME1 = int(input("Frame1 ")) #10000
-    # FRAME2 = int(input("Frame2 "))
-    # # Frame 1 and 2 pairs that work sort of
-    # # 15000, 11500
-    # guessed_data_rescaling = 0.44 * omega.max() / vorticity_guess(s, FRAME2*delta_t).max()
-    # (line11, line11_extra) = ax4.plot(s, omega[:,FRAME1], "-", 
-    #          s, guessed_data_rescaling*vorticity_guess(s, FRAME2*delta_t), "r--", 
-    #          lw=2)  # Vorticity
-
-    # ax4.set_xlim(0, s[-1])
-    # bound_1 = min(1e10, omega.max())
-    # ax4.set_ylim(-bound_1, bound_1)
-    # plt.show()
-
-    # quit()
-    # TESTING WITH SLIDERS ---------------------------------------------------- 
-    (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
-
-    #vorticity_guess = guess_vorticity(17.05, L, 50) 
 
     def animate(frame):
         perf_start_time = perf_counter()
@@ -352,17 +342,20 @@ def movie_maker(last_frame):
         tension = sigma[:, frame]
         vorticity = omega[:, frame]
         curvature = k[:, frame]
+        # sigmaxss = sigmaxss
         # energy = energy
         # cusp coords = cusp coords
 
-        s = np.array([delta_s * j for j in range(M)])
+        s = np.array(range(0,M)) * delta_s
         t = np.array(range(0, frame)) * delta_t
 
         # Cusp
         ax0.set_title(f"Frame: #{frame}, Time:{frame*delta_t:.2f}")
         line00.set_data(pos[0, :], pos[1, :])  # Cusp
         line10.set_data(pos[0, :], pos[1, :])  # String evolution
-        c_frame = int(frame / time_steps_per_frame)
+        point10.set_data([pos[0, M//2],], [pos[1, M//2],])
+        c_frame = int(frame / time_steps_per_frame) # movie frame for
+        # handling cusp coordinates skipping simulation frames
 
         # Cusp transformation to center, align, and scale
         if windows_or_linux == "Linux":
@@ -424,11 +417,6 @@ def movie_maker(last_frame):
         bound_1 = min(1e10, vorticity.max())
         ax4.set_ylim(-bound_1, bound_1)
         line11.set_data(s, vorticity)
-        #line11.set_data(s, np.full(vorticity.shape, 0))
-        #guessed_data = vorticity_guess(s, frame*delta_t)
-        #guessed_data_rescaling = 0.44 * vorticity.max() / guessed_data.max()
-        #line11.set_data(s, guessed_data * guessed_data_rescaling)
-        
 
         # Energy
         ax2.set_title(f"Energy vs time")
@@ -436,6 +424,11 @@ def movie_maker(last_frame):
         bound_2 = min(2 * energy[0], energy.max())
         ax2.set_ylim(0, 2 * bound_2)
         line02.set_data(t, energy[:frame])
+
+        # Sigmaxss
+        # ax2.set_title(f"Tension times curvature squared")
+        # ax2.set_xlim(0, s[-1])
+        # line02.set_data(s, sigmaxss)
 
         # Curvature
         ax5.set_title(f"Curvature vs length")
@@ -451,12 +444,14 @@ def movie_maker(last_frame):
             f"\rGenerating Movie Frames: {frame}/{last_frame} in {total_time:}s"
         )
 
-        return [line00, line01, line02, line10, line11, line12] #line11_extra, line12]
+        return [line00, line01, line02, line10, point10, line11, line12] #line11_extra, line12]
+
+    print("Movie is being made")
 
     # for std.flush() in animate
     print()
 
-    # Make the title
+    # Make the file name 
     title_base = f"M={M}_N={last_frame}_dt={delta_t}"
     if c > 0:
         title_base += f"_c={c}"
@@ -466,7 +461,9 @@ def movie_maker(last_frame):
         title_base += f"_seed={seed}"
 
     # Make a different movie for each file
+    # +1 because if there's only 1 save the range is empty
     for i in range(1, number_of_saves + 1):
+        print(f"Making movie for save {i}/{number_of_saves}")
         if not os.path.isfile(f"{title_base}_{i}.mp4"):
             # Make new Figure and Axes objects
             fig = plt.figure(figsize=(20, 10))
@@ -478,6 +475,7 @@ def movie_maker(last_frame):
             ax0 = fig.add_subplot(2, 3, 1, autoscale_on=False)  # Cusp
             ax1 = fig.add_subplot(2, 3, 2, autoscale_on=False)  # Tension
             ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Energy
+            # ax2 = fig.add_subplot(2, 3, 3, autoscale_on=False)  # Sigmaxss
             ax3 = fig.add_subplot(2, 3, 4, autoscale_on=False)  # String evolution
             ax4 = fig.add_subplot(2, 3, 5, autoscale_on=False)  # Vorticity
             ax5 = fig.add_subplot(2, 3, 6, autoscale_on=False)  # Curvature
@@ -487,7 +485,9 @@ def movie_maker(last_frame):
             (line00,) = ax0.plot([], [], "-", lw=2)  # Cusp
             (line01,) = ax1.plot([], [], "-", lw=2)  # Tension
             (line02,) = ax2.plot([], [], "-", lw=2)  # Energy
+            # (line02,) = ax2.plot([], [], "-", lw=2)  # Sigmaxss
             (line10,) = ax3.plot([], [], "-", lw=2)  # String evolution
+            (point10,) = ax3.plot([], [], "o") # marking points
             (line11,) = ax4.plot([], [], "-", lw=2)  # Vorticity
             (line12,) = ax5.plot([], [], "-", lw=2)  # Curvature
 
@@ -495,6 +495,7 @@ def movie_maker(last_frame):
             r = np.load(f"r_data_{i}.npy")
             sigma = np.load(f"sigma_{i}.npy")
 
+            # sigmaxss = np.load(f"sigmaxss_{i}.npy")
             energy = np.load(f"energy_{i}.npy")
             k = np.load(f"curvature_{i}.npy")
             omega = np.load(f"vorticity_{i}.npy")
@@ -508,9 +509,12 @@ def movie_maker(last_frame):
             last_frame = (
                 np.max(np.nonzero(np.linalg.norm(r, axis=0))[1]) + (i - 1) * N_limit
             )
-            print(last_frame)
+            print(f"The last frame is {last_frame} out of a possible {N} total frames")
 
-            print(range(start_frame, last_frame, time_steps_per_frame))
+            print(f"""The animation start frame, final frame, and simulation/movie 
+                  frame ratio is 
+                  {range(start_frame, last_frame, time_steps_per_frame)}""")
+
             ani = FuncAnimation(
                 fig,
                 animate,
@@ -525,10 +529,12 @@ def movie_maker(last_frame):
             print(f"Part {i} / {number_of_saves} of the movie already exists.")
 
     # Combine the movies
-    os.chdir("..")
     videos = [
         cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves + 1)
     ]
+
+    os.chdir("..")
+
     height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
     width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
     writer = cv2.VideoWriter(
@@ -556,10 +562,9 @@ def movie_maker(last_frame):
 
 if __name__ == "__main__":
     change_directory()
-    start_frame, initial_state, r, rdot, sigma = load_from_disk(r, rdot, sigma)
-    r[:, :, 0] = initial_state[0:2, :]
-    rdot[:, :, 0] = initial_state[2:4, :]
-    last_frame, number_of_saves = main(start_frame)
+    start_frame, initial_state, r, rdot, sigma, minimum_sigma = load_from_disk()
+    last_frame, number_of_saves = main(start_frame, initial_state, 
+                                       r, rdot, sigma, minimum_sigma)
 
     if debug_pre_movie == True:
         input("Pause before pre-movie calculations. Review errors here")

@@ -18,13 +18,12 @@ from matplotlib.transforms import Affine2D
 from matplotlib.animation import FuncAnimation, FFMpegWriter
 
 # FFMpegWriter is needed for FuncAnimation.save to save a file at all
-import random
 import os
 from time import perf_counter
 
 from functions import *
 
-windows_or_linux = "Linux"
+windows_or_linux = "Windows"
 # "Windows" or "Linux"
 
 if windows_or_linux == "Windows":
