@@ -78,7 +78,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} March 08, 2025}
+\date{\note{Draft} March 11, 2025}
 
 \begin{document}
 
@@ -100,6 +100,19 @@
 \tableofcontents
 
 \newpage
+\section{Where do I put this}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension.png}
+	\caption{
+		\note{Re-add horizontal axis}
+		Curvature, vorticity, and tension through time. Darker lines are closer
+		to blow up.
+	}
+	\label{fig:curvature_vorticity_tension_ss}
+\end{figure}
+
+\newpage
 \section{Introduction}
 \label{sec:intro}
 
@@ -111,7 +124,7 @@ This writeup reviews numerical work done by Preston \cite{Preston_Motion} and
 Thess et al. \cite{Thess} on the system governing an inextensible loop of thread. 
 Section \ref{sec:system} introduces the basic equations governing the system.
 Section \ref{sec:curv_vort} defines curvature and vorticity for the 
-string and some minor results regarding them.
+string and discusses some results about them with tension.
 Section \ref{sec:self-sim} reviews the self-similar behavior and curvature
 blow up seen in Thess et al. \cite{Thess}.
 Section \ref{sec:disc} discusses the status of what is known about singularity
@@ -166,17 +179,17 @@ The loop is inextensible
 	\label{eq:constraint}
 \end{equation}
 and evolves according to its equation of motion
-\begin{equation}
-	\pd{tt} x(s,t) = \pd{s}\left(\sigma(s,t) \pd{s}x(s,t)\right).
+\begin{align}
 	\label{eq:eom}
-\end{equation}
+	\pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t) \pd{s}x(s,t)\right)
+\end{align}
 $\norm{\cdot}$ denotes the standard norm on $\R^2$. A derivation of 
 \eqref{eq:eom} with the Lagrangian formalism of classical mechanics is provided 
 in the appendix \ref{sec:Appendix}.
 
 % Constraint relations
 Different partial derivatives of \eqref{eq:constraint} provide useful 
-constraints.
+constraints for later derivations.
 %Functional dependencies are dropped for brevity.
 \begin{align}
 	\nonumber
@@ -191,115 +204,62 @@ constraints.
 	\pd{s} x \cdot \pd{sss} x &= -\norm{\pd{ss} x }^2 
 \end{align}
 
+Expanding the equation of motion shows that forces along the length of the 
+string $\pd{s} x$ correspond to nonuniformity of the tension and forces 
+perpendicular to the string $\pd{ss} x$ correspond to the size of the tension
+and curvature as later defined.
+\begin{equation}
+	\pd{tt} x(s,t) = \pd{s}\sigma(s,t) \pd{s}x(s,t) + \sigma(s,t) \pd{ss}x(s,t)
+\end{equation}
+
+
 % Introduce the sigma equation
 Using \eqref{eq:eom}, \eqref{eq:relation_1}, 
-\eqref{eq:relation_2}, and \eqref{eq:relation_3}, the following 
-linear ordinary differential equation for $\sigma$ is derived.
+\eqref{eq:relation_2}, and \eqref{eq:relation_3}, a 
+linear ordinary differential equation for $\sigma$ has also been shown by
+Preston \cite{Preston_Motion}.
 \begin{equation}
 	-\pd{ss} \sigma(s,t) + \norm{\pd{ss} x(s,t)}^2 \sigma(s,t) 
 	= \norm{\pd{st}x}^2
-	\label{eq:sigma}
+	\label{eq:preston_sigma}
 \end{equation}
-We derive this equation below.
 
+In the following section, we rewrite this equation with vorticity and curvature
+to obtain results about the tension.
 
-% Briefly derive the tension equation 
-\subsection{Tension equation derivation}
-The tension equation \eqref{eq:sigma} can be derived from the equation of motion
-\eqref{eq:eom} and the use of constraint relations \eqref{eq:relation_1}, 
-\eqref{eq:relation_2}, and \eqref{eq:relation_3} in
-the second to last line. Functional 
-dependencies are dropped for clarity.
-\begin{align*}
-	\pd{tt} x &= \pd{s} \left(\sigma \pd{s} x \right)  \\
-			  &= \pd{s} \sigma \pd{s} x + \sigma \pd{ss} x \\
-	\pd{stt} x &= \pd{ss} \sigma \pd{s} x + 2 \pd{s} \sigma \pd{ss} x 
-				+ \sigma \pd{sss} x \\
-	\pd{stt} x \cdot \pd{s} x &= \pd{ss} \sigma \left(\pd{s} x \cdot \pd{s} x\right)
-				+ 2 \pd{s} \sigma \left( \pd{ss} \cdot \pd{s} \right)
-				+ \sigma \left( \pd{sss} x \cdot \pd{s} x\right)  \\
-	-\norm{\pd{st} x}^2 &= \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma  \\
-	\Aboxed{- \pd{ss} \sigma + \norm{\pd{ss} x}^2 \sigma &= \norm{\pd{st} x}^2}
-\end{align*}
-
-This equation can then be used to prove that the tension is non-negative
-everywhere and positive for `most' cases if it is continuous on $[0,1]$.
-
-% It is notable that the tension equation is a non-homogeneous 
-% linear ordinary differential equation in the variable $s$. 
-
-\subsection{Positivity of the tension}
-\begin{res}
-	If $\forall t\in \R$ such that 
-	$x:[0,1] \times \R \to \R^2$ is periodic and continuous in $s$ and 
-	$\sigma:[0,1] \times \R \to \R$ is periodic and continuous in $s$,
-	then 
-	\begin{align}
-		\forall s\in[0,1], \sigma(s,t) \geq 0.
-	\end{align}
-	If $\forall s \in [0,1], \norm{\pd{st} x(s,t)} >0$, then the inequality
-	becomes strict, 
-	\begin{align}
-		\forall s\in[0,1], \sigma(s,t) > 0.
-	\end{align}
-	\label{res:positive_tension}
-\end{res}
-\begin{proof}
-	Let $t\in\R$ be fixed.  By the extreme value theorem, 
-	\begin{align*}
-		\exists s' \in [0,1] \st \sigma(s',t) = \min_{s \in [0,1]}[\sigma(s,t)].
-	\end{align*}
-	Now, the second derivative at $s'$ must be non-negative 
-	$\pd{ss}\sigma(s',t)\geq 0$ because $\sigma(s',t)$ is a minimum.
-	It follows from \eqref{eq:sigma} at $s'$ that
-	\begin{align}
-		&-\pd{ss} \sigma(s',t) + \norm{\pd{ss} x(s',t)}^2 \sigma(s',t) = \norm{\pd{st} x(s',t)}^2 \nonumber \\
-		\Rightarrow \quad & -\pd{ss} \sigma(s',t) + \norm{\pd{ss} x(s',t)}^2 \sigma(s',t) \geq 0 \\
-		\Rightarrow \quad & 0 \leq \pd{ss} \sigma(s',t) \leq \norm{\pd{ss} x(s',t)}^2 \sigma(s',t)
-	\end{align} \bigskip
-	Therefore, $\sigma(s',t)$ is non-negative.
-	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
-	Therefore, $\forall t \in \R$ if $\sigma(s,t)$ is continuous in $s$ on 
-	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
-
-	% I want to somehow add that 0's of tension can only happen at 0's of 
-	% vorticity. Below, what I have is true, but not necessarily useful.
-	% If I could say that the magnitude of vorticity is strictly positive at
-	% Minima of tension, then I would be okay to say tension positive. 
-	% Additionally, for $s$ where $\norm{\pd{st} x(s,t)} >0$, it
-	% must hold that $\sigma (s,t) > 0$:
-	% \begin{align*}
-	% 	0 \leq \pd{ss} \sigma(s',t) < \norm{\pd{ss}x(s',t)}^2 \sigma(s',t)
-	% \end{align*}
-	% If $\forall s \in [0,1], \; \norm{\pd{st} x}>0$ , 
-	% then $\sigma(s,t)$ is positive $\forall s \in [0,1]$.
-\end{proof}
-
-\section{Curvature and vorticity}
+\section{Tension, curvature, and vorticity}
 \label{sec:curv_vort}
-% Curvature and vorticity
-% Goal: Rewrite the tension equation in terms of the vorticity 
-% Write the vorticity evolution equation
-% Write the curvature equation of motion
-% TRY obtaining that kappa_s > kappa result again with the basis thing
 
-% Is it worth talking about Gauss-Bonnet theorem that int_C kappa = 2piN?
-
+% \subsection{Definition of curvature and vorticity}
 % Introduce vorticity and curvature variables
-It is physically insightful to define curvature 
+Given that the system is a string, it is reasonable to define curvature 
+$\kappa: [0,1] \times [0,T) \to \R^2 $ as 
 \begin{align}
-	\kappa(s,t) \coloneq \pd{ss} x(s,t),
+	\kappa(s,t) \coloneq \pd{ss} x(s,t).
 \end{align} 
-and vorticity 
-\begin{align}
-	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
-\end{align}
 
-Vorticity $\omega$ is defined this way to be explicitly identified as a scalar 
-quantity.
+Given the definition of vorticity in fluids as $\omega = \nabla \times \pd{t}x$,
+it makes sense to define vorticity $\omega:[0,1] \times [0,T) \to \R^2$ 
+as the following in two dimensions 
+\begin{align}
+	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z
+\end{align}
+given that for $x(s,t) = (x_1(s,t), x_2(s,t), 0)$ 
+\begin{align}
+	\omega &= \nabla \times \pd{t}x \\ 
+		   &= (\pd{x_1} \pd{t} x_2 - \pd{x_2} \pd{t} x_1)e_z  \\ 
+		   &= (\pd{s}x_1 \cdot \pd{t} x_2 - \pd{s}x_2 \cdot \pd{t} x_1) e_z
+\end{align}
+by the chain rule.
+
+We can then show, by the no-stretch constraint, that $\norm{\pd{st} x} = \norm{\omega}$.
+
+\subsection{Equal norms of $\pd{st} x$ and $\omega$}
 
 \begin{res}
-	$\norm{\omega(s,t)} = \norm{x(s,t)}$
+	For any point $s \in [0,1]$ and time $t \in [0,T)$ on the string, 
+	$\norm{\omega(s,t)} = \norm{\pd{st}x(s,t)}$.
+	\label{res:equal_norms}
 \end{res}
 \begin{proof}
 	This immediately follows from the orthogonality of $\pd{s} x(s,t)$ and 
@@ -310,51 +270,187 @@ quantity.
 		&0 = \norm{\pd{st} x(s,t)} \cos(\theta) \\
 		\Rightarrow &(\norm{\pd{st} x(s,t)} = 0) \vee (\cos\theta = 0) \\
 					& \theta = \frac{2n+1}{2} \pi, \; n = 0, \pm 1, \pm 2, \dots \\
-		\Rightarrow & \norm{\omega(s,t)} = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
-					& \norm{\omega(s,t)} = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
-					& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
-					& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} 
 	\end{align*}
+	Given the angle between the two vectors, we now calculate the norm of the
+	vorticity
+	\begin{align*}
+		\Rightarrow \norm{\omega(s,t)} & = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
+					\norm{\omega(s,t)} & = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
+					\norm{\omega(s,t)} & = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
+					\norm{\omega(s,t)} & = \norm{\pd{st}x(s,t)} 
+	\end{align*}
+	to obtain $\norm{\omega(s,t)} = \norm{\pd{st}x}$.
 \end{proof}
 
-This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
-\begin{equation}
-	\left(-\pd{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t) 
-	= \norm{\omega(s,t)}^2
-	\label{eq:sigma_recast}
-\end{equation}
+With this, we can restate the tension equation \eqref{eq:preston_sigma} in 
+terms of vorticity $\omega$ and curvature $\kappa$.
+
+\subsection{Tension equation}
 
 \begin{res}
-	$ \norm{\pd{s} \kappa} \geq \norm{\kappa}^2 $
+	For any point $s \in [0,1]$ and time $t \in [0,T)$ on the string, 
+	\begin{equation}
+		(-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \norm{\omega(s,t)}^2.
+		\label{eq:tension}
+	\end{equation} 
+	\label{res:tension_equation}
+\end{res}
+
+\begin{proof}
+	Start with the equation of motion \eqref{eq:eom}, and expand it.
+	\begin{align*}
+		\pd{tt} x &= \pd{s} (\sigma \pd{s} x) \\
+				  &= \pd{s} \sigma \pd{s} x + \sigma \pd{ss} x
+	\end{align*}
+	Take $\pd{s}$ and then the dot product with $\pd{s} x$.
+	\begin{align*}
+		\pd{stt} x &= \pd{ss} \sigma \pd{s} x 
+		+ 2\pd{s} \sigma \pd{ss} x 
+		+ \sigma \pd{sss} x \\
+		\pd{s} x \cdot \pd{stt} x &= \pd{s} x \cdot \left(\pd{ss} \sigma \pd{s} x 
+		+ 2\pd{s} \sigma \pd{ss} x 
+		+ \sigma \pd{sss} x \right)
+	\end{align*}
+	Using \eqref{eq:constraint}, \eqref{eq:relation_2} and \eqref{eq:relation_3},
+	the right side becomes 
+	\begin{equation*}
+		\pd{s}x \cdot \pd{stt} x = \partial{ss} \sigma - \norm{\pd{ss} x}^2 \sigma
+	\end{equation*}
+	Using \eqref{eq:relation_1} and rearranging, 
+	we recover Preston's tension equation 
+	\begin{align*}
+		- \norm{\pd{st} x}^2 &= \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma \\
+		- \pd{ss} \sigma + \norm{\pd{ss} x}^2 \sigma &= \norm{\pd{st} x}^2
+	\end{align*}
+	If we use the definition of curvature and the previous result 
+	\ref{res:equal_norms}, then we can rewrite this as
+	\begin{align*}
+		( -\pd{ss} + \norm{\kappa}^2 ) \sigma &= \norm{\omega}^2
+	\end{align*}
+	and complete the derivation.
+\end{proof}
+
+This equation and the following already known fact are vital for proving 
+the new results of this section.
+
+\subsection{Non-negativity of tension}
+
+\begin{res}
+	Fix a time $t \in [0,T)$. 
+	If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$ 
+	are continous, then $\forall s \in [0,1]$
+	\begin{align}
+		\sigma(s,t) \geq 0.
+	\end{align}
+	Additionally, if $s' \in [0,1]$ is the location of a minima of 
+	$\sigma(\cdot,t)$, that is to say 
+	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$, 
+	then the inequality becomes strict there and
+	\begin{align}
+		\sigma(s',t) > 0
+	\end{align}
+	\label{res:positive_tension}
 \end{res}
 \begin{proof}
-	Using \eqref{eq:relation_3},
+	Let $t\in\R$ be fixed.  By the extreme value theorem, 
+	\begin{align*}
+		\exists s' \in [0,1] \st \sigma(s',t) = \min_{s \in [0,1]}[\sigma(s,t)].
+	\end{align*}
+	Now, the second derivative at $s'$ must be non-negative 
+	$\pd{ss}\sigma(s',t)\geq 0$ because $\sigma(s',t)$ is a minimum.
+	It follows from \eqref{eq:tension} at $s'$ that
+	\begin{align}
+		&-\pd{ss} \sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) = \norm{\omega(s',t)}^2 \nonumber \\
+		\Rightarrow \quad & -\pd{ss} \sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) \geq 0 \\
+		\Rightarrow \quad & 0 \leq \pd{ss} \sigma(s',t) \leq \norm{\kappa(s',t)}^2 \sigma(s',t)
+	\end{align} \bigskip
+	Therefore, $\sigma(s',t)$ is non-negative.
+	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
+	Therefore, $\forall t \in [0,T)$ if $\sigma(s,t)$ is continuous in $s$ on 
+	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
+
+	Additionally, we see that if
+	$\norm{\omega(s',t)} > 0$, then 
+	\begin{align}
+		0 \leq \pd{ss} \sigma(s',t) < \norm{\kappa(s',t)}^2 \sigma(s',t),
+	\end{align}
+	so $\sigma(s',t) > 0$. 
+\end{proof}
+
+\subsection{Convexity of tension}
+\begin{res}
+	Fix $t \in [0,T)$ and $s \in [0,1]$. 
+	If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$. 
+	Restated, the tension is convex at vorticity zeros. 
+\end{res}
+\begin{proof}
+	Recall the tension equation \eqref{eq:tension}, and let
+	$t_0 \in [0,T), s_0 \in [0, 1]$ such that $\omega(s_0,t_0) = 0$.
+	\begin{align*}
+		-\pd{ss}\sigma(s_0,t_0) + \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) &= 
+		\norm{\omega(s_0,t_0)}^2 = 0
+	\end{align*}
+	By the non-negativity of the tension in result \ref{res:positive_tension}, 
+	\begin{align}
+		\pd{ss} \sigma(s_0,t_0) = \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) \geq 0
+	\end{align}
+	Therefore, $\sigma$ is convex in $s$ around $s_0$ when $\omega(s_0,t_0)=0$.
+\end{proof}
+
+From this, we can say that local minima of the tension $\sigma$ correspond to 
+vorticity zeros $\omega = 0$. 
+From the non-negativity of the tension, we can make a stronger statement and
+say that tension zeros are only possible at vorticity zeros.
+
+\subsection{Zeros of tension and vorticity}
+
+\begin{res}
+	Fix $t \in [0,T)$ and $s' \in [0,1]$ such that 
+	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
+	If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
+	Restated, tension zeros necessarily occur at vorticity zeros.
+\end{res}
+\begin{proof}
+	Since tension is non-negative everywhere, zeros of tension correspond to 
+	global, and thus also local, minima. 
+	This means that at a zero of tension $s' \in [0,1]$ such that 
+	$\sigma(s',t) = 0$, it must also hold that 
+	$\pd{ss} \sigma(s',t) \leq 0$. 
+	From the tension equation \eqref{eq:tension},
+	\begin{align*}
+		-\pd{ss}\sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\
+		-\pd{ss}\sigma(s',t) &= \norm{\omega(s',t)}^2.
+	\end{align*}
+	However, note that $-\pd{ss}\sigma(s',t) \leq 0$, so
+	\begin{align*}
+		0 \geq -\pd{ss} \sigma(s',t) = \norm{\omega(s',t)}^2 \geq 0.
+	\end{align*}
+	Therefore, $\omega(s',t) = 0$.
+\end{proof}
+
+Additionally, there is also this random result relating the derivative of the 
+curvature with its square. Hopefully, if the derivative of the curvature can be
+bounded, then the curvature will be too.
+
+\subsection{$\norm{\pd{s} \kappa}$ bounds $\norm{\kappa}^2$}
+
+\begin{res}
+	$\forall s \in [0,1], t \in [0,T), \; 
+	\norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2 $
+\end{res}
+\begin{proof}
+	Using \eqref{eq:constraint}, \eqref{eq:relation_3}, and the 
+	Cauchy-Schwarz theorem,
 	\begin{align*}
 		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
 		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
 		\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
-		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2.
+		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2
 	\end{align*}
+	We can bound $\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
 \end{proof}
 
-\begin{res}
-	The tension is convex at vorticity zeros.
-\end{res}
-\begin{proof}
-	Recall the recast tension equation \eqref{eq:sigma_recast}, and let
-	$t_0 \in \R, s_0 \in [0, 1]$ such that $\omega(s_0,t_0) = 0$.
-	\begin{align}
-		-\pd{ss}\sigma(s_0,t_0) - \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) &= 
-		\norm{\omega(s_0,t_0)}^2 = 0
-	\end{align}
-	By the non-negativity of the tension in result \eqref{res:positive_tension}, 
-	\begin{align}
-		\pd{ss} \sigma(s_0,t_0) = \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) \geq 0
-	\end{align}
-	Therefore, $\sigma$ is convex in $s$ around $s_0, \omega(s_0,t_0) = 0$.
-\end{proof}
-
-
+\newpage
 \section{Self-similarity}
 \label{sec:self-sim}
 % Self-similarity
@@ -396,13 +492,18 @@ $\kappa = \pd{s} \phi$.
 From this, one should expect to find the following self-similar functions of
 $\xi = s\tau^{-\beta}$ by compensating with some power of $\tau$:
 \begin{align}
-	 \tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\
-	 \tau^\beta 	 \kappa(s,t) &= f'(\xi) \\
-	 \tau^{2-2\beta} \sigma(s,t) &= g(\xi)
+	\label{eq:comp_vort}
+	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
+	\label{eq:comp_curv}
+	\tau^\beta 	 \kappa(s,t) &= f'(\xi) \\ 
+	\label{eq:comp_tens}
+	\tau^{2-2\beta} \sigma(s,t) &= g(\xi)
 \end{align}
 
 Thess uses a numerical shooting method to show $\beta$ is near $3/2$. 
-Henceforth, $\beta = 3/2$ for any calculations.
+Henceforth, $\beta = 3/2$ for any calculations. 
+Below are the compensated quantities from equations
+\eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens}.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss.png}
@@ -411,6 +512,10 @@ Henceforth, $\beta = 3/2$ for any calculations.
 	}
 	\label{fig:curvature_vorticity_tension_ss}
 \end{figure}
+
+Something about germs
+
+Something about fitting to this germ 
 
 \section{Discussion}
 \label{sec:disc}
@@ -451,8 +556,8 @@ seen in the simulation because of the above reasoning.
 % 		}
 % \end{enumerate}
 
+\newpage
 \section{Appendix}
-\label{sec:appendix}
 \label{sec:Appendix}
 
 % Derive the equation of motion
@@ -662,18 +767,6 @@ I apply Noether's theorem to the show conservation.
 \subsubsection{Circulation}
 \subsubsection{Total linear momentum}
 \subsubsection{Total angular momentum}
-
-\section{Where do I put this}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension.png}
-	\caption{
-		\note{Re-add horizontal axis}
-		Curvature, vorticity, and tension through time. Darker lines are closer
-		to blow up.
-	}
-	\label{fig:curvature_vorticity_tension_ss}
-\end{figure}
 
 
 \bibliography{ref}
