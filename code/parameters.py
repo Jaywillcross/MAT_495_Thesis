@@ -1,5 +1,5 @@
 """
-Program:   Holds all of the parameters for a given run of main.py 
+Program:   Holds all of the parameters for a given run of main.py
 
 *Accompanied by functions.py*
 
@@ -52,7 +52,7 @@ s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
 do_dissipation = False  # x_sst
 # nu = 0.5 * (delta_s**2) is the best
 # nu = 0.5 * (delta_s**2)
-nu = 0 # 1e-7
+nu = 0  # 1e-7
 if do_dissipation == False:
     nu = 0
 
@@ -92,7 +92,7 @@ scalar_array_shape = (M, N_limit)
 system_scalar_array_shape = N_limit
 
 # --------------------------------MOVIE PARAMETERS-----------------------------
-time_steps_per_frame = 80
+time_steps_per_frame = 40
 # time_steps_per_frame = 40*5  # How many time steps go into each animation frame
 fps = 15
 start_frame = 0
