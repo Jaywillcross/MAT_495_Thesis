@@ -176,33 +176,8 @@
         \kappa(s,t) &= \partial_{ss} x(s,t) \\
         \norm{\omega(s,t)}^2 &= \left(-\partial_{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t)
       \end{align}
-  \end{block}
 
-  \begin{block}{Numerical methods}
-
-    Etiam sit amet tempus lorem, aliquet condimentum velit. Donec et nibh
-    consequat, sagittis ex eget, dictum orci. Etiam quis semper ante. Ut eu
-    mauris purus. Proin nec consectetur ligula. Mauris pretium molestie
-    ullamcorper. Integer nisi neque, aliquet et odio non, sagittis porta justo.
-
-    \begin{itemize}
-      \item \textbf{Sed consequat} id ante vel efficitur. Praesent congue massa
-        sed est scelerisque, elementum mollis augue iaculis.
-        \begin{itemize}
-          \item In sed est finibus, vulputate
-            nunc gravida, pulvinar lorem. In maximus nunc dolor, sed auctor eros
-            porttitor quis.
-          \item Fusce ornare dignissim nisi. Nam sit amet risus vel lacus
-            tempor tincidunt eu a arcu.
-          \item Donec rhoncus vestibulum erat, quis aliquam leo
-            gravida egestas.
-        \end{itemize}
-      \item \textbf{Sed luctus, elit sit amet} dictum maximus, diam dolor
-        faucibus purus, sed lobortis justo erat id turpis.
-      \item \textbf{Pellentesque facilisis dolor in leo} bibendum congue.
-        Maecenas congue finibus justo, vitae eleifend urna facilisis at.
-    \end{itemize}
-
+	  \textbf{Put all the funny theorems here you found.}
   \end{block}
 
 \end{column}
@@ -213,7 +188,7 @@
 
   \begin{exampleblock}{What is self-similarity?}
 
-    A different kind of highlighted block.
+  \textbf{Put the transformation its invariant under here}
 
     $$
     \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
@@ -223,7 +198,10 @@
     faucibus. Cras eleifend dolor eu nulla suscipit suscipit. Sed lobortis non
     felis id vulputate.
 
-    \heading{A heading inside a block}
+	\heading{\textbf{Why do igaf?}}
+
+	\textbf{I reduce two variabels tos 1} and \textbf{progressing in time means
+	i can just shrink my region to get similar behavior}
 
     Praesent consectetur mi $x^2 + y^2$ metus, nec vestibulum justo viverra
     nec. Proin eget nulla pretium, egestas magna aliquam, mollis neque. Vivamus
@@ -239,31 +217,61 @@
 
   \end{exampleblock}
 
-  \begin{block}{Post-blow up evolution OR Germs}
+  \begin{block}{Numerical methods} 
+	  The numerical simulation is based off the physical approximation of the 
+	  string by a discrete chain based on work by \note{\cite{Preston_Motion}}.
 
-    Class aptent taciti sociosqu ad litora torquent per conubia nostra, per
-    inceptos himenaeos. Phasellus libero enim, gravida sed erat sit amet,
-    scelerisque congue diam. Fusce dapibus dui ut augue pulvinar iaculis.
+	  The discrete equation of motion is
+	  \begin{align*}                                                                  
+		  \pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s}
+		  \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right)
+		  - \frac{\sigma_{i-1}(t)}{\Delta s}
+		  \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right),
+	  \end{align*}
+	  
+	  and the discrete tension equation is a matrix equation 
+	  \begin{align*} 
+		  -|\pd{t} x_{i+1} - \pd{t} x_i|^2 = 
+		  \sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) 
+		  \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) - 2 \sigma_i \\ 
+		  + \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) 
+		  \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right)
+    \end{align*}
 
-    \begin{table}
-      \centering
-      \begin{tabular}{l r r c}
-        \toprule
-        \textbf{First column} & \textbf{Second column} & \textbf{Third column} & \textbf{Fourth} \\
-        \midrule
-        Foo & 13.37 & 384,394 & $\alpha$ \\
-        Bar & 2.17 & 1,392 & $\beta$ \\
-        Baz & 3.14 & 83,742 & $\delta$ \\
-        Qux & 7.59 & 974 & $\gamma$ \\
-        \bottomrule
-      \end{tabular}
-      \caption{A table caption.}
-    \end{table}
-
-    Donec quis posuere ligula. Nunc feugiat elit a mi malesuada consequat. Sed
-    imperdiet augue ac nibh aliquet tristique. Aenean eu tortor vulputate,
+	% Consider eliminating the discrete equations overall and leaving just 
+	% words or bullet points of the main features i.e. euler time-stepping,
+	% continuum to a chain, and matrix solver.
+	%The advantage of the discrete system is that it is not a continuum.
+	%This makes it such that there is no curvature to blow up, so evolution
+	%of the discrete system (if not the continuous system too) can evolve past
+	%the blow up time.
 
   \end{block}
+  %\begin{block}{Post-blow up evolution OR Germs}
+
+  %  Class aptent taciti sociosqu ad litora torquent per conubia nostra, per
+  %  inceptos himenaeos. Phasellus libero enim, gravida sed erat sit amet,
+  %  scelerisque congue diam. Fusce dapibus dui ut augue pulvinar iaculis.
+
+  %  \begin{table}
+  %    \centering
+  %    \begin{tabular}{l r r c}
+  %      \toprule
+  %      \textbf{First column} & \textbf{Second column} & \textbf{Third column} & \textbf{Fourth} \\
+  %      \midrule
+  %      Foo & 13.37 & 384,394 & $\alpha$ \\
+  %      Bar & 2.17 & 1,392 & $\beta$ \\
+  %      Baz & 3.14 & 83,742 & $\delta$ \\
+  %      Qux & 7.59 & 974 & $\gamma$ \\
+  %      \bottomrule
+  %    \end{tabular}
+  %    \caption{A table caption.}
+  %  \end{table}
+
+  %  Donec quis posuere ligula. Nunc feugiat elit a mi malesuada consequat. Sed
+  %  imperdiet augue ac nibh aliquet tristique. Aenean eu tortor vulputate,
+
+  %\end{block}
 
   \begin{block}{Acknowledgments}
       I would like to personally thank my advisor professor Theodore Drivas for his guidance throughout this project, and

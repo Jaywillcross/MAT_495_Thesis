@@ -8,6 +8,7 @@ from parameters import *
 
 
 def lin_func(x, a, b):
+    # return (2 / 3) * a * x + b # everything is off by this factor
     return a * x + b
 
 
@@ -42,18 +43,25 @@ if __name__ == "__main__":
     s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
+    print(blow_up_i)
+    quit()
     T = blow_up_i * delta_t  # blowup time
     T -= delta_t
     blow_up_i = int(T / delta_t)
-    start_i = int(13 / delta_t)
+    start_i = int(13 / delta_t)  # int(17/delta_t) + 500
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
+    print(f"tau size {tau.size}")
 
     j = M // 4  # blow up element, also the base point i.e. where s = 0
-    j_shift = 1 # shift for curvature because it is on grid 
+    j_shift = 1  # shift for curvature because it is on grid
     width = 5
     print(f"Centered at element {j}/{M}")
     print(f"Plotting {width} elements left and right of element {j} \n")
+
+    # tension and vorticity are "off-grid" quantites
+    # (i.e. sigma_i is between x_i and x_{i+1}) but
+    # curvature, as a second derivative on an evenly spaced grid, is on-grid.
     on_grid_s_slice = slice(j + j_shift - width, j + j_shift + width + 1)
     off_grid_s_slice = slice(j - width, j + width)
 
@@ -80,8 +88,8 @@ if __name__ == "__main__":
     # curvature is between elements between elements so its on top of elements
     # since they're all evenly spaced
 
-    xi_lower = 1e1
-    xi_upper = 1e5
+    xi_lower = 1e0  # 1e-2
+    xi_upper = 1e3
 
     on_grid_xi_mask = np.logical_and(on_grid_xi >= xi_lower, on_grid_xi <= xi_upper)
     off_grid_xi_mask = np.logical_and(off_grid_xi >= xi_lower, off_grid_xi <= xi_upper)
@@ -107,9 +115,12 @@ if __name__ == "__main__":
     curvature_opt, curvature_cov = curve_fit(
         lin_func, np.log(masked_on_grid_xi), np.log(masked_curvature)
     )
-    # tension and vorticity are "off-grid" quantites (i.e. sigma_i is between x_i and x_{i+1} but
-    # curvature, as a second derivative on an evenly spaced grid, is on-grid.
-    # I introduce this shift to make it off grid like the others
+    # Objectively, whatever is going wrong with the scaling happens here.
+    # The coefficients come out scaled wrong.
+    # The data from the simulation can't be wrong
+    # Check the fitting function forms
+    # Check that this itself isn't the wrong base-point [DONE]
+    # Check the creation of xi from np.outer {done]
 
     scale = 2
     ss_fig, ss_axes = plt.subplots(
@@ -174,6 +185,6 @@ if __name__ == "__main__":
     ss_fig.tight_layout()
 
     os.chdir(original_path)
-    title = f"curvature_vorticity_tension_ss_{beta}.svg"
+    title = f"curvature_vorticity_tension_ss_{beta}.eps"
     print(f"Figure saved as {title}")
     plt.savefig(title, pad_inches=0)

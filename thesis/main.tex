@@ -10,6 +10,7 @@
 \usepackage{graphicx}
 \usepackage{multicol}
 \usepackage{hyperref}
+\usepackage[margin=1.5in]{geometry}
 \usepackage{natbib}
 \usepackage{parskip}
 \usepackage[usenames,dvipsnames]{xcolor}
@@ -487,16 +488,19 @@ For all $s,t$, this tangent vector obeys the no stretch constraint
 \eqref{eq:constraint}.
 
 \begin{align}
+	\label{eq:ss_xs}
 	\phi(s,t) &= \tau^\alpha f\left(\frac{s}{\tau^\beta}\right) \\
+	\label{eq:ss_sigma}
 	\sigma(s,t) &= \tau^\gamma g\left(\frac{s}{\tau^\beta}\right)
 \end{align}
 Thess et al. showed that by applying equations \eqref{eq:eom} and \eqref{eq:tension},
 one finds that $\alpha = 1$ and $\gamma = 2\beta - 2$ in order for the 
 evolution to be self-similar. 
-Additionally, vorticity and curvature are $\omega = \pd{t} \phi$ and 
-$\kappa = \pd{s} \phi$.
+
+From \eqref{eq:ss_xs} and \eqref{eq:ss_sigma}, vorticity and curvature are 
+$\omega = \pd{t} \phi$ and $\kappa = \pd{s} \phi$.
 From this, one should expect to find the following self-similar functions of
-$\xi = s\tau^{-\beta}$ by compensating with some power of $\tau$:
+$\xi = s\tau^{-\beta}$ \note{note choice of base point} by compensating with some power of $\tau$:
 \begin{align}
 	\label{eq:comp_vort}
 	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
@@ -507,24 +511,43 @@ $\xi = s\tau^{-\beta}$ by compensating with some power of $\tau$:
 \end{align}
 
 Thess et al. uses a numerical shooting method to show $\beta$ can be near $3/2$. 
-Henceforth, $\beta = 3/2$ for any calculations. 
 Below are the compensated quantities from equations
-\eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens}.
+\eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens} where
+$\beta = 3/2$. 
+This choice of $\beta$ was decided \note{arbitrarily}.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss.png}
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss_1.5}
 	\caption{
-		 $\beta = 3/2$.  
-		 \note{This is not self-similar. This doesn't work right now}
+		 Log-log plots of compensated curvature $\tau^\beta \kappa$ (left), 
+		 compensated vorticity $\tau \omega$ (middle), and
+		 compensated tension $\tau^{2-2\beta}$ (right) against the self-similar
+		 variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$ from the 
+		 numerical simulation. 
+		 The data shown is only for ten links (out of 200 total) around the 
+		 singular point and only from times $t=13$ up until the blowup time
+		 $t=17.709$.
+		 The fitted red, dotted lines have slopes of 
+		 $-1.04 \pm 0.001$ (curvature),
+		 $-0.667 \pm 0.001$ (vorticity), and 
+		 $0.675 \pm 0.0007$ (tension) on the plotted region.
 	}
 	\label{fig:curvature_vorticity_tension_ss}
 \end{figure}
 
-\note{Something in this analysis went wrong, but until I figure out what
-I don't know what to write here.}
+\note{Something in this analysis went wrong, my slopes are scaled by 1/beta 
+what they should be.}
 
-\note{Discuss that the force looks like it blows up at the singularity time
-but the velocity looks like it does not.}
+\subsubsection{A note on the velocity}
+At the singular point of the string $s=\xi=0$, the force $\pd{tt}x$ and 
+velocity $\pd{t}x$ grow as below
+\begin{align*}
+	\pd{tt}x(0,t) &= \pd{s}(\sigma \pd{s}x)(0,t) \\
+	\pd{tt}x(0,t) &= (T-t)^{\beta-2} (f\cdot g)'(0) \\
+	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
+\end{align*}
+If $\beta = 3/2 >1$ as numerically expected, then the velocity is bounded as 
+$t \to T$, even if the force is not bounded.  
 
 % \subsection{Egger's self-similarity}
 
@@ -773,7 +796,10 @@ calculus of variations term-wise, the summation in the integrand of each term
 is $0$. This immediately yields the desired equation of motion for each link.
 \begin{align*}
     0 &= \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right) \\
-    \Aboxed{\pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) - \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)}
+    \Aboxed{\pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s} 
+	\left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) 
+	- \frac{\sigma_{i-1}(t)}{\Delta s} 
+	\left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)}
 \end{align*}
 
 In this suggestive form, it becomes clear that as the spacing of the joints $\Delta s \to 0$ 
