@@ -28,6 +28,13 @@
 \pgfplotsset{compat=1.14}
 \usepackage{anyfontsize}
 
+% Math packages
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{mathtools}
+%\usepackage{mathrsfs}
+
 % ====================
 % Lengths
 % ====================
@@ -40,6 +47,15 @@
 \setlength{\colwidth}{0.3\paperwidth}
 
 \newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Math commands
+% ====================
+
+% \newcommand{\diff}{\text{d}}
+\newcommand{\pd}[1]{\partial_{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lvert{#1}\right\rvert}
 
 % ====================
 % Title
@@ -73,14 +89,6 @@
 % \logoleft{\includegraphics[height=7cm]{logo2.pdf}}
 
 % ====================
-% New Commands
-% ====================
-
-\newcommand{\pd}[1]{\partial_{#1}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\norm}[1]{\left\lvert{#1}\right\rvert}
-
-% ====================
 % Body
 % ====================
 
@@ -103,12 +111,16 @@
     Consider a loop of string $x:[0,1] \times [0,T) \to \R^2, \; x(0,t) = x(1,t)$ with tension $\sigma:[0,1] \times [0,T) \to \R^2, \; \sigma(0,t) = \sigma(1,t)$
     that exists for some time $T>0$.
 
-    The equations below describe the equation of motion \eqref{eq:eom} and constraint \eqref{eq:constraint}.
+    The equations below describe the equation of motion \eqref{eq:eom}, 
+	constraint \eqref{eq:constraint}, and resulting tension differential 
+	equation \eqref{eq:tension}
     
     \begin{align}
 	   \pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t)       \pd{s}x(s,t)\right) \label{eq:eom} \\
-      \norm{\pd{s} x(s,t)}^2 &= 1
-	   \label{eq:constraint}
+      \norm{\pd{s} x(s,t)}^2 &= 1 \label{eq:constraint} \\ 
+	  \norm{\pd{st}x}^2 &=
+	  -\pd{ss} \sigma(s,t) + \norm{\pd{ss} x(s,t)}^2 \sigma(s,t)                  
+	  \label{eq:tension}
     \end{align}
 
     Given certain initial conditions, the curvature of an inextensible string can
@@ -171,13 +183,65 @@
   \end{block}
   
   \begin{block}{Vorticity and Curvature}
+	  One can define vorticity and curvature as below
       \begin{align}
         \omega(s,t) &= \partial_s x(s,t) \times \partial_{st} x(s,t) \\
         \kappa(s,t) &= \partial_{ss} x(s,t) \\
-        \norm{\omega(s,t)}^2 &= \left(-\partial_{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t)
+        \norm{\omega(s,t)}^2 &= \left(-\partial_{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t).
       \end{align}
 
-	  \textbf{Put all the funny theorems here you found.}
+	  This allows the tension equation \eqref{eq:tension} to be reframed in
+	  terms of these more physical quantities
+	  \begin{align}
+		  (-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \norm{\omega(s,t)}^2.
+		  \label{eq:res_tension}	
+	  \end{align}
+
+	  This equation yields the following results:
+	  \begin{itemize}
+		  \item{ 
+				  \textbf{Result 1 (Non-negative tension)}: 
+				  \textit{ %\begin{res}                                                                     
+					  Fix a time $t \in [0,T)$.                                                   
+					  If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$         
+					  are continous, then $\forall s \in [0,1]$                                   
+					  \begin{align}                                                               
+						  \sigma(s,t) \geq 0.                                                     
+					  \end{align}                                                                 
+					  Additionally, if $s' \in [0,1]$ is the location of a minima of              
+					  $\sigma(\cdot,t)$, that is to say                                           
+					  $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$,                          
+					  then the inequality becomes strict there and                                
+					  \begin{align}                                                               
+						  \sigma(s',t) > 0                                                        
+					  \end{align}                                                                 
+					  \label{res:positive_tension}                                                
+				  }% \end{res}
+		 }
+		  \item{ 
+				  \textbf{Result 2 (Convex tension)}: 
+				  \textit{ 
+					  Fix $t \in [0,T)$ and $s \in [0,1]$. 
+					  If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$.
+				  }
+		 }
+		 \item{
+				  \textbf{Result 3 (Zeros of tension imply zeros of vorticity)}: 
+				  \textit{ 
+					   Fix $t \in [0,T)$ and $s' \in [0,1]$ such that
+					   $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
+					   If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
+				  }
+		  }
+		  \item{
+				  \textbf{Result 4 (Curvature bound)}:
+				  \textit{
+					  $\forall s \in [0,1], t \in [0,T), \;
+					  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
+				  }
+		  }
+	  \end{itemize}
+
   \end{block}
 
 \end{column}
@@ -188,11 +252,20 @@
 
   \begin{exampleblock}{What is self-similarity?}
 
-  \textbf{Put the transformation its invariant under here}
-
-    $$
-    \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
-    $$
+	  A function $\phi(x,y)$ is said to be self-similar if there is a function
+	  $f(\xi) = \phi(x,y)$ such that under some scaling of both variables 
+	  $x$ and $y$, $f$ remains unchanged.
+	  \begin{align*}
+		  \left.
+		  \begin{gathered}
+			  x \to \lambda^\beta x  \\
+			  y \to \lambda y
+		  \end{gathered}
+		  \right\}
+		  \Rightarrow
+		  \xi = \frac{x}{y^\beta} 
+		  \to \xi = \frac{\lambda^\beta x}{\lambda^\beta y}
+	  \end{align*}
 
     Interdum et malesuada fames $\{1, 4, 9, \ldots\}$ ac ante ipsum primis in
     faucibus. Cras eleifend dolor eu nulla suscipit suscipit. Sed lobortis non
@@ -218,25 +291,30 @@
   \end{exampleblock}
 
   \begin{block}{Numerical methods} 
-	  The numerical simulation is based off the physical approximation of the 
-	  string by a discrete chain based on work by \note{\cite{Preston_Motion}}.
+	  The spatial derivatives are handled by discretizing the string into 
+	  chain based as done by Preston \cite{Preston_Motion}. 
+	  Time stepping is handled by a foward Euler method. 
 
-	  The discrete equation of motion is
-	  \begin{align*}                                                                  
-		  \pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s}
-		  \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right)
-		  - \frac{\sigma_{i-1}(t)}{\Delta s}
-		  \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right),
-	  \end{align*}
-	  
-	  and the discrete tension equation is a matrix equation 
-	  \begin{align*} 
-		  -|\pd{t} x_{i+1} - \pd{t} x_i|^2 = 
-		  \sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) 
-		  \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) - 2 \sigma_i \\ 
-		  + \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) 
-		  \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right)
-    \end{align*}
+	  More complicated time-stepping is possible, but all of the relevant
+	  features of the system are present with the resolution afforded by
+	  these approximations.
+
+	  %The discrete equation of motion is
+	  %\begin{align*}                                                                  
+	  %    \pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s}
+	  %    \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right)
+	  %    - \frac{\sigma_{i-1}(t)}{\Delta s}
+	  %    \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right),
+	  %\end{align*}
+	  %
+	  %and the discrete tension equation is a matrix equation 
+	  %\begin{align*} 
+	  %    -|\pd{t} x_{i+1} - \pd{t} x_i|^2 = 
+	  %    \sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) 
+	  %    \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) - 2 \sigma_i \\ 
+	  %    + \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) 
+	  %    \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right) 
+	  %\end{align*}
 
 	% Consider eliminating the discrete equations overall and leaving just 
 	% words or bullet points of the main features i.e. euler time-stepping,
