@@ -43,8 +43,6 @@ if __name__ == "__main__":
     s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
-    print(blow_up_i)
-    quit()
     T = blow_up_i * delta_t  # blowup time
     T -= delta_t
     blow_up_i = int(T / delta_t)
@@ -126,7 +124,7 @@ if __name__ == "__main__":
     ss_fig, ss_axes = plt.subplots(
         1,
         3,
-        figsize=(6 * scale, 3 * scale),
+        figsize=(6 * scale, 2 * scale),
         subplot_kw=dict(
             box_aspect=1,
         ),

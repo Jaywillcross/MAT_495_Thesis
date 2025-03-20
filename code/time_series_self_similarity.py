@@ -26,7 +26,7 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(
         1,
         len(frame_times),
-        figsize=(2 * len(frame_times), 5),
+        figsize=(2 * len(frame_times), 2),
         subplot_kw=dict(
             # aspect=1,
             box_aspect=1,
@@ -34,8 +34,9 @@ if __name__ == "__main__":
     )
     # load data for one frame, plot it, trash it, load the next
     for time, axis in zip(frame_times, axes):
-        frame = int(time // delta_t)
-        c_frame = int(frame / time_steps_per_frame)
+        frame = int( time // delta_t)
+        shifted_frame = int( (time - frame_times[0]) // delta_t)
+        c_frame = int(shifted_frame / time_steps_per_frame)
         # counting is ones-based for the data
         r = np.load(f"r_data_{int(1 + frame//N_limit)}.npy")
         cusp_coordinates = np.load(f"cusp_coordinates_{int(1 + frame//N_limit)}.npy")
@@ -52,7 +53,7 @@ if __name__ == "__main__":
         scale_shift = 0.50
         cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
         cusp_transformation = cusp_transformation.scale(
-            3 * cusp_coordinates[3, c_frame]
+            3 * cusp_coordinates[3, c_frame]**2
         )
         cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
         line.set_transform(cusp_transformation + axis.transData)
@@ -72,8 +73,8 @@ if __name__ == "__main__":
 
     fig.tight_layout()
 
-    print('Figure saved as "time_series_self_similarity.png" ')
+    print('Figure saved as "time_series_self_similarity.eps" ')
     plt.savefig(
-        "time_series_self_similarity.png",
+        "time_series_self_similarity.eps",
         pad_inches=0,
     )

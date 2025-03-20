@@ -128,7 +128,7 @@
 
     \begin{figure}
       \centering
-      \includegraphics[width=\colwidth]{time_series.png}
+	  \includegraphics[width=\colwidth]{time_series}%.png}
       \caption{Numerical simulation of the string at different times. 
       It has the initial position of a circle with initial velocity 
       pinching its the middle.}
@@ -167,21 +167,7 @@
 \separatorcolumn
 
 \begin{column}{\colwidth}
-
-  \begin{block}{Self-similar evolution}
-
-    In the simulation, the loops appeared to have self-similar structure leading up to the blow up time.
-
-    \begin{figure}
-      \centering
-      \includegraphics[width=\colwidth]{time_series_self_similarity.png}
-      \caption{Scaled view of the loops showing self-similarity.}
-    \end{figure}
-
-    \textbf{TEMP} Evidence from other work suggest the functional form, and we were able to fit the form. Based on the parameter from the fit, the singularity is likely to be a \textbf{(corner/cusp)}.
-
-  \end{block}
-  
+ 
   \begin{block}{Vorticity and Curvature}
 	  One can define vorticity and curvature as below
       \begin{align}
@@ -233,71 +219,40 @@
 					   If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
 				  }
 		  }
-		  \item{
-				  \textbf{Result 4 (Curvature bound)}:
-				  \textit{
-					  $\forall s \in [0,1], t \in [0,T), \;
-					  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
-				  }
-		  }
+		  % \item{
+		  %   	  \textbf{Result 4 (Curvature bound)}:
+		  %   	  \textit{
+		  %   		  $\forall s \in [0,1], t \in [0,T), \;
+		  %   		  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
+		  %   	  }
+		  % }
 	  \end{itemize}
 
   \end{block}
 
-\end{column}
-
-\separatorcolumn
-
-\begin{column}{\colwidth}
-
-  \begin{exampleblock}{What is self-similarity?}
-
-	  A function $\phi(x,y)$ is said to be self-similar if there is a function
-	  $f(\xi) = \phi(x,y)$ such that under some scaling of both variables 
-	  $x$ and $y$, $f$ remains unchanged.
-	  \begin{align*}
-		  \left.
-		  \begin{gathered}
-			  x \to \lambda^\beta x  \\
-			  y \to \lambda y
-		  \end{gathered}
-		  \right\}
-		  \Rightarrow
-		  \xi = \frac{x}{y^\beta} 
-		  \to \xi = \frac{\lambda^\beta x}{\lambda^\beta y}
-	  \end{align*}
-
-    Interdum et malesuada fames $\{1, 4, 9, \ldots\}$ ac ante ipsum primis in
-    faucibus. Cras eleifend dolor eu nulla suscipit suscipit. Sed lobortis non
-    felis id vulputate.
-
-	\heading{\textbf{Why do igaf?}}
-
-	\textbf{I reduce two variabels tos 1} and \textbf{progressing in time means
-	i can just shrink my region to get similar behavior}
-
-    Praesent consectetur mi $x^2 + y^2$ metus, nec vestibulum justo viverra
-    nec. Proin eget nulla pretium, egestas magna aliquam, mollis neque. Vivamus
-    dictum $\mathbf{u}^\intercal\mathbf{v}$ sagittis odio, vel porta erat
-    congue sed. Maecenas ut dolor quis arcu auctor porttitor.
-
-    \heading{Another heading inside a block}
-
-    Sed augue erat, scelerisque a purus ultricies, placerat porttitor neque.
-    Donec $P(y \mid x)$ fermentum consectetur $\nabla_x P(y \mid x)$ sapien
-    sagittis egestas. Duis eget leo euismod nunc viverra imperdiet nec id
-    justo.
-
-  \end{exampleblock}
-
   \begin{block}{Numerical methods} 
-	  The spatial derivatives are handled by discretizing the string into 
-	  chain based as done by Preston \cite{Preston_Motion}. 
-	  Time stepping is handled by a foward Euler method. 
+	  Let $\xi = s\tau^\beta, \tau = T-t$ where $T$ is the blow up time and
+	  $\beta = 3/2$.
+	  Pictured below are scaled versions of 
+	  curvature ($\tau^\beta \kappa$), vorticity ($\tau \omega$), and tension
+	  ($\tau^{2\beta-2} \sigma$).
+	  Having collapsed onto a line instead of several lines, they demonstrate
+	  self-similarity.
 
-	  More complicated time-stepping is possible, but all of the relevant
-	  features of the system are present with the resolution afforded by
-	  these approximations.
+	  \begin{figure}
+		  \centering
+		  \includegraphics[width=\colwidth]{curvature_vorticity_tension_ss_1.5}
+		  \caption{
+			  Numerical simulation of inextensible chain \cite{Preston_Motion}
+			  and line of best fit for rescaled tension, 
+			  curvature, and vorticity leading up to the blow up time 
+			  $T = t + \tau$ for $\beta = 3/2$.
+		  }
+	  \end{figure}
+
+	  %The spatial derivatives are handled by discretizing the string into 
+	  %chain based as done by Preston \cite{Preston_Motion}. 
+	  %Time stepping is handled by a foward Euler method. 
 
 	  %The discrete equation of motion is
 	  %\begin{align*}                                                                  
@@ -325,6 +280,73 @@
 	%the blow up time.
 
   \end{block}
+
+\end{column}
+
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{exampleblock}{What is self-similarity?}
+	  Two functions $f,g$ can be called similar $f \sim g$ 
+	  if $\exists k>0, \;f(x) = kg(x)$. 
+
+	  A function $\phi(x,y)$ is said to be \textit{self}-similar 
+	  if it is similar to some function $f(\xi) \sim \phi(x,y)$  
+	  such that under some scaling of both 
+	  variables $x$ and $y$, $f$ is similar to itself before the 
+	  transformation.
+	  \begin{align*}
+		  \left.
+		  \begin{gathered}
+			  x \to \lambda^\beta x  \\
+			  y \to \lambda y
+		  \end{gathered}
+		  \right\}
+		  \Rightarrow
+		  \frac{x}{y^\beta} 
+		  \to \frac{\lambda^\beta x}{\lambda^\beta y} 
+		  \qquad\qquad
+		  f(\xi) \to \lambda^\alpha f(\xi), \; \xi = \frac{x}{y^\beta} 
+	  \end{align*}
+	  Since $\xi \coloneq xy^{-\beta}$ is invariant under such 
+	  transformations, this captures all changes in $\phi(x,y)$ as scalings
+	  by $\lambda^\alpha$.
+
+	\heading{How does this help to study PDEs?}
+	  If such a function solves a PDE, then the PDE determines the scaling
+	  exponents $\alpha,\beta$. For evolution PDEs where $\phi(s,t)$, it 
+	  reduces the system to studying how a self-similar profile $f(\xi)$ is 
+	  scaled by time $t^\alpha$.
+
+  \end{exampleblock}
+
+  \begin{block}{Self-similar evolution}
+
+    In the simulation, the loops appeared to have self-similar structure 
+	leading up to the blow up time. As the time progresses, the loop maintains
+	its shape but reduces in scale. 
+
+    \begin{figure}
+      \centering
+	  \includegraphics[width=\colwidth]{time_series_self_similarity}%.png}
+      \caption{Scaled view of the loops showing self-similarity.}
+    \end{figure}
+
+	If for a blow up time $T>0$,
+	$\pd{s} x = f(s\tau^{-\beta})$ and 
+	$\sigma = \tau^{2-2\beta} g(s\tau^{-\beta})$ \cite{Thess},
+	then the curvature and vorticity are also self-similar
+	\begin{align}
+		\omega = \tau^{-1} f'(\xi), \quad \kappa = \tau^{-\beta} f'(\xi),
+		\quad
+		\text{where } \xi = s\tau^{-\beta}
+	\end{align}
+
+    % \textbf{TEMP} Evidence from other work suggest the functional form, and we were able to fit the form. Based on the parameter from the fit, the singularity is likely to be a \textbf{(corner/cusp)}.
+
+  \end{block}
+
   %\begin{block}{Post-blow up evolution OR Germs}
 
   %  Class aptent taciti sociosqu ad litora torquent per conubia nostra, per
@@ -352,13 +374,14 @@
   %\end{block}
 
   \begin{block}{Acknowledgments}
-      I would like to personally thank my advisor professor Theodore Drivas for his guidance throughout this project, and
+      I would like to thank my advisor professor Theodore Drivas for his 
+	  guidance and support throughout this project, and
       I would like to thank
   \end{block}
 
   \begin{block}{References}
 
-    \nocite{*}
+    %\nocite{*}
     \footnotesize{\bibliographystyle{plain}\bibliography{poster}}
 
   \end{block}
