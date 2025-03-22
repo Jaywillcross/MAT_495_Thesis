@@ -212,11 +212,11 @@ def analytical_correct_velocity(initial_state, speed, grid_information):
 
     return np.vstack(
         [
-            initial_state[0, :], 
-            initial_state[1, :], 
-            speed*xdot_func(s), 
-            speed*ydot_func(s)
-         ]
+            initial_state[0, :],
+            initial_state[1, :],
+            speed * xdot_func(s),
+            speed * ydot_func(s),
+        ]
     )
 
 
@@ -552,15 +552,17 @@ def get_energy(i, L, initial_energy):
 
     return energy
 
+
 def get_sigmaxss(i, delta_s):
     xss = get_curvature(i, delta_s)
     sigma = np.load(f"sigma_{i}.npy")
     print(sigma.shape)
     print(xss.shape)
-    sigmaxss = sigma * norm(xss, axis=0)**2
+    sigmaxss = sigma * norm(xss, axis=0) ** 2
     print(sigmaxss.shape)
 
     return sigmaxss
+
 
 def get_curvature(i, delta_s):
     r = np.load(f"r_data_{i}.npy")
@@ -589,31 +591,31 @@ def get_vorticity(i, delta_s):
 
     return vorticity
 
+
 def guess_vorticity(t_0, L, res):
-    """ 
+    """
     t is the time to calculate for
-    t_0 is the apriori guess for the blowup time 
+    t_0 is the apriori guess for the blowup time
     L is the total string length
     res is the total number of terms for the Fourier series truncation
 
     output is a nummpy function that takes in a tuple input
-    for s and t (in order) produced by sympy.lambdify 
+    for s and t (in order) produced by sympy.lambdify
     """
     s, t, n = sp.symbols("s t n")
     # there may be a better way to normalize the time and length
     # instead of numerically here
     omega = (
-            -2 
-            #* (sp.cos( sp.pi * t / (2*t_0) ) )**(3/2) 
-            * (
-                sp.sin(2 * sp.pi * (2*s)/L)
-                + sp.Sum(
-                    (-t/t_0)**(n-1) * sp.sin(2 * n *sp.pi * (2*s)/L),
-                    (n, 2, res)
-                    )
-                )
+        -2
+        # * (sp.cos( sp.pi * t / (2*t_0) ) )**(3/2)
+        * (
+            sp.sin(2 * sp.pi * (2 * s) / L)
+            + sp.Sum(
+                (-t / t_0) ** (n - 1) * sp.sin(2 * n * sp.pi * (2 * s) / L), (n, 2, res)
             )
-    omega_function = sp.lambdify( [s, t], omega, "numpy" )
+        )
+    )
+    omega_function = sp.lambdify([s, t], omega, "numpy")
 
     return omega_function
 
@@ -738,8 +740,10 @@ def create_self_similar_plots(
         xscale="log",
         yscale="log",
         xlim=x_lim,
-        ylim=(compensated_tension.min(), 
-              min(1e-1, compensated_tension.max()),)
+        ylim=(
+            compensated_tension.min(),
+            min(1e-1, compensated_tension.max()),
+        ),
     )
     set_aspect_ratio_log(ax_0, 1)
 
@@ -755,8 +759,7 @@ def create_self_similar_plots(
         xscale="log",
         yscale="log",
         xlim=x_lim,
-        ylim=(max(1e-3, compensated_curvature.min()), 
-              compensated_curvature.max()),
+        ylim=(max(1e-3, compensated_curvature.min()), compensated_curvature.max()),
     )
     set_aspect_ratio_log(ax_1, 1)
 
@@ -904,10 +907,17 @@ def gen_transformation_parameters(pos):
         index_1 = 0
         index_2 = 0
 
-    return [x_translation, y_translation, rotation_angle, scale_factor,
-            # Index at the top of the loop, and the two indeces of 
-            # self-intersection
-            bend_index, index_1, index_2]
+    return [
+        x_translation,
+        y_translation,
+        rotation_angle,
+        scale_factor,
+        # Index at the top of the loop, and the two indeces of
+        # self-intersection
+        bend_index,
+        index_1,
+        index_2,
+    ]
 
 
 def get_intersection_guess(pos, M, guess):

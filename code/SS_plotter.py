@@ -6,7 +6,9 @@ from parameters import *
 # Purpose is to recreate the self-similar plots and
 # Fit for the exponents
 
+
 def lin_func(x, a, b):
+    # return (2 / 3) * a * x + b # everything is off by this factor
     return a * x + b
 
 
@@ -24,19 +26,18 @@ if __name__ == "__main__":
 
     # DOES NOT work with multiple i's or chunked data
     i = 1
-    r = np.load(f"r_data_{i}.npy") # just checking
+    r = np.load(f"r_data_{i}.npy")  # just checking
     curvature = np.load(f"curvature_{i}.npy")
     vorticity = np.load(f"vorticity_{i}.npy")
     tension = np.load(f"sigma_{i}.npy")
     maximum_curvature = get_maximum_curvature(i)
-
 
     # FITTING STUFF
 
     # variables used in the function
     # probably a bad idea to copy-paste code instead of rewriting the function
     # to accept the variables as arguments and avoid mismatched versions
-    beta = (3/2)
+    beta = 3 / 2
 
     t = np.array(range(N)) * delta_t
     s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
@@ -45,90 +46,100 @@ if __name__ == "__main__":
     T = blow_up_i * delta_t  # blowup time
     T -= delta_t
     blow_up_i = int(T / delta_t)
-    start_i = int(13 / delta_t)
+    start_i = int(13 / delta_t)  # int(17/delta_t) + 500
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
+    print(f"tau size {tau.size}")
 
-    j = M // 2  # blow up element # WHY IS j=M//2 GOOD FOR CURVATURE AND TENSION ONLY???
-    width = 4
-    s_slice = slice(j-width, j+width+1)
-    plt.plot(r[0, :, 16960], r[1, :, 16960])
-    plt.plot(r[0, s_slice, 16960], r[1, s_slice, 16960], "o")
-    plt.show()
-    # M // 1000  # how many elements to each side of the blow up element is
-    # considered to be 'within the vicinity of' of it. M // 64 is the same as
-    # L / 64 away or between 3pi/32 and 5pi/32 for L = 2pi
+    j = M // 4  # blow up element, also the base point i.e. where s = 0
+    j_shift = 1  # shift for curvature because it is on grid
+    width = 5
+    print(f"Centered at element {j}/{M}")
+    print(f"Plotting {width} elements left and right of element {j} \n")
 
-    # THIS might be the problem
-    # Does order matter?
-    xi = np.outer(s[s_slice], tau ** (-beta))
+    # tension and vorticity are "off-grid" quantites
+    # (i.e. sigma_i is between x_i and x_{i+1}) but
+    # curvature, as a second derivative on an evenly spaced grid, is on-grid.
+    on_grid_s_slice = slice(j + j_shift - width, j + j_shift + width + 1)
+    off_grid_s_slice = slice(j - width, j + width)
 
-    compensated_tension = (
-        tension[s_slice, tau_slice]
-        * np.broadcast_to(
-            (tau**(2-2*beta)), tension[s_slice, tau_slice].shape
-        )
+    # Plot the range your fitting on the string
+    # plt.plot(r[0, :, 16960], r[1, :, 16960])
+    # plt.plot(r[0, on_grid_s_slice, 16960], r[1, on_grid_s_slice, 16960], "o")
+    # plt.show()
+
+    on_grid_xi = np.outer(delta_s * np.arange(-width, width + 1), tau ** (-beta))
+    off_grid_xi = np.outer(delta_s * (0.5 + np.arange(-width, width)), tau ** (-beta))
+
+    compensated_curvature = curvature[on_grid_s_slice, tau_slice] * np.broadcast_to(
+        tau ** (beta), curvature[on_grid_s_slice, tau_slice].shape
     )
-    compensated_curvature = (
-        curvature[s_slice, tau_slice]
-        * np.broadcast_to(tau**(beta), curvature[s_slice, tau_slice].shape)
+    compensated_tension = tension[off_grid_s_slice, tau_slice] * np.broadcast_to(
+        (tau ** (2 - 2 * beta)), tension[off_grid_s_slice, tau_slice].shape
     )
-    compensated_vorticity = (
-        np.abs(
-            vorticity[s_slice, tau_slice]
-            * np.broadcast_to(tau, vorticity[s_slice, tau_slice].shape)
-        )
+    compensated_vorticity = np.abs(
+        vorticity[off_grid_s_slice, tau_slice]
+        * np.broadcast_to(tau, vorticity[off_grid_s_slice, tau_slice].shape)
     )
+    # Note tension is *between* elements so sigma_i is between x_i and x_{i+1}
+    # vorticity is x_s times x_st so its also between elements
+    # curvature is between elements between elements so its on top of elements
+    # since they're all evenly spaced
 
-    xi_lower = 1e1
-    xi_upper = 1e5
-    xi_mask = np.logical_and(xi >= xi_lower, xi <= xi_upper)
-    vorticity_mask = compensated_vorticity >= 10**(-10)
-    mask = np.logical_and(xi_mask, vorticity_mask)
-    masked_xi = xi[mask]
-    masked_tension = compensated_tension[mask]
-    masked_vorticity = compensated_vorticity[mask]
-    masked_curvature = compensated_curvature[mask]
+    xi_lower = 1e0  # 1e-2
+    xi_upper = 1e3
 
-    tension_opt, tension_cov        = curve_fit(lin_func, np.log(masked_xi), np.log(masked_tension)     )
-    vorticity_opt, vorticity_cov    = curve_fit(lin_func, np.log(masked_xi), np.log(masked_vorticity)   )
-    curvature_opt, curvature_cov    = curve_fit(lin_func, np.log(masked_xi), np.log(masked_curvature)   )
+    on_grid_xi_mask = np.logical_and(on_grid_xi >= xi_lower, on_grid_xi <= xi_upper)
+    off_grid_xi_mask = np.logical_and(off_grid_xi >= xi_lower, off_grid_xi <= xi_upper)
 
-    xi_space = np.linspace(masked_xi.min(), masked_xi.max(), 100)
+    vorticity_mask = compensated_vorticity >= 10 ** (-10)
+
+    on_grid_mask = on_grid_xi_mask  # only vorticity and tension are off grid
+    off_grid_mask = np.logical_and(off_grid_xi_mask, vorticity_mask)
+
+    masked_on_grid_xi = on_grid_xi[on_grid_mask]
+    masked_off_grid_xi = off_grid_xi[off_grid_mask]
+
+    masked_tension = compensated_tension[off_grid_mask]
+    masked_vorticity = compensated_vorticity[off_grid_mask]
+    masked_curvature = compensated_curvature[on_grid_mask]
+
+    tension_opt, tension_cov = curve_fit(
+        lin_func, np.log(masked_off_grid_xi), np.log(masked_tension)
+    )
+    vorticity_opt, vorticity_cov = curve_fit(
+        lin_func, np.log(masked_off_grid_xi), np.log(masked_vorticity)
+    )
+    curvature_opt, curvature_cov = curve_fit(
+        lin_func, np.log(masked_on_grid_xi), np.log(masked_curvature)
+    )
+    # Objectively, whatever is going wrong with the scaling happens here.
+    # The coefficients come out scaled wrong.
+    # The data from the simulation can't be wrong
+    # Check the fitting function forms
+    # Check that this itself isn't the wrong base-point [DONE]
+    # Check the creation of xi from np.outer {done]
 
     scale = 2
     ss_fig, ss_axes = plt.subplots(
         1,
         3,
-        figsize=(6 * scale, 3 * scale),
+        figsize=(6 * scale, 2 * scale),
         subplot_kw=dict(
             box_aspect=1,
         ),
     )
-    masked_quantities = [masked_curvature, masked_vorticity, masked_tension]
-    opt_params = [curvature_opt, vorticity_opt, tension_opt]
-    for (quantity, ss_axis, opt) in zip(masked_quantities, ss_axes, opt_params):
-        ss_axis.scatter(
-                masked_xi, 
-                quantity, 
-                s=2, 
-                color="black", 
-                alpha=0.5)
-        ss_axis.loglog(
-                xi_space,
-                np.exp(lin_func(np.log(xi_space), opt[0], opt[1])),
-                linestyle="dashed",
-                color="red",
-        )
-    print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
-    print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
-    print("tension", f"{tension_opt[0]} pm {np.sqrt(tension_cov[0][0])}")
 
-    titles = ["Compensated curvature", "Compensated vorticity", "Compensated tension"]
-    formulas = [r"$\tau^{\beta} \kappa$", 
-                r"$\tau \omega$", 
-                r"$\tau^{2-2\beta} \sigma$"]
-    for ss_axis, formula, title in zip(ss_axes, formulas, titles):
+    def plot_quantity(quantity, ss_axis, opt, input_space, title, formula):
+        print(f"Plotting {title}")
+        xi_space = np.linspace(input_space.min(), input_space.max(), 100)
+        ss_axis.scatter(input_space, quantity, s=2, color="black", alpha=0.5)
+        ss_axis.loglog(
+            xi_space,
+            np.exp(lin_func(np.log(xi_space), opt[0], opt[1])),
+            linestyle="dashed",
+            color="red",
+        )
         ss_axis.set_title(
             title,
             fontsize=16,
@@ -138,9 +149,40 @@ if __name__ == "__main__":
         ss_axis.set_xlabel(r"Self-similar variable $\xi$")
         set_aspect_ratio_log(ss_axis, 1)
 
+    plot_quantity(
+        masked_curvature,
+        ss_axes[0],
+        curvature_opt,
+        masked_on_grid_xi,
+        "Compensated curvature",
+        r"$\tau^{\beta} \kappa$",
+    )
+
+    plot_quantity(
+        masked_vorticity,
+        ss_axes[1],
+        vorticity_opt,
+        masked_off_grid_xi,
+        "Compensated vorticity",
+        r"$\tau \omega$",
+    )
+
+    plot_quantity(
+        masked_tension,
+        ss_axes[2],
+        tension_opt,
+        masked_off_grid_xi,
+        "Compensated tension",
+        r"$\tau^{2-2\beta} \sigma$",
+    )
+
+    print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
+    print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
+    print("tension", f"{tension_opt[0]} pm {np.sqrt(tension_cov[0][0])}")
+
     ss_fig.tight_layout()
 
     os.chdir(original_path)
-    title = f"curvature_vorticity_tension_ss_{beta}.png"
+    title = f"curvature_vorticity_tension_ss_{beta}.eps"
     print(f"Figure saved as {title}")
     plt.savefig(title, pad_inches=0)

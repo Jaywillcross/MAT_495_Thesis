@@ -10,12 +10,18 @@
 \usepackage{graphicx}
 \usepackage{multicol}
 \usepackage{hyperref}
+\usepackage[margin=1.5in]{geometry}
 \usepackage{natbib}
 \usepackage{parskip}
 \usepackage[usenames,dvipsnames]{xcolor}
 
 
 \setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{0pt}
+\setlength{\belowcaptionskip}{-10pt}
+
+% Copy to check lengths in document
+%\the\belowcaptionskip
 
 % quality of life commands
 \newcommand{\note}[1]{\color{purple} (\textbf{#1}) \color{black}}
@@ -46,7 +52,7 @@
 % What am I trying to communicate? 
 
 % I am trying to communicate multiple things.
-% Primarily I want to report replicated results around the self-similar blowup 
+% Primarily I want to report replicated results around the self-similar blow up 
 % of the curvature in an inextensible string.
 	% I want to show the force ``arrows" for a loop
 % Secondarily, I want to explore the curvature and vorticity
@@ -58,7 +64,7 @@
 	% the possibility that blow up 
 		% itself is an artifact of the simulation loss of resolution 
 		% is irrelevant like how the frequency of a metal puck blows up
-	% the blowup point as a fixed point
+	% the blow up point as a fixed point
 
 % -----------------------------------------------------------------------------
 % NOTES vvv
@@ -71,14 +77,14 @@
 % -----------------------------------------------------------------------------
 % START OF DOCUMENT vvv
 
-\title{Curvature and vorticity in 2D inextensible loop}
+\title{Self-similar singularity formation in 2D inextensible loop}
 \author{
 	James Cross \\
 	Stony Brook University \\
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} February 22, 2025}
+\date{\note{Draft} March 13, 2025}
 
 \begin{document}
 
@@ -87,29 +93,86 @@
 \begin{center}
 	\Large{Abstract} \\ \vspace{0.2cm}
 	\normalsize{
-		For a 2D inextensible loop, 
-		I reproduce numerical evidence for a self-similar blow up mechanism. 
-		Using the language of germs, I also provide evidence for 
-		singularity classification. 
-		I also rewrite the main equations in terms of 
-		curvature $\kappa \coloneqq \pd{ss} x$, and 
-		vorticity $\omega \coloneqq \pd{s}x \times \pd{st} x$.
+		In a 2D inextensible loop, self-similar evolution can numerically
+		be shown to produce singularities in finite-time. 
+		This writeup primiarly repeats the numerical evidence for this 
+		mechanism but also contains other minor results about
+		the tension, vorticity, and curvature of the string.
 	}
 \end{center}
 
+\newpage
 \tableofcontents
 
+% \newpage
+% \section{Where do I put this}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension.png}
+% 	\caption{
+% 		\note{Re-add horizontal axis}
+% 		Curvature, vorticity, and tension through time. Darker lines are closer
+% 		to blow up.
+% 	}
+% 	\label{fig:curvature_vorticity_tension_ss}
+% \end{figure}
+
+\newpage
 \section{Introduction}
+\label{sec:intro}
 
 % Goal: Introduce the basic equations, definitions, and relations 
 % that will be worked with.
 	% I can move vorticity and curvature definitions to their own section
 % Background
-In this paper, I reproduce numerical self-similarity results from Thess
-\cite{Thess} on the inextensible 2D closed loop. 
-I simulate the loop using the related inextensible chain system by Preston 
-\cite{Preston_Motion}. 
-The system is described by the following system of equations.
+This writeup reviews numerical work done by Preston \cite{Preston_Motion} and
+Thess et al. \cite{Thess} on the system governing an inextensible loop of thread. 
+Section \ref{sec:system} introduces the basic equations governing the system.
+Section \ref{sec:curv_vort} defines curvature and vorticity for the 
+string and discusses some results about them with tension.
+Section \ref{sec:self-sim} reviews the self-similar behavior and curvature
+blow up seen in Thess et al. \cite{Thess}.
+Section \ref{sec:disc} discusses the status of what is known about singularity
+formation.
+Section \ref{sec:appendix} is the appendix containing the longer derivations 
+and the details of the numerical scheme inspired by Preston's chain 
+approximation \cite{Preston_Motion}.
+
+As noted in Thess et al., the motivation for studying this system comes from
+its qualitative similarities to the Euler equations. Both are evolution 
+equations of a continuum of particles with a volume- or length-preserving 
+constraint. Information about the string could give better insight for 
+analysis of fluids. Most relevantly, the inextensible string is capable of 
+forming singularities as pictured below in Figure \ref{fig:time_series}. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/time_series.png}
+	\caption{
+		To-scale evolution of $2\pi$-long loop at 
+		times $t=0,4,8,12,17.05$ with
+		initial position $x(s,0) = \cos(s) e_x + \sin(s) e_y$ and initial
+		velocity $\pd{t} x(s,0) =-2/30 \cos^3(s) e_x + 2/30 \sin^3(s) e_y$
+		by a numerical simulation.
+	}
+	\label{fig:time_series}
+\end{figure}
+
+Questions one may ask about the singularity include:
+\begin{enumerate}
+	\item{ Is there evolution after the singularity? }
+	\item{ Is the singularity a cusp or a corner? }
+	\item{ When does the singularity form? }
+\end{enumerate}
+
+This writeup provides numerical evidence for the first of these and 
+discusses work being done towards answering the last two.
+
+
+\section{The system}
+\label{sec:system}
+
+The inextensible loop is described by the following system of equations.
 
 % Introduce equations
 % Simplify and remove unnecessary words
@@ -122,18 +185,18 @@ The loop is inextensible
 	\label{eq:constraint}
 \end{equation}
 and evolves according to its equation of motion
-\begin{equation}
-	\pd{tt} x(s,t) = \pd{s}\left(\sigma(s,t) \pd{s}x(s,t)\right).
+\begin{align}
 	\label{eq:eom}
-\end{equation}
+	\pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t) \pd{s}x(s,t)\right)
+\end{align}
 $\norm{\cdot}$ denotes the standard norm on $\R^2$. A derivation of 
 \eqref{eq:eom} with the Lagrangian formalism of classical mechanics is provided 
-in the appendix \ref{sec:Appendix}.
+in the appendix \ref{sec:appendix}.
 
 % Constraint relations
 Different partial derivatives of \eqref{eq:constraint} provide useful 
-constraints.
-Functional dependencies are dropped for brevity.
+constraints for later derivations.
+%Functional dependencies are dropped for brevity.
 \begin{align}
 	\nonumber
 	\sqrt{\norm{\pd{s} x}} = \pd{s} x \cdot \pd{s} x &= 1 \\
@@ -147,58 +210,153 @@ Functional dependencies are dropped for brevity.
 	\pd{s} x \cdot \pd{sss} x &= -\norm{\pd{ss} x }^2 
 \end{align}
 
+Expanding the equation of motion shows that forces along the length of the 
+string $\pd{s} x$ correspond to nonuniformity of the tension and forces 
+perpendicular to the string $\pd{ss} x$ correspond to the size of the tension
+and curvature as later defined.
+\begin{equation}
+	\pd{tt} x(s,t) = \pd{s}\sigma(s,t) \pd{s}x(s,t) + \sigma(s,t) \pd{ss}x(s,t)
+\end{equation}
+
+
 % Introduce the sigma equation
 Using \eqref{eq:eom}, \eqref{eq:relation_1}, 
-\eqref{eq:relation_2}, and \eqref{eq:relation_3}, the following 
-linear elliptic differential equation for $\sigma$ is derived.
+\eqref{eq:relation_2}, and \eqref{eq:relation_3}, a 
+linear ordinary differential equation for $\sigma$ has also been shown by
+Preston \cite{Preston_Motion}.
 \begin{equation}
 	-\pd{ss} \sigma(s,t) + \norm{\pd{ss} x(s,t)}^2 \sigma(s,t) 
 	= \norm{\pd{st}x}^2
-	\label{eq:sigma}
+	\label{eq:preston_sigma}
 \end{equation}
-We derive this equation below.
 
+In the following section, we rewrite this equation with vorticity and curvature
+to obtain results about the tension.
 
-% Briefly derive the tension equation 
-\subsection{Tension equation derivation}
-The tension equation \eqref{eq:sigma} can be derived from the equation of motion
-\eqref{eq:eom} and the use of constraint relations \eqref{eq:relation_1}, 
-\eqref{eq:relation_2}, and \eqref{eq:relation_3} in
-the second to last line. Functional 
-dependencies are dropped for clarity.
-\begin{align*}
-	\pd{tt} x &= \pd{s} \left(\sigma \pd{s} x \right)  \\
-			  &= \pd{s} \sigma \pd{s} x + \sigma \pd{ss} x \\
-	\pd{stt} x &= \pd{ss} \sigma \pd{s} x + 2 \pd{s} \sigma \pd{ss} x 
-				+ \sigma \pd{sss} x \\
-	\pd{stt} x \cdot \pd{s} x &= \pd{ss} \sigma \left(\pd{s} x \cdot \pd{s} x\right)
-				+ 2 \pd{s} \sigma \left( \pd{ss} \cdot \pd{s} \right)
-				+ \sigma \left( \pd{sss} x \cdot \pd{s} x\right)  \\
-	-\norm{\pd{st} x}^2 &= \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma  \\
-	\Aboxed{- \pd{ss} \sigma + \norm{\pd{ss} x}^2 \sigma &= \norm{\pd{st} x}^2}
-\end{align*}
+\section{Tension, curvature, and vorticity}
+\label{sec:curv_vort}
 
-This equation can then be used to prove that the tension is non-negative
-everywhere and positive for `most' cases if it is continuous on $[0,1]$.
+% \subsection{Definition of curvature and vorticity}
+% Introduce vorticity and curvature variables
+Given that the system is a string, it is reasonable to define curvature 
+$\kappa: [0,1] \times [0,T) \to \R^2 $ as 
+\begin{align}
+	\kappa(s,t) \coloneq \pd{ss} x(s,t).
+\end{align} 
 
-% It is notable that the tension equation is a non-homogeneous 
-% linear ordinary differential equation in the variable $s$. 
+Given the definition of vorticity in fluids as $\omega = \nabla \times \pd{t}x$,
+it makes sense to define vorticity $\omega:[0,1] \times [0,T) \to \R^2$ 
+as the following in two dimensions 
+\begin{align}
+	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z
+\end{align}
+given that for $x(s,t) = (x_1(s,t), x_2(s,t), 0)$ 
+\begin{align}
+	\omega &= \nabla \times \pd{t}x \\ 
+		   &= (\pd{x_1} \pd{t} x_2 - \pd{x_2} \pd{t} x_1)e_z  \\ 
+		   &= (\pd{s}x_1 \cdot \pd{t} x_2 - \pd{s}x_2 \cdot \pd{t} x_1) e_z
+\end{align}
+by the chain rule.
 
-\subsection{Positivity of the tension}
-\begin{thm}
-	If $\forall t\in \R$ such that 
-	$x:[0,1] \times \R \to \R^2$ is periodic and continuous in $s$ and 
-	$\sigma:[0,1] \times \R \to \R$ is periodic and continuous in $s$,
-	then 
+We can then show, by the no-stretch constraint, that $\norm{\pd{st} x} = \norm{\omega}$.
+
+\subsection{Equal norms of $\pd{st} x$ and $\omega$}
+
+\begin{res}
+	For any point $s \in [0,1]$ and time $t \in [0,T)$ on the string, 
+	$\norm{\omega(s,t)} = \norm{\pd{st}x(s,t)}$.
+	\label{res:equal_norms}
+\end{res}
+\begin{proof}
+	This immediately follows from the orthogonality of $\pd{s} x(s,t)$ and 
+	$\pd{st} x(s,t)$ from \eqref{eq:relation_0}. 
+	\begin{align*}
+		&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
+		&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
+		&0 = \norm{\pd{st} x(s,t)} \cos(\theta) \\
+		\Rightarrow &(\norm{\pd{st} x(s,t)} = 0) \vee (\cos\theta = 0) \\
+					& \theta = \frac{2n+1}{2} \pi, \; n = 0, \pm 1, \pm 2, \dots \\
+	\end{align*}
+	Given the angle between the two vectors, we now calculate the norm of the
+	vorticity
+	\begin{align*}
+		\Rightarrow \norm{\omega(s,t)} & = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
+					\norm{\omega(s,t)} & = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
+					\norm{\omega(s,t)} & = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
+					\norm{\omega(s,t)} & = \norm{\pd{st}x(s,t)} 
+	\end{align*}
+	to obtain $\norm{\omega(s,t)} = \norm{\pd{st}x}$.
+\end{proof}
+
+With this, we can restate the tension equation \eqref{eq:preston_sigma} in 
+terms of vorticity $\omega$ and curvature $\kappa$.
+
+\subsection{Tension equation}
+
+\begin{res}
+	For any point $s \in [0,1]$ and time $t \in [0,T)$ on the string, 
+	\begin{equation}
+		(-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \norm{\omega(s,t)}^2.
+		\label{eq:tension}
+	\end{equation} 
+	\label{res:tension_equation}
+\end{res}
+
+\begin{proof}
+	Start with the equation of motion \eqref{eq:eom}, and expand it.
+	\begin{align*}
+		\pd{tt} x &= \pd{s} (\sigma \pd{s} x) \\
+				  &= \pd{s} \sigma \pd{s} x + \sigma \pd{ss} x
+	\end{align*}
+	Take $\pd{s}$ and then the dot product with $\pd{s} x$.
+	\begin{align*}
+		\pd{stt} x &= \pd{ss} \sigma \pd{s} x 
+		+ 2\pd{s} \sigma \pd{ss} x 
+		+ \sigma \pd{sss} x \\
+		\pd{s} x \cdot \pd{stt} x &= \pd{s} x \cdot \left(\pd{ss} \sigma \pd{s} x 
+		+ 2\pd{s} \sigma \pd{ss} x 
+		+ \sigma \pd{sss} x \right)
+	\end{align*}
+	Using \eqref{eq:constraint}, \eqref{eq:relation_2} and \eqref{eq:relation_3},
+	the right side becomes 
+	\begin{equation*}
+		\pd{s}x \cdot \pd{stt} x = \partial{ss} \sigma - \norm{\pd{ss} x}^2 \sigma
+	\end{equation*}
+	Using \eqref{eq:relation_1} and rearranging, 
+	we recover Preston's tension equation 
+	\begin{align*}
+		- \norm{\pd{st} x}^2 &= \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma \\
+		- \pd{ss} \sigma + \norm{\pd{ss} x}^2 \sigma &= \norm{\pd{st} x}^2
+	\end{align*}
+	If we use the definition of curvature and the previous result 
+	\ref{res:equal_norms}, then we can rewrite this as
+	\begin{align*}
+		( -\pd{ss} + \norm{\kappa}^2 ) \sigma &= \norm{\omega}^2
+	\end{align*}
+	and complete the derivation.
+\end{proof}
+
+This equation and the following already known fact are vital for proving 
+the new results of this section.
+
+\subsection{Non-negativity of tension}
+
+\begin{res}
+	Fix a time $t \in [0,T)$. 
+	If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$ 
+	are continous, then $\forall s \in [0,1]$
 	\begin{align}
-		\forall s\in[0,1], \sigma(s,t) \geq 0.
+		\sigma(s,t) \geq 0.
 	\end{align}
-	If $\forall s \in [0,1], \norm{\pd{st} x(s,t)} >0$, then the inequality
-	becomes strict, 
+	Additionally, if $s' \in [0,1]$ is the location of a minima of 
+	$\sigma(\cdot,t)$, that is to say 
+	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$, 
+	then the inequality becomes strict there and
 	\begin{align}
-		\forall s\in[0,1], \sigma(s,t) > 0.
+		\sigma(s',t) > 0
 	\end{align}
-\end{thm}
+	\label{res:positive_tension}
+\end{res}
 \begin{proof}
 	Let $t\in\R$ be fixed.  By the extreme value theorem, 
 	\begin{align*}
@@ -206,164 +364,270 @@ everywhere and positive for `most' cases if it is continuous on $[0,1]$.
 	\end{align*}
 	Now, the second derivative at $s'$ must be non-negative 
 	$\pd{ss}\sigma(s',t)\geq 0$ because $\sigma(s',t)$ is a minimum.
-	It follows from \eqref{eq:sigma} at $s'$ that
+	It follows from \eqref{eq:tension} at $s'$ that
 	\begin{align}
-		&-\pd{ss} \sigma(s',t) + \norm{\pd{ss} x(s',t)}^2 \sigma(s',t) = \norm{\pd{st} x(s',t)}^2 \nonumber \\
-		\Rightarrow \quad & -\pd{ss} \sigma(s',t) + \norm{\pd{ss} x(s',t)}^2 \sigma(s',t) \geq 0 \\
-		\Rightarrow \quad & 0 \leq \pd{ss} \sigma(s',t) \leq \norm{\pd{ss} x(s',t)}^2 \sigma(s',t)
+		&-\pd{ss} \sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) = \norm{\omega(s',t)}^2 \nonumber \\
+		\Rightarrow \quad & -\pd{ss} \sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) \geq 0 \\
+		\Rightarrow \quad & 0 \leq \pd{ss} \sigma(s',t) \leq \norm{\kappa(s',t)}^2 \sigma(s',t)
 	\end{align} \bigskip
 	Therefore, $\sigma(s',t)$ is non-negative.
 	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
-	Additionally, for non-trivial motion $\norm{\pd{st} x(s,t)} > 0$, 
-	the result can be improved to $\sigma(s,t)$ being positive if $\sigma$ is
-	continuous in $s$.
-	\begin{align*}
-		0 \leq \pd{ss} \sigma(s',t) < \norm{\pd{ss}x(s',t)}^2 \sigma(s',t)
-	\end{align*}
-	Therefore, $\forall t \in \R$ if $\sigma(s,t)$ is continuous in $s$ on 
+	Therefore, $\forall t \in [0,T)$ if $\sigma(s,t)$ is continuous in $s$ on 
 	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
-	If $\forall s \in [0,1], \; \norm{\pd{st} x}>0$ , 
-	then $\sigma(s,t)$ is positive $\forall s \in [0,1]$.
+
+	Additionally, we see that if
+	$\norm{\omega(s',t)} > 0$, then 
+	\begin{align}
+		0 \leq \pd{ss} \sigma(s',t) < \norm{\kappa(s',t)}^2 \sigma(s',t).
+	\end{align}
+	Therefore, $\sigma(s',t) > 0$. 
 \end{proof}
 
+\subsection{Convexity of tension}
+\begin{res}
+	Fix $t \in [0,T)$ and $s \in [0,1]$. 
+	If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$. 
+	Restated, the tension is convex at vorticity zeros. 
+\end{res}
+\begin{proof}
+	Recall the tension equation \eqref{eq:tension}, and let
+	$t_0 \in [0,T), s_0 \in [0, 1]$ such that $\omega(s_0,t_0) = 0$.
+	\begin{align*}
+		-\pd{ss}\sigma(s_0,t_0) + \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) &= 
+		\norm{\omega(s_0,t_0)}^2 = 0
+	\end{align*}
+	By the non-negativity of the tension in result \ref{res:positive_tension}, 
+	\begin{align}
+		\pd{ss} \sigma(s_0,t_0) = \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) \geq 0
+	\end{align}
+	Therefore, $\sigma$ is convex in $s$ around $s_0$ when $\omega(s_0,t_0)=0$.
+\end{proof}
 
-% \section{Conserved quantities}
-% Show which quantities are conserved
-% Due to the physical nature of the problem, several quantities are conserved.
-	% most notably energy
+From this, we can say that local minima of the tension $\sigma$ correspond to 
+vorticity zeros $\omega = 0$. 
+From the non-negativity of the tension, we can make a stronger statement and
+say that tension zeros are only possible at vorticity zeros.
 
+\subsection{Zeros of tension and vorticity}
+
+\begin{res}
+	Fix $t \in [0,T)$ and $s' \in [0,1]$ such that 
+	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
+	If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
+	Restated, tension zeros necessarily occur at vorticity zeros.
+\end{res}
+\begin{proof}
+	Since tension is non-negative everywhere, zeros of tension correspond to 
+	global, and thus also local, minima. 
+	This means that at a zero of tension $s' \in [0,1]$ such that 
+	$\sigma(s',t) = 0$, it must also hold that 
+	$\pd{ss} \sigma(s',t) \leq 0$. 
+	From the tension equation \eqref{eq:tension},
+	\begin{align*}
+		-\pd{ss}\sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\
+		-\pd{ss}\sigma(s',t) &= \norm{\omega(s',t)}^2.
+	\end{align*}
+	However, note that $-\pd{ss}\sigma(s',t) \leq 0$, so
+	\begin{align*}
+		0 \geq -\pd{ss} \sigma(s',t) = \norm{\omega(s',t)}^2 \geq 0.
+	\end{align*}
+	Therefore, $\omega(s',t) = 0$.
+\end{proof}
+
+Additionally, there is also this apparently random result relating the 
+derivative of the curvature with its square. 
+Hopefully, if the derivative of the curvature can be bounded, 
+then the curvature will be too.
+
+\subsection{$\norm{\pd{s} \kappa}$ bounds $\norm{\kappa}^2$}
+
+\begin{res}
+	$\forall s \in [0,1], t \in [0,T), \; 
+	\norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2 $
+\end{res}
+\begin{proof}
+	Using \eqref{eq:constraint}, \eqref{eq:relation_3}, and the 
+	Cauchy-Schwarz theorem,
+	\begin{align*}
+		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
+		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
+		\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
+		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2
+	\end{align*}
+	We can bound $\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
+\end{proof}
+
+\newpage
 \section{Self-similarity}
+\label{sec:self-sim}
 % Self-similarity
 % Goal: Show the time series from the simulation and plots of the quantities
-In previous work done by Thess et al. \cite{Thess}, numerical evidence was 
-found for finite-time blowup of $\pd{ss} x$ by a self-similar mechanism.
-I created my own numerical simulation following the prescription for an
-inextensible chain or discrete loop by Preston \cite{Preston_Motion} rather 
-than an adaptive mesh finite-difference approximation of the equations for a 
-continuous loop. 
-
-% What do I want to say?
-% I used the same initial conditions as Thess
-% I want to say what they are
-% I want to say what figure they're in
-Figure \ref{fig:time_series} shows the evolution of the full loop using similar
-initial conditions to Thess \cite{Thess}. The loop total length is $L = 2\pi$,
-and the initial velocity is scaled by $\times 0.1$.
-\begin{align}
-	x(s,0) &= \cos(s) e_x + \sin(s) e_y \\
-	\pd{t} x(s,0) &= \frac{-2}{30}\cos^3(s) e_x + \frac{2}{30} \sin^3(s) e_y
-\end{align}
+In figure \ref{fig:time_series_self_similarity} from the simulation, 
+self-similar behavior of the loops near the singularity is apparent.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{./time_series.png}
-	\caption{
-		To-scale evolution of the entire loop at times $t=0,4,8,12,17.05$.
-	}
-	\label{fig:time_series}
-\end{figure}
-
-In Thess, they had found evidence for self-similar evolution near the
-point where the curvature blows up. 
-Figure \ref{fig:time_series_self_similarity}, shows a rescaled view of one 
-of the loops that forms between one of the self-intersection points \note{wording/clarity}.
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{./time_series_self_similarity.png}
+	\includegraphics[width=\textwidth]{./images/time_series_self_similarity.png}
 	\caption{
 		Rescaled view of the evolution of the loop between the blow up point
 		and the self-intersection point. Each successive image is scaled down
-		from the last. 
+		from the last until resolution the becomes coarse just before the blow 
+		up.
 	}
 	\label{fig:time_series_self_similarity}
 \end{figure}
+In Thess et al. \cite{Thess}, a self-similar angle $\phi$ for the tangent vector $\pd{s} x$ 
+is used.
 
-\note{Continue with the log-log plots of the different quantities}
+% In previous work done by Thess et al. \cite{Thess}, numerical evidence was 
+% found for finite-time blow up of $\pd{ss} x$. 
+% Near the finite-time singularity, evolution of the string is self-similar. 
 
+Let $T$ be the blow up time, $\tau = T-t$ the time until blow up, and 
+$\pd{s}x(s,t) = \cos(\phi(s,t))e_x + \sin(\phi(s,t))e_y$ the tangent vector.
+For all $s,t$, this tangent vector obeys the no stretch constraint 
+\eqref{eq:constraint}.
 
-\section{Curvature and vorticity}
-% Curvature and vorticity
-% Goal: Rewrite the tension equation in terms of the vorticity 
-% Write the vorticity evolution equation
-% Write the curvature equation of motion
-% TRY obtaining that kappa_s > kappa result again with the basis thing
-
-% Is it worth talking about Gauss-Bonnet theorem that int_C kappa = 2piN?
-
-% Introduce vorticity and curvature variables
-Two quantities appear somewhat consistently: 
-curvature 
 \begin{align}
-	\kappa(s,t) \coloneq \pd{ss} x(s,t),
-\end{align} 
-and vorticity 
+	\label{eq:ss_xs}
+	\phi(s,t) &= \tau^\alpha f\left(\frac{s}{\tau^\beta}\right) \\
+	\label{eq:ss_sigma}
+	\sigma(s,t) &= \tau^\gamma g\left(\frac{s}{\tau^\beta}\right)
+\end{align}
+Thess et al. showed that by applying equations \eqref{eq:eom} and \eqref{eq:tension},
+one finds that $\alpha = 1$ and $\gamma = 2\beta - 2$ in order for the 
+evolution to be self-similar. 
+
+From \eqref{eq:ss_xs} and \eqref{eq:ss_sigma}, vorticity and curvature are 
+$\omega = \pd{t} \phi$ and $\kappa = \pd{s} \phi$.
+From this, one should expect to find the following self-similar functions of
+$\xi = s\tau^{-\beta}$ \note{note choice of base point} by compensating with some power of $\tau$:
 \begin{align}
-	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
+	\label{eq:comp_vort}
+	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
+	\label{eq:comp_curv}
+	\tau^\beta 	 \kappa(s,t) &= f'(\xi) \\ 
+	\label{eq:comp_tens}
+	\tau^{2-2\beta} \sigma(s,t) &= g(\xi)
 \end{align}
 
-Now consider two quantities related to the basic equations. 
-Let the vorticity $\omega: [0,1]\times \R \to \R$ and
-curvature $\kappa: [0,1]\times \R \to \R^2$ be defined below by
-\begin{align}
-	\label{eq:vort}
-	\omega(s,t) &= \left( \pd{s} x(s,t) \times \pd{t} x(s,t) \right) \cdot e_z \\
-	\label{eq:curv}
-	\kappa(s,t) &= \pd{ss} x(s,t)
-\end{align}
-I define $\omega$ in this way because the $\pd{s} x$ and $x$ are defined 
-in the same plane. This means that their cross product is always in the 
-$z$-axis, so the vorticity can be defined as a scalar. 
+Thess et al. uses a numerical shooting method to show $\beta$ can be near $3/2$. 
+Below are the compensated quantities from equations
+\eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens} where
+$\beta = 3/2$. 
+This choice of $\beta$ was decided \note{arbitrarily}.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss_1.5}
+	\caption{
+		 Log-log plots of compensated curvature $\tau^\beta \kappa$ (left), 
+		 compensated vorticity $\tau \omega$ (middle), and
+		 compensated tension $\tau^{2-2\beta}$ (right) against the self-similar
+		 variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$ from the 
+		 numerical simulation. 
+		 The data shown is only for ten links (out of 200 total) around the 
+		 singular point and only from times $t=13$ up until the blowup time
+		 $t=17.709$.
+		 The fitted red, dotted lines have slopes of 
+		 $-1.04 \pm 0.001$ (curvature),
+		 $-0.667 \pm 0.001$ (vorticity), and 
+		 $0.675 \pm 0.0007$ (tension) on the plotted region.
+	}
+	\label{fig:curvature_vorticity_tension_ss}
+\end{figure}
 
-Furthermore, $\norm{\omega(s,t)} = \norm{\pd{st} x(s,t)}$ immediately follows 
-from the orthogonality of $\pd{s} x(s,t)$ and $\pd{st} x(s,t)$ from 
-\eqref{eq:relation_0}. \note{Rephrase as a lemma?}
+\note{Something in this analysis went wrong, my slopes are scaled by 1/beta 
+what they should be.}
+
+\subsubsection{A note on the velocity}
+At the singular point of the string $s=\xi=0$, the force $\pd{tt}x$ and 
+velocity $\pd{t}x$ grow as below
 \begin{align*}
-	&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
-	&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
-	&0 = \norm{\pd{st} x(s,t)} \cos(\theta) \\
-	\Rightarrow &(\norm{\pd{st} x(s,t)} = 0) \vee (\cos\theta = 0) \\
-				& \theta = \frac{2n+1}{2} \pi, \; n = 0, \pm 1, \pm 2, \dots \\
-	\Rightarrow & \norm{\omega(s,t)} = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
-				& \norm{\omega(s,t)} = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
-				& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
-				& \norm{\omega(s,t)} = \norm{\pd{st}x(s,t)} \\
+	\pd{tt}x(0,t) &= \pd{s}(\sigma \pd{s}x)(0,t) \\
+	\pd{tt}x(0,t) &= (T-t)^{\beta-2} (f\cdot g)'(0) \\
+	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
 \end{align*}
+If $\beta = 3/2 >1$ as numerically expected, then the velocity is bounded as 
+$t \to T$, even if the force is not bounded.  
 
-This allows \eqref{eq:sigma} to be recast in terms of $\kappa$ and $\omega$.
-\begin{equation}
-	\left(-\pd{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t) 
-	= \norm{\omega(s,t)}^2
-	\label{eq:sigma_recast}
-\end{equation}
+% \subsection{Egger's self-similarity}
 
-I also use the constraint relations to show that 
-$\norm{\pd{s} \kappa} \geq \norm{\kappa}^2$ using \eqref{eq:relation_3}.
+% The point of this is to try to classify the singularity 
+	% This whole thing is pointless (as I found out the hard way) because the 
+	% loop shrinks one way or another!!!!
+% What do I want to get up to?
+% We have a functional form that is stable up to diffeomorphism
+% It can be put into a self-similar form
+% When we fit the self-similar form, we see it asymptotically 
+
+% Given that $x$ maps into $\R^2$, we can think about $x([0,1],t)$ from the 
+% perspective of plane curves.
+% In a review paper by Eggers and Suramlishvili \cite{Eggers} on the singularity
+% theory of plane curves and how it relates to physical singularities, 
+% Eggers and Suramlishvili describe the classification system for plane curves 
+% up to $\mathscr{A}$-equivalence. 
+% We say that two functions $f,g$ are $\mathscr{A}$-equivalent if there exist two 
+% smooth diffeomorphisms $\psi, \phi$ such that
+% \begin{align*}
+% 	f = \phi \circ g \circ \psi^{-1}
+% \end{align*}
+% 
+% A simple function that parametrizes a cusp is a pair of monomials $(r^3, r^2)$
+% at $r=0$. 
+% If we could perturb the function and show that it 
+% A small smooth perturbation would take the form of an asymptotic series. 
+ 
+
+\section{The velocity constraint}
+\label{sec:velocity_constraint}
+
+In the chain simulation, the initial conditions must meet the velocity 
+constraint or, in reality, its chain equivalent
 \begin{align*}
-	\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
-	\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
-	\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
-	\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2
+	\pd{s} x \cdot \pd{st} x = 0 \qquad 
+	(x_{i+1} - x_i) \cdot (\pd{t} x_{i+1} - \pd{t} x_i) = 0
 \end{align*}
+or else the chain will stretch over time. 
+I suspect that this has to do with its inclusion in the tension equation
+\eqref{eq:tension} (or \eqref{eq:chain_tension}) derivation, but nonetheless, 
+we are limited to simulating systems with compatible initial velocities.
+This seems to not be a limitation for Thess et al. \cite{Thess} or Preston 
+\cite{Preston_H1} who used the following initial conditions
+\begin{align*}
+	x(s,0) = (\cos(s), \sin(s)) \qquad \pd{t}x(s,0) = (-c\cos(s), c\sin(s))
+\end{align*}
+up to a constant $c$ scaling the initial velocities.
+\begin{align*}
+	\pd{s} x \cdot \pd{st} x &= (\cos(s), \sin(s)) \cdot (-c\cos(s), c\sin(s)) \\
+							 &= c (\sin^2(s) - \cos^2(s))
+\end{align*}
+One can see above that the velocity constraint is not met.
 
+If we assume that the initial conditions are smooth, then we can write them
+as a Fourier series.
+\begin{align*}
+		x(s,0) = \sum_{n} x_n e^{i2\pi ns} \qquad  
+		\pd{t}x(s,0) = \sum_{n} \pd{t}x_n e^{i2\pi ns}
+\end{align*}
+and take their dot product.
+
+\note{I have to do this still. There are a lot of indices to track carefully.}
 
 \section{Discussion}
+\label{sec:disc}
+In this writeup, most of the results from other papers about the inextensible
+loop have been redemonstrated. 
+While not the primary focus, other results about the relationship between
+tension, vorticity, and curvature have also been shown here.
 
-There are several open questions that I still have. Each question and my
-thoughts on it \note{WC} will be addressed in their own paragraph.
+However, the system still begs the questions posed in the 
+introduction in addition to one more:
+\begin{enumerate}
+	\item{ Is the singularity formed a cusp or a corner? }
+	\item{ When does the singularity form? }
+	\item{ Are there simple sufficient conditions for well-adapted 
+		initial conditions? }
+\end{enumerate}
 
-Can the singular point be located by wherever $\omega = 0$? How does the zero
-move through time?
-
-Solving for $\omega$ means one can find $\pd{t}x$ up to a constant, 
-since $\pd{s}x$ is given and orthogonal to $\pd{st}x$.
-
-If $\kappa \to \infty$, then $\sigma\norm{\kappa} \to 0$
-(or $\norm{\kappa}^2 \sigma \to 0$) in order to not get infinite force
-at the singular point / keep the force continuous through the apparent blow
-up time.
-If the singularity is a cusp, then evolution past the singular point is ill-
-defined / questionable, but if the singularity is a corner, then evolution past
-the singular point is actually well-defined and should produce the shockwaves
-seen in the simulation because of the above reasoning.
 
 % \section{questions for prof. drivas}
 % do I include speculations such as
@@ -375,7 +639,7 @@ seen in the simulation because of the above reasoning.
 % 	% immersed loop anymore, but it can still be smooth possibly?
 % 	\item{
 % 			that I think the singularity formed is a not a cusp, but a corner
-% 			if self-similarity is the mechanism of blowup.
+% 			if self-similarity is the mechanism of blow up.
 % 		}
 % 	\item{
 % 			that energy is likely conserved past the singularity if evolution
@@ -383,8 +647,9 @@ seen in the simulation because of the above reasoning.
 % 		}
 % \end{enumerate}
 
+\newpage
 \section{Appendix}
-\label{sec:Appendix}
+\label{sec:appendix}
 
 % Derive the equation of motion
 \subsection{Derivation of equation of motion \eqref{eq:eom}}
@@ -442,18 +707,23 @@ In this, I only consider the uniform string, $\rho(s) = 1$.
 	\pd{tt}x(s,t) &= \pd{s}(\sigma(s,t) \pd{s}x(s,t))
 \end{align*}
 
-\subsection{Numerical Simulation}
+\subsection{Numerical simulation}
 The numerical simulation is based off the physical approximation of the string
-by a discrete chain. This turns the tension equation into a matrix equation
-\note{REF} . Time-evolution is discretized by a simple Euler method. The inspi-
-ration for approximating the string with a chain comes from Preston \note{[1]}, 
-and the choice of initial conditions is similar to \note{[2]}.
-However, the initial conditions in Thess \note{[2]} do not satisfy \note{(3)}. 
+by a discrete chain. 
+This turns the tension equation into a matrix equation \eqref{eq:chain_tension}. 
+Time-evolution is discretized by a simple Euler method. 
+The inspiration for approximating the string with a chain comes from 
+Preston \cite{Preston_Motion}, 
+and the choice of initial conditions is similar to those in Thess et al. 
+\cite{Thess}.
+As noted in section \ref{sec:velocity_constraint}, the initial conditions in 
+Thess et al. \cite{Thess} do not satisfy the velocity constraint 
+\eqref{eq:relation_0}. 
 The modified initial velocity chosen is \note{(13)}.
 The combination of discrete time steps and Preston’s chain scheme make it
-so the blow up time and configuration are effectively “skipped” over. While
-its accuracy is questionable, post-“blow up” evoluton is possible resulting in
-what appear to be shocks.
+so the blow up time and configuration are effectively “skipped” over. 
+While its accuracy compared to the string is questionable, post-“blow up” 
+evolution is possible resulting in what appear to be shocks.
 In this section of the appendix, I’ll go over the chain scheme, the modification
 to Thess’s initial conditions, and the post-``blow up” evolution.
 
@@ -515,10 +785,10 @@ Shift the indices of the second summation and combine the two summations.
 
 \begin{align*}
     0 = \int_{t_1}^{t_2} & \left(\sum_{i=1}^n 
-    \left \langle \pd{tt} x_i(t) - \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)), \delta x_i(t) \right \rangle \right.\\
-    &+ \left. \sum_{i=1}^n \left \langle \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)), \delta x_i(t) \right \rangle \right) dt \\
-    = \int_{t_1}^{t_2} & \sum_{i=1}^n \left \langle \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right), \delta x_i(t) \right \rangle dt \\
-    = \sum_{i=1}^n & \int_{t_1}^{t_2} \left \langle \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right), \delta x_i(t) \right \rangle dt
+    \left( \pd{tt} x_i(t) - \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t))\right) \cdot \delta x_i(t) \right.\\
+    &+ \left. \sum_{i=1}^n \left( \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t))\right)\cdot \delta x_i(t) \right) dt \\
+    = \int_{t_1}^{t_2} & \sum_{i=1}^n \left( \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right)\right) \cdot \delta x_i(t) dt \\
+    = \sum_{i=1}^n & \int_{t_1}^{t_2} \left( \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right)\right) \cdot \delta x_i(t) dt
 \end{align*}
 
 By expanding the inner product and applying the fundamental lemma of the 
@@ -526,49 +796,55 @@ calculus of variations term-wise, the summation in the integrand of each term
 is $0$. This immediately yields the desired equation of motion for each link.
 \begin{align*}
     0 &= \pd{tt} x_i(t) - \left( \frac{\sigma_i(t)}{(\Delta s)^2} (x_{i+1}(t)-x_i(t)) - \frac{\sigma_{i-1}(t)}{(\Delta s)^2} (x_i(t)-x_{i-1}(t)) \right) \\
-    \Aboxed{\pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) - \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)}
+    \Aboxed{\pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s} 
+	\left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) 
+	- \frac{\sigma_{i-1}(t)}{\Delta s} 
+	\left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)}
 \end{align*}
 
 In this suggestive form, it becomes clear that as the spacing of the joints $\Delta s \to 0$ 
 (equivalently number of joints $n \to \infty$) that the discrete system of the 
 chain approaches that of the loop if $x_i(t) \to x(s,t)$ and $\sigma_i(t) \to \sigma(s,t)$.
 
-\subsubsection{Chain Tension Equation Derivation}
+\subsubsection{Chain tension equation derivation}
 The tension equation for the chain is also derived in a similar procedure as the tension equation of the loop.
+Due to the lengthy nature of these expressions, the time-dependence of the
+tension $\sigma_i$, position $x_i$, and velocities $\pd{t} x_i$ are suppressed.
 
 Subtract the equations of motion between the $(i+1)$-st and the $i$-th equations of motion.
 \begin{align*}
-    \pd{tt} x_{i+1}(t) - \pd{tt} x_i(t) =&\frac{\sigma_{i+1}(t)}{\Delta s} \left( \frac{x_{i+2}(t)-x_{i+1}(t)}{\Delta s} \right) - \frac{\sigma_i(t)}{\Delta s} \left (\frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) \\&- \frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right) + \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right) \\
-    =& \frac{\sigma_{i+1}(t)}{\Delta s} \left( \frac{x_{i+2}(t)-x_{i+1}(t)}{\Delta s} \right)
-    - 2\frac{\sigma_i(t)}{\Delta s} \left( \frac{x_{i+1}(t) - x_i(t)}{\Delta s} \right) \\
-    &+ \frac{\sigma_{i-1}(t)}{\Delta s} \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right)
+    \pd{tt} x_{i+1} - \pd{tt} x_i =&\frac{\sigma_{i+1}}{\Delta s} \left( \frac{x_{i+2}-x_{i+1}}{\Delta s} \right) - \frac{\sigma_i}{\Delta s} \left (\frac{x_{i+1}-x_i}{\Delta s} \right) \\&- \frac{\sigma_i}{\Delta s} \left( \frac{x_{i+1}-x_i}{\Delta s} \right) + \frac{\sigma_{i-1}}{\Delta s} \left (\frac{x_i-x_{i-1}}{\Delta s} \right) \\
+    =& \frac{\sigma_{i+1}}{\Delta s} \left( \frac{x_{i+2}-x_{i+1}}{\Delta s} \right)
+    - 2\frac{\sigma_i}{\Delta s} \left( \frac{x_{i+1} - x_i}{\Delta s} \right) \\
+    &+ \frac{\sigma_{i-1}}{\Delta s} \left (\frac{x_i-x_{i-1}}{\Delta s} \right)
 \end{align*}
 
-Take the inner product against the difference between the position of $(i+1)$-st and $i$-th joint.
+Take the dot product against the difference between the position of $(i+1)$-st and $i$-th joint.
 \begin{align*}
-    \langle \pd{tt} x_{i+1}(t) - \pd{tt} x_i(t), x_{i+1}(t) - x_i(t) \rangle =
-    &\sigma_{i+1}(t) \left \langle \frac{x_{i+2}(t) - x_{i+1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)} {\Delta s}  \right \rangle \\
-    &- 2 \sigma_i(t) \\
-    &+ \sigma_{i-1}(t) \left \langle \frac{x_i(t) - x_{i-1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)}{\Delta s}  \right \rangle
+    \left(\pd{tt} x_{i+1} - \pd{tt} x_i\right) \cdot \left(x_{i+1} - x_i \right) =
+    &\sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) \\
+    &- 2 \sigma_i \\
+    &+ \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right)
 \end{align*}
 
-Analagously to the continuous loop,
+Analogously to the continuous loop,
 it can be shown through the product rule that
 \begin{equation}
-	\langle \pd{tt} x_{i+1}(t) - \pd{tt} x_i(t), x_{i+1}(t) - x_i(t) \rangle = -|\pd{t} x_{i+1}(t) - \pd{t}x_i(t)|^2
+	\left( \pd{tt} x_{i+1} - \pd{tt} x_i\right) \cdot \left( x_{i+1} - x_i \right) = -|\pd{t} x_{i+1} - \pd{t}x_i|^2
     \label{eq:discrete_constraint}
 \end{equation}
 
 Substituting in this relation \eqref{eq:discrete_constraint} yields the final form of the chain tension equation.
-\begin{equation*}
+\begin{equation}
 \boxed{
     \begin{gathered}
-		-|\pd{t} x_{i+1}(t) - \pd{t} x_i(t)|^2 =
-    \sigma_{i+1}(t) \left \langle \frac{x_{i+2}(t) - x_{i+1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)} {\Delta s}  \right \rangle - 2 \sigma_i(t) \\
-    + \sigma_{i-1}(t) \left \langle \frac{x_i(t) - x_{i-1}(t)}{\Delta s}, \frac{x_{i+1}(t)-x_i(t)}{\Delta s}  \right \rangle 
+		-|\pd{t} x_{i+1} - \pd{t} x_i|^2 =
+    \sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) - 2 \sigma_i \\
+    + \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right)
 	\end{gathered} 
 }
-\end{equation*}
+\label{eq:chain_tension}
+\end{equation}
 Notice that the right side is a linear combination of $\sigma_i$'s. 
 This equation is easily rewritten as a real matrix equation of the form 
 $A\sigma=b$. 
@@ -578,21 +854,22 @@ $\sigma$ here is a column vector containing the $\sigma_i$'s.
 $b$ is a vector containing the LHS of the boxed final form of the chain 
 tension equation. \bigskip \\
 
-\subsection{Conserved Quantities}
-Several quantities are conserved due to the symmetries of the system \eqref{eq:constraint} and
-\eqref{eq:eom}. 
-I apply Noether's theorem to the show conservation. 
-\begin{align}
-	\frac{d}{dx^\nu} \left\{
-		\left(\pd{\eta_{\rho,\nu}} \mathscr{L} \cdot \eta_{\rho,\nu} 
-		- \mathscr{L} \delta_\sigma^\nu \right) X_\rho^\sigma 
-		- \pd{\eta_{\rho,\nu}}\mathscr{L} \cdot \Psi_{r\rho}
-		\right\} &= 0
-\end{align}
-\subsubsection{Energy}
-\subsubsection{Circulation}
-\subsubsection{Total linear momentum}
-\subsubsection{Total angular momentum}
+% \subsection{Conserved Quantities}
+% Several quantities are conserved due to the symmetries of the system \eqref{eq:constraint} and
+% \eqref{eq:eom}. 
+% I apply Noether's theorem to the show conservation. 
+% \begin{align}
+% 	\frac{d}{dx^\nu} \left\{
+% 		\left(\pd{\eta_{\rho,\nu}} \mathscr{L} \cdot \eta_{\rho,\nu} 
+% 		- \mathscr{L} \delta_\sigma^\nu \right) X_\rho^\sigma 
+% 		- \pd{\eta_{\rho,\nu}}\mathscr{L} \cdot \Psi_{r\rho}
+% 		\right\} &= 0
+% \end{align}
+% \subsubsection{Energy}
+% \subsubsection{Circulation}
+% \subsubsection{Total linear momentum}
+% \subsubsection{Total angular momentum}
+
 
 \bibliography{ref}
 \bibliographystyle{plain}
@@ -612,13 +889,13 @@ I apply Noether's theorem to the show conservation.
 % initial conditions, $x(s,0) = \cos(s) e_x + \sin(s) e_y$ and 
 % $\pd{t} x(s,0) = -0.1\cos(s) e_x + 0.1\sin(s) e_y$. As the simulation approaches
 % $t \sim 17$, curvature $\norm{\kappa}$ apparently grows without bound at the 
-% top and bottom of the loops. This appears to suggest finite-time blowup of
+% top and bottom of the loops. This appears to suggest finite-time blow up of
 % the curvature, which affects the system \ref{eq:eom}, \ref{eq:sigma}. 
 % 
 % In Preston's paper \cite{Preston_Motion}, he approximates the 
 % physics of a string with a chain. 
 % By simulating the discrete chain instead of discretizing the string equations,
-% the simulation is able to continue past any would-be blowup time. 
+% the simulation is able to continue past any would-be blow up time. 
 % 
 % \note{discretized eom and constr here}
 % 
@@ -797,7 +1074,7 @@ I apply Noether's theorem to the show conservation.
 % % Odd and even-ness
 % \note{odd vs even-ness of when velocity correction works for particular IC}
 % 
-% \subsection{Evidence for self-similar blowup}
+% \subsection{Evidence for self-similar blow up}
 % % predictions from thess
 % % time series of the loop exhibiting self-similat behavior
 % % graphs of those quantities from the simulation
@@ -807,6 +1084,6 @@ I apply Noether's theorem to the show conservation.
 % % it where under the transformation of scaling by xi by lambda the output is
 % % scaled by lambda to some power.
 % 
-% \subsection{Evidence for weak shocks post-blowup}
+% \subsection{Evidence for weak shocks post-blow up}
 % % image of post singularity evolution
 

@@ -8,7 +8,7 @@ from parameters import *
 # Each frame time is when in the simulation to grab the frame
 frame_times = [0, 17.05 // 4, 17.05 // 2, (3 * 17.04) // 4, 17.05]
 frames = [int(time // delta_t) for time in frame_times]
-i_list = [int(1 + frame//N_limit) for frame in frames]
+i_list = [int(1 + frame // N_limit) for frame in frames]
 
 
 if __name__ == "__main__":
@@ -25,7 +25,7 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(
         1,
         3,
-        figsize=(6*scale, 3*scale),
+        figsize=(6 * scale, 3 * scale),
         subplot_kw=dict(
             # aspect=1,
             box_aspect=1,
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     )
     # load all of the data, plot all of the data
     prev_i = -1
-    for (i, frame, time) in zip(i_list, frames, frame_times):
+    for i, frame, time in zip(i_list, frames, frame_times):
 
         if i != prev_i:
             curvature = get_curvature(i, delta_s)
@@ -42,28 +42,32 @@ if __name__ == "__main__":
 
         axes[0].plot(
             np.linspace(0, L, M),  # arclength parameter, s
-            curvature[:,frame],
-            alpha=time/frame_times[-1], # later times are less translucent
+            curvature[:, frame],
+            alpha=time / frame_times[-1],  # later times are less translucent
             color="black",
         )
         axes[1].plot(
             np.linspace(0, L, M),  # arclength parameter, s
-            vorticity[:,frame],
-            alpha=time/frame_times[-1], # later times are less translucent
+            vorticity[:, frame],
+            alpha=time / frame_times[-1],  # later times are less translucent
             color="black",
         )
         axes[2].plot(
             np.linspace(0, L, M),  # arclength parameter, s
-            tension[:,frame],
-            alpha=time/frame_times[-1], # later times are less translucent
+            tension[:, frame],
+            alpha=time / frame_times[-1],  # later times are less translucent
             color="black",
         )
 
         prev_i = i
 
     titles = ["Curvature", "Vorticity", "Tension"]
-    for (axis,title) in zip(axes,titles):
-        axis.set_title(title, fontsize=20, fontweight="bold",)
+    for axis, title in zip(axes, titles):
+        axis.set_title(
+            title,
+            fontsize=20,
+            fontweight="bold",
+        )
         axis.axis("off")
 
     fig.tight_layout()

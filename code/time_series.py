@@ -19,7 +19,7 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(
         1,
         len(frame_times),
-        figsize=(2 * len(frame_times), 5),
+        figsize=(2 * len(frame_times), 2),
         subplot_kw=dict(
             # aspect=1,
             box_aspect=1,
@@ -49,8 +49,8 @@ if __name__ == "__main__":
 
     fig.tight_layout()
 
-    print('Figure saved as "time_series.png" ')
+    print('Figure saved as "time_series.eps" ')
     plt.savefig(
-        "time_series.png",
+        "time_series.eps",
         pad_inches=0,
     )
