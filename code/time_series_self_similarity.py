@@ -2,14 +2,20 @@ import matplotlib.pyplot as plt
 from functions import *
 from parameters import *
 
+# If you're getting index errors on cusp_coordinates, that's because they depend on
+# the time_steps_per_frame, which the filename does not check
+# to debug, print the shape of cusp_coordinate[0,:] and print the c_frames
+
 # Each frame time is when in the simulation to grab the frame
 # First intersect 8.76, Blowup 17.05
+first_time = 8.76
+last_time = 16.0
 frame_times = [
-    8.76,
-    (17.05 - 8.76) * (1 / 4) + 8.76,
-    (17.05 - 8.76) * (2 / 4) + 8.76,
-    (17.05 - 8.76) * (3 / 4) + 8.76,
-    17.05,
+    first_time,
+    (last_time - first_time) * (1 / 4) + first_time,
+    (last_time - first_time) * (2 / 4) + first_time,
+    (last_time - first_time) * (3 / 4) + first_time,
+    last_time,
 ]
 
 
@@ -35,7 +41,8 @@ if __name__ == "__main__":
     # load data for one frame, plot it, trash it, load the next
     for time, axis in zip(frame_times, axes):
         frame = int( time // delta_t)
-        shifted_frame = int( (time - frame_times[0]) // delta_t)
+        #shifted_frame = int( (time - frame_times[0]) // delta_t)
+        shifted_frame = int( time // delta_t)
         c_frame = int(shifted_frame / time_steps_per_frame)
         # counting is ones-based for the data
         r = np.load(f"r_data_{int(1 + frame//N_limit)}.npy")
@@ -45,6 +52,7 @@ if __name__ == "__main__":
             r[1, :, frame],
         )
 
+
         cusp_transformation = Affine2D().translate(
             cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]
         )
@@ -53,7 +61,7 @@ if __name__ == "__main__":
         scale_shift = 0.50
         cusp_transformation = cusp_transformation.translate(-scale_shift, -scale_shift)
         cusp_transformation = cusp_transformation.scale(
-            3 * cusp_coordinates[3, c_frame]**2
+            3 * cusp_coordinates[3, c_frame]
         )
         cusp_transformation = cusp_transformation.translate(scale_shift, scale_shift)
         line.set_transform(cusp_transformation + axis.transData)
