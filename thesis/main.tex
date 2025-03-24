@@ -323,7 +323,7 @@ terms of vorticity $\omega$ and curvature $\kappa$.
 		\pd{s}x \cdot \pd{stt} x = \partial{ss} \sigma - \norm{\pd{ss} x}^2 \sigma
 	\end{equation*}
 	Using \eqref{eq:relation_1} and rearranging, 
-	we recover Preston's tension equation 
+	we recover Preston's \cite{Preston_Motion} tension equation 
 	\begin{align*}
 		- \norm{\pd{st} x}^2 &= \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma \\
 		- \pd{ss} \sigma + \norm{\pd{ss} x}^2 \sigma &= \norm{\pd{st} x}^2
@@ -337,25 +337,26 @@ terms of vorticity $\omega$ and curvature $\kappa$.
 \end{proof}
 
 This equation and the following already known fact are vital for proving 
-the new results of this section.
+the following results of this section.
 
 \subsection{Non-negativity of tension}
 
 \begin{res}
 	Fix a time $t \in [0,T)$. 
 	If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$ 
-	are continous, then $\forall s \in [0,1]$
+	are continuous, then $\forall s \in [0,1]$
 	\begin{align}
 		\sigma(s,t) \geq 0.
 	\end{align}
-	Additionally, if $s' \in [0,1]$ is the location of a minima of 
-	$\sigma(\cdot,t)$, that is to say 
-	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$, 
-	then the inequality becomes strict there and
-	\begin{align}
-		\sigma(s',t) > 0
-	\end{align}
 	\label{res:positive_tension}
+	% \note{Error, proof does not prove this.}
+	% Additionally, if $s' \in [0,1]$ is the location of a global minima of 
+	% $\sigma(\cdot,t)$, that is to say 
+	% $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$, 
+	% then the inequality becomes strict there and
+	% \begin{align}
+	% 	\sigma(s',t) > 0
+	% \end{align}
 \end{res}
 \begin{proof}
 	Let $t\in\R$ be fixed.  By the extreme value theorem, 
@@ -374,13 +375,6 @@ the new results of this section.
 	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
 	Therefore, $\forall t \in [0,T)$ if $\sigma(s,t)$ is continuous in $s$ on 
 	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
-
-	Additionally, we see that if
-	$\norm{\omega(s',t)} > 0$, then 
-	\begin{align}
-		0 \leq \pd{ss} \sigma(s',t) < \norm{\kappa(s',t)}^2 \sigma(s',t).
-	\end{align}
-	Therefore, $\sigma(s',t) > 0$. 
 \end{proof}
 
 \subsection{Convexity of tension}
@@ -421,7 +415,7 @@ say that tension zeros are only possible at vorticity zeros.
 	global, and thus also local, minima. 
 	This means that at a zero of tension $s' \in [0,1]$ such that 
 	$\sigma(s',t) = 0$, it must also hold that 
-	$\pd{ss} \sigma(s',t) \leq 0$. 
+	$\pd{ss} \sigma(s',t) \geq 0$. 
 	From the tension equation \eqref{eq:tension},
 	\begin{align*}
 		-\pd{ss}\sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\

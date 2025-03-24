@@ -188,25 +188,20 @@
 		  \item{ 
 				  \textbf{Result 1 (Non-negative tension)}: 
 				  \textit{ %\begin{res}                                                                     
+					  Tension is always non-negative.
 					  Fix a time $t \in [0,T)$.                                                   
 					  If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$         
 					  are continous, then $\forall s \in [0,1]$                                   
 					  \begin{align}                                                               
 						  \sigma(s,t) \geq 0.                                                     
 					  \end{align}                                                                 
-					  Additionally, if $s' \in [0,1]$ is the location of a minima of              
-					  $\sigma(\cdot,t)$, that is to say                                           
-					  $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$,                          
-					  then the inequality becomes strict there and                                
-					  \begin{align}                                                               
-						  \sigma(s',t) > 0                                                        
-					  \end{align}                                                                 
-					  \label{res:positive_tension}                                                
 				  }% \end{res}
 		 }
 		  \item{ 
 				  \textbf{Result 2 (Convex tension)}: 
 				  \textit{ 
+					  If the vorticity is zero at a point, then the tension is
+					  convex.
 					  Fix $t \in [0,T)$ and $s \in [0,1]$. 
 					  If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$.
 				  }
@@ -214,18 +209,21 @@
 		 \item{
 				  \textbf{Result 3 (Zeros of tension imply zeros of vorticity)}: 
 				  \textit{ 
+					  Where the tension is zero, the vorticity is zero.
 					   Fix $t \in [0,T)$ and $s' \in [0,1]$ such that
 					   $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
 					   If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
 				  }
 		  }
-		  % \item{
-		  %   	  \textbf{Result 4 (Curvature bound)}:
-		  %   	  \textit{
-		  %   		  $\forall s \in [0,1], t \in [0,T), \;
-		  %   		  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
-		  %   	  }
-		  % }
+		  \item{
+		    	  \textbf{Result 4 (Curvature bound)}:
+		    	  \textit{ For any point on the string at any time before the 
+					  blow up time $T>0$, the curvature squared is bound by its
+					  derivative.
+		    		  $\forall s \in [0,1], t \in [0,T), \;
+		    		  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
+		    	  }
+		  }
 	  \end{itemize}
 
   \end{block}
