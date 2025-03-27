@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import matplotlib as mpl
 from functions import *
 from parameters import *
 
@@ -6,7 +7,15 @@ from parameters import *
 # for curvature, tension, and vorticity
 
 # Each frame time is when in the simulation to grab the frame
-frame_times = [0, 17.05 // 4, 17.05 // 2, (3 * 17.04) // 4, 17.05]
+first_time = 8.76
+last_time = 16.0
+frame_times = [
+    first_time,
+    (last_time - first_time) * (1 / 4) + first_time,
+    (last_time - first_time) * (2 / 4) + first_time,
+    (last_time - first_time) * (3 / 4) + first_time,
+    last_time,
+]
 frames = [int(time // delta_t) for time in frame_times]
 i_list = [int(1 + frame // N_limit) for frame in frames]
 
@@ -25,12 +34,22 @@ if __name__ == "__main__":
     fig, axes = plt.subplots(
         1,
         3,
-        figsize=(6 * scale, 3 * scale),
+        figsize=(6 * scale, 2 * scale),
         subplot_kw=dict(
             # aspect=1,
             box_aspect=1,
         ),
     )
+
+    # draw a y=0 line since axes will be removed
+    for axis in axes:
+        axis.plot(
+            np.linspace(0, L, M),
+            np.zeros((M,)),
+            color="black",
+            linestyle="dashed"
+        )
+
     # load all of the data, plot all of the data
     prev_i = -1
     for i, frame, time in zip(i_list, frames, frame_times):
@@ -43,20 +62,17 @@ if __name__ == "__main__":
         axes[0].plot(
             np.linspace(0, L, M),  # arclength parameter, s
             curvature[:, frame],
-            alpha=time / frame_times[-1],  # later times are less translucent
-            color="black",
+            color=mpl.colormaps['Greys']( (time / frame_times[-1])**2 ),
         )
         axes[1].plot(
             np.linspace(0, L, M),  # arclength parameter, s
             vorticity[:, frame],
-            alpha=time / frame_times[-1],  # later times are less translucent
-            color="black",
+            color=mpl.colormaps['Greys']( (time / frame_times[-1])**2 ),
         )
         axes[2].plot(
             np.linspace(0, L, M),  # arclength parameter, s
             tension[:, frame],
-            alpha=time / frame_times[-1],  # later times are less translucent
-            color="black",
+            color=mpl.colormaps['Greys']( (time / frame_times[-1])**2 ),
         )
 
         prev_i = i
@@ -73,6 +89,6 @@ if __name__ == "__main__":
     fig.tight_layout()
 
     os.chdir(original_path)
-    title = "curvature_vorticity_tension.png"
+    title = "curvature_vorticity_tension.eps"
     print(f"Figure saved as {title} ")
     plt.savefig(title, pad_inches=0)
