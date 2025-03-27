@@ -21,7 +21,7 @@ if __name__ == "__main__":
             "Check that the parameters in parameters.py match an existing simulation."
         )
         print("The error given was")
-        print(error)
+        raise error
 
     # DOES NOT work with multiple i's or chunked data
     i = 1
@@ -33,17 +33,10 @@ if __name__ == "__main__":
 
     # FITTING STUFF
 
-    # variables used in the function
-    # probably a bad idea to copy-paste code instead of rewriting the function
-    # to accept the variables as arguments and avoid mismatched versions
-    beta = 3 / 2
-
     t = np.array(range(N)) * delta_t
-    s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
     T = blow_up_i * delta_t  # blowup time
-    T -= delta_t
     blow_up_i = int(T / delta_t)
     start_i = int(13 / delta_t)
     tau_slice = slice(start_i, blow_up_i)
@@ -81,9 +74,16 @@ if __name__ == "__main__":
     vorticity_residuals = np.empty(number)
     tension_residuals = np.empty(number)
 
-    for beta in [
-        refinement * (i - number // 2) + central_beta for i in range(number + 1)
-    ]:
+    # Make residual measuring function
+    def orthogonal_distance(points, m, b):
+        # points here is a 2xM list of points
+        distances = np.abs(points[1, :] - m * points[0, :] - b) / np.hypot(1, m**2)
+        return distances
+
+    for beta, i in zip(
+        [refinement * (i - number // 2) + central_beta for i in range(number + 1)],
+        range(number + 1),
+    ):
         on_grid_xi = np.outer(delta_s * np.arange(-width, width + 1), tau ** (-beta))
         off_grid_xi = np.outer(
             delta_s * (0.5 + np.arange(-width, width)), tau ** (-beta)
@@ -144,108 +144,183 @@ if __name__ == "__main__":
         # curvature, as a second derivative on an evenly spaced grid, is on-grid.
         # I introduce this shift to make it off grid like the others
 
-        scale = 2
-        ss_fig, ss_axes = plt.subplots(
-            1,
-            3,
-            figsize=(6 * scale, 3 * scale),
-            subplot_kw=dict(
-                box_aspect=1,
-            ),
-        )
+        # scale = 2
+        # ss_fig, ss_axes = plt.subplots(
+        #     1,
+        #     3,
+        #     figsize=(6 * scale, 3 * scale),
+        #     subplot_kw=dict(
+        #         box_aspect=1,
+        #     ),
+        # )
 
-        def plot_quantity(quantity, ss_axis, opt, input_space, title, formula):
-            # print(f"Plotting {title}")
-            xi_space = np.linspace(input_space.min(), input_space.max(), 100)
-            ss_axis.scatter(input_space, quantity, s=2, color="black", alpha=0.5)
-            ss_axis.loglog(
-                xi_space,
-                np.exp(lin_func(np.log(xi_space), opt[0], opt[1])),
-                linestyle="dashed",
-                color="red",
-            )
-            ss_axis.set_title(
-                title,
-                fontsize=16,
-                fontweight="bold",
-            )
-            ss_axis.set_ylabel(formula)
-            ss_axis.set_xlabel(r"Self-similar variable $\xi$")
-            set_aspect_ratio_log(ss_axis, 1)
+        # def plot_quantity(quantity, ss_axis, opt, input_space, title, formula):
+        #     # print(f"Plotting {title}")
+        #     xi_space = np.linspace(input_space.min(), input_space.max(), 100)
+        #     ss_axis.scatter(input_space, quantity, s=2, color="black", alpha=0.5)
+        #     ss_axis.loglog(
+        #         xi_space,
+        #         np.exp(lin_func(np.log(xi_space), opt[0], opt[1])),
+        #         linestyle="dashed",
+        #         color="red",
+        #     )
+        #     ss_axis.set_title(
+        #         title,
+        #         fontsize=16,
+        #         fontweight="bold",
+        #     )
+        #     ss_axis.set_ylabel(formula)
+        #     ss_axis.set_xlabel(r"Self-similar variable $\xi$")
+        #     set_aspect_ratio_log(ss_axis, 1)
 
-        plot_quantity(
-            masked_curvature,
-            ss_axes[0],
-            curvature_opt,
-            masked_on_grid_xi,
-            f"Compensated curvature {curvature_opt[0]:.2f}",
-            r"$\tau^{\beta} \kappa$",
-        )
+        # plot_quantity(
+        #     masked_curvature,
+        #     ss_axes[0],
+        #     curvature_opt,
+        #     masked_on_grid_xi,
+        #     f"Compensated curvature {curvature_opt[0]:.2f}",
+        #     r"$\tau^{\beta} \kappa$",
+        # )
 
-        plot_quantity(
-            masked_vorticity,
-            ss_axes[1],
-            vorticity_opt,
-            masked_off_grid_xi,
-            f"Compensated vorticity {vorticity_opt[0]:.2f}",
-            r"$\tau \omega$",
-        )
+        # plot_quantity(
+        #     masked_vorticity,
+        #     ss_axes[1],
+        #     vorticity_opt,
+        #     masked_off_grid_xi,
+        #     f"Compensated vorticity {vorticity_opt[0]:.2f}",
+        #     r"$\tau \omega$",
+        # )
 
-        plot_quantity(
-            masked_tension,
-            ss_axes[2],
-            tension_opt,
-            masked_off_grid_xi,
-            f"Compensated tension {tension_opt[0]:.2f}",
-            r"$\tau^{2-2\beta} \sigma$",
-        )
+        # plot_quantity(
+        #     masked_tension,
+        #     ss_axes[2],
+        #     tension_opt,
+        #     masked_off_grid_xi,
+        #     f"Compensated tension {tension_opt[0]:.2f}",
+        #     r"$\tau^{2-2\beta} \sigma$",
+        # )
 
-        # print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
-        # print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
-        # print("tension", f"{tension_opt[0]} pm {np.sqrt(tension_cov[0][0])}")
+        # # print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
+        # # print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
+        # # print("tension", f"{tension_opt[0]} pm {np.sqrt(tension_cov[0][0])}")
 
-        # manually calcualte the residuals as the fit residuals are for the
-        # logged data not the real data
-        residual_counter = int((beta - central_beta // refinement) + number // 2)
+        # # manually calcualte the residuals as the fit residuals are for the
+        # # logged data not the real data
+        residual_counter = (
+            i - 1
+        )  # int((beta - central_beta) // refinement + number // 2)
+
+        # EXP RESIDUALS
+        # curvature_residuals[residual_counter] = np.sum(
+        #     np.abs(
+        #         masked_curvature
+        #         - np.exp(
+        #             lin_func(
+        #                 np.log(masked_on_grid_xi), curvature_opt[0], curvature_opt[1]
+        #             )
+        #         )
+        #     )
+        # )
+
+        # vorticity_residuals[residual_counter] = np.sum(
+        #     np.abs(
+        #         masked_vorticity
+        #         - np.exp(
+        #             lin_func(
+        #                 np.log(masked_off_grid_xi), vorticity_opt[0], vorticity_opt[1]
+        #             )
+        #         )
+        #     )
+        # )
+
+        # tension_residuals[residual_counter] = np.sum(
+        #     np.abs(
+        #         masked_tension
+        #         - np.exp(
+        #             lin_func(
+        #                 np.log(masked_off_grid_xi), tension_opt[0], tension_opt[1]
+        #             )
+        #         )
+        #     )
+        # )
+
+        # STRAIGHT VERTICAL LINE RESIDUALS
+        # curvature_residuals[residual_counter] = np.sum(
+        #     np.abs(
+        #         np.log(masked_curvature)
+        #         - (
+        #             lin_func(
+        #                 np.log(masked_on_grid_xi), curvature_opt[0], curvature_opt[1]
+        #             )
+        #         )
+        #     )
+        # )
+
+        # vorticity_residuals[residual_counter] = np.sum(
+        #     np.abs(
+        #         np.log(masked_vorticity)
+        #         - (
+        #             lin_func(
+        #                 np.log(masked_off_grid_xi), vorticity_opt[0], vorticity_opt[1]
+        #             )
+        #         )
+        #     )
+        # )
+
+        # tension_residuals[residual_counter] = np.sum(
+        #     np.abs(
+        #         np.log(masked_tension)
+        #         - (lin_func(np.log(masked_off_grid_xi), tension_opt[0], tension_opt[1]))
+        #     )
+        # )
+
+        # ORTHOGONAL LINE RESIDUALS (need to do!!)
         curvature_residuals[residual_counter] = np.sum(
-            np.abs(
-                masked_curvature
-                - np.exp(
-                    lin_func(
-                        np.log(masked_on_grid_xi), curvature_opt[0], curvature_opt[1]
-                    )
-                )
+            orthogonal_distance(
+                np.vstack((np.log(masked_on_grid_xi), np.log(masked_curvature))),
+                curvature_opt[0],
+                curvature_opt[1],
             )
         )
 
         vorticity_residuals[residual_counter] = np.sum(
-            np.abs(
-                masked_vorticity
-                - np.exp(
-                    lin_func(
-                        np.log(masked_off_grid_xi), vorticity_opt[0], vorticity_opt[1]
-                    )
-                )
+            orthogonal_distance(
+                np.vstack((np.log(masked_off_grid_xi), np.log(masked_vorticity))),
+                vorticity_opt[0],
+                vorticity_opt[1],
             )
         )
 
         tension_residuals[residual_counter] = np.sum(
-            np.abs(
-                masked_tension
-                - np.exp(
-                    lin_func(
-                        np.log(masked_off_grid_xi), tension_opt[0], tension_opt[1]
+            orthogonal_distance(
+                np.vstack(
+                    (
+                        np.log(masked_off_grid_xi),
+                        np.log(masked_tension),
                     )
-                )
+                ),
+                tension_opt[0],
+                tension_opt[1],
             )
         )
 
-        ss_fig.tight_layout()
-        title = f"curvature_vorticity_tension_ss_delta_s_beta_{beta:.3f}.png"
-        print(f"Figure saved as {title}")
-        ss_fig.suptitle(f"beta={beta}")
-        plt.savefig(title, pad_inches=0)
+        # ss_fig.tight_layout()
+        # title = f"curvature_vorticity_tension_ss_delta_s_beta_{beta:.3f}.png"
+        # print(f"Figure saved as {title}")
+        # ss_fig.suptitle(f"beta={beta}")
+        # plt.savefig(title, pad_inches=0)
 
 print(curvature_residuals.argmin())
 print(vorticity_residuals.argmin())
 print(tension_residuals.argmin())
+total_residual = (
+    curvature_residuals / np.sum(curvature_residuals)
+    + vorticity_residuals / np.sum(vorticity_residuals)
+    + tension_residuals / np.sum(tension_residuals)
+)
+start_beta = central_beta - number // 2 * refinement
+best_beta = start_beta + refinement * total_residual.argmin()
+print(f"Least total residual beta={best_beta}")
+print(curvature_residuals)
+print(vorticity_residuals)
+print(tension_residuals)

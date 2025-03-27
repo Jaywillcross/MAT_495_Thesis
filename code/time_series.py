@@ -3,7 +3,15 @@ from functions import *
 from parameters import *
 
 # Each frame time is when in the simulation to grab the frame
-frame_times = [0, 17.05 // 4, 17.05 // 2, (3 * 17.04) // 4, 17.05]
+first_time = 17.0
+last_time = 25.0
+frame_times = [
+    first_time,
+    (last_time - first_time) * (1 / 4) + first_time,
+    (last_time - first_time) * (2 / 4) + first_time,
+    (last_time - first_time) * (3 / 4) + first_time,
+    last_time,
+]
 
 
 if __name__ == "__main__":
@@ -36,7 +44,7 @@ if __name__ == "__main__":
         )
         axis.axis("off")
         axis.set_title(
-            f"t={time}",
+            f"t={time:.2f}",
             fontsize=20,
             fontweight="bold",
         )

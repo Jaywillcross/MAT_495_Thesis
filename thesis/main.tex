@@ -238,27 +238,32 @@ to obtain results about the tension.
 
 % \subsection{Definition of curvature and vorticity}
 % Introduce vorticity and curvature variables
-Given that the system is a string, it is reasonable to define curvature 
+Given that the system is a string, it is reasonable to define curvature \\ %here to make defn stay on one line
 $\kappa: [0,1] \times [0,T) \to \R^2 $ as 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t).
 \end{align} 
 
-Given the definition of vorticity in fluids as $\omega = \nabla \times \pd{t}x$,
-it makes sense to define vorticity $\omega:[0,1] \times [0,T) \to \R^2$ 
-as the following in two dimensions 
+For a velocity vector-field such as in a fluid, 
+vorticity is $\nabla \times \pd{t}x$, and in two-dimensions
+\begin{align*}
+	\omega &= \nabla \times \pd{t}x \\ 
+		   &= (\pd{x_1} \pd{t} x_2 - \pd{x_2} \pd{t} x_1)e_z.
+\end{align*}
+For a plane curve like the string, the tangent vector $\pd{s} x$ is the main 
+object of concern.
+To capture the same notion of how the velocity rotates for the string, 
+it makes sense to define vorticity $\omega:[0,1] \times [0,T) \to \R^2$ as
 \begin{align}
 	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z
 \end{align}
-given that for $x(s,t) = (x_1(s,t), x_2(s,t), 0)$ 
-\begin{align}
-	\omega &= \nabla \times \pd{t}x \\ 
-		   &= (\pd{x_1} \pd{t} x_2 - \pd{x_2} \pd{t} x_1)e_z  \\ 
-		   &= (\pd{s}x_1 \cdot \pd{t} x_2 - \pd{s}x_2 \cdot \pd{t} x_1) e_z
-\end{align}
-by the chain rule.
+replacing the $\nabla \times$ operator with a vector cross product and 
+differentiation along the string $\pd{s}x \times \pd{s}$.
+Analogously,
+$\omega(s,t) = \pd{s}x_1 \pd{st}x_2 - \pd{s}x_2 \pd{st}x_1$.
 
-We can then show, by the no-stretch constraint, that $\norm{\pd{st} x} = \norm{\omega}$.
+With this definition, we can then show, by the no-stretch constraint, 
+that $\norm{\pd{st} x} = \norm{\omega}$.
 
 \subsection{Equal norms of $\pd{st} x$ and $\omega$}
 
@@ -441,14 +446,17 @@ then the curvature will be too.
 \end{res}
 \begin{proof}
 	Using \eqref{eq:constraint}, \eqref{eq:relation_3}, and the 
-	Cauchy-Schwarz theorem,
+	Cauchy-Schwarz inequality,
+	we can bound $\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
 	\begin{align*}
 		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
 		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
 		\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
-		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2
+		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2,
 	\end{align*}
-	We can bound $\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
+	Note that in the third line for $\norm{\pd{s} x \cdot \pd{s} \kappa}$,
+	$\norm{\cdot}$ is an absolute value, while everywhere else $\norm{\cdot}$ 
+	is the norm.
 \end{proof}
 
 \newpage

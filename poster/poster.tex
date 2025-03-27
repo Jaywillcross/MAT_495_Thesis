@@ -111,69 +111,60 @@
     Consider a loop of string $x:[0,1] \times [0,T) \to \R^2, \; x(0,t) = x(1,t)$ with tension $\sigma:[0,1] \times [0,T) \to \R^2, \; \sigma(0,t) = \sigma(1,t)$
     that exists for some time $T>0$.
 
-    The equations below describe the equation of motion \eqref{eq:eom}, 
-	constraint \eqref{eq:constraint}, and resulting tension differential 
-	equation \eqref{eq:tension}
-    
+    The equations below describe the equation of motion \eqref{eq:eom}
+	and constraint \eqref{eq:constraint}.
     \begin{align}
 	   \pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t)       \pd{s}x(s,t)\right) \label{eq:eom} \\
-      \norm{\pd{s} x(s,t)}^2 &= 1 \label{eq:constraint} \\ 
+      \norm{\pd{s} x(s,t)}^2 &= 1 \label{eq:constraint}
+  \end{align}
+  The constraint is dynamically enforced by an ODE of the tension.
+  %Dynamically, the constraint enforces a differential equation on the tension.
+  \begin{align}
 	  \norm{\pd{st}x}^2 &=
 	  -\pd{ss} \sigma(s,t) + \norm{\pd{ss} x(s,t)}^2 \sigma(s,t)                  
 	  \label{eq:tension}
     \end{align}
 
-    Given certain initial conditions, the curvature of an inextensible string can
+    Given nice initial conditions, the curvature of an inextensible string can
     be shown to grow very large in finite time.
 
     \begin{figure}
       \centering
-	  \includegraphics[width=\colwidth]{time_series}%.png}
-      \caption{Numerical simulation of the string at different times. 
-      It has the initial position of a circle with initial velocity 
-      pinching its the middle.}
+	  \includegraphics[width=\colwidth]{time_series}
+      \caption{
+		  Numerical simulation of a long chain of rigid links at 
+		  different times. It has the initial position of a circle with 
+		  initial velocity pinching its the middle.
+	  }
     \end{figure}
 
-    At the top and bottom of the string, loops form and shrink. As the loops shrink, the curvature in them becomes large. When this happens the curvature is said to `blow up.' The time and location on the string that this happens is called a `singularity.'
-    
-  \end{block}
-
-  \begin{block}{Questions}
-
-    This is called a singularity in finite time, and it raises several questions:
-
-    \begin{itemize}
-      \item \textbf{Existence:} What could post-blow up evolution look like?
-      \item \textbf{Classification:} Does the singularity form a cusp or a corner?
-      \item \textbf{Formation:} Under what conditions does the singularity form?
-    \end{itemize}
-
-    On this poster, we look at the first two of these issues.
-
+    At the top and bottom of the string, loops form and shrink. As the loops 
+	shrink, the curvature in them becomes unboundedly large. When this happens 
+	the curvature is said to \textit{blow up} at a \textit{singularity}.
   \end{block}
 
   \begin{alertblock}{Why does finite-time blow up matter?}
+	% At the finite-blow up time for the curvature, $\pd{s}x$ and consequently
+	% $\pd{tt}x$ are not well-defined for \eqref{eq:eom} and 
+	% \eqref{eq:constraint}. 
+	% This means that the dynamics of the system through this time are not 
+	% captured by the equations.
 
-    Finite-time blow up is important to study because it gives a specific point where the `blowing up' function does not exist.
-    If the function does not exist at a point but is used in other formulas, then those formulas are no longer well-defined either.
-
-    This prevents what is called `global existence' because there is a point where the function does not exist.
-    Proving that finite-blow up happens would disprove global existence for a system.
+	If we can start with nice initial conditions where $\pd{tt} x$ and 
+	$\pd{s} x$ exist and also show finite-time blow up, then Newton's second
+	law \eqref{eq:eom} and the constraint \eqref{eq:constraint} will 
+	describe the dynamics of the string up to but not through this blow up
+	time because $\pd{s} x$ does not always exist for \eqref{eq:eom} or 
+	\eqref{eq:constraint}.
 
   \end{alertblock}
 
-\end{column}
-
-\separatorcolumn
-
-\begin{column}{\colwidth}
- 
   \begin{block}{Vorticity and Curvature}
-	  One can define vorticity and curvature as below
+	  Before looking at formation of a singularity, we to define what is 
+	  blowing up. We define vorticity and curvature as below
       \begin{align}
         \omega(s,t) &= \partial_s x(s,t) \times \partial_{st} x(s,t) \\
-        \kappa(s,t) &= \partial_{ss} x(s,t) \\
-        \norm{\omega(s,t)}^2 &= \left(-\partial_{ss} + \norm{\kappa(s,t)}^2\right) \sigma(s,t).
+        \kappa(s,t) &= \partial_{ss} x(s,t).
       \end{align}
 
 	  This allows the tension equation \eqref{eq:tension} to be reframed in
@@ -182,92 +173,164 @@
 		  (-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \norm{\omega(s,t)}^2.
 		  \label{eq:res_tension}	
 	  \end{align}
+	  As physically expected, this equation shows that tension is non-negative,
+	  and vorticity can only be zero at tension zeros.
 
-	  This equation yields the following results:
-	  \begin{itemize}
-		  \item{ 
-				  \textbf{Result 1 (Non-negative tension)}: 
-				  \textit{ %\begin{res}                                                                     
-					  Tension is always non-negative.
-					  Fix a time $t \in [0,T)$.                                                   
-					  If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$         
-					  are continous, then $\forall s \in [0,1]$                                   
-					  \begin{align}                                                               
-						  \sigma(s,t) \geq 0.                                                     
-					  \end{align}                                                                 
-				  }% \end{res}
-		 }
-		  \item{ 
-				  \textbf{Result 2 (Convex tension)}: 
-				  \textit{ 
-					  If the vorticity is zero at a point, then the tension is
-					  convex.
-					  Fix $t \in [0,T)$ and $s \in [0,1]$. 
-					  If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$.
-				  }
-		 }
-		 \item{
-				  \textbf{Result 3 (Zeros of tension imply zeros of vorticity)}: 
-				  \textit{ 
-					  Where the tension is zero, the vorticity is zero.
-					   Fix $t \in [0,T)$ and $s' \in [0,1]$ such that
-					   $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
-					   If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
-				  }
-		  }
-		  \item{
-		    	  \textbf{Result 4 (Curvature bound)}:
-		    	  \textit{ For any point on the string at any time before the 
-					  blow up time $T>0$, the curvature squared is bound by its
-					  derivative.
-		    		  $\forall s \in [0,1], t \in [0,T), \;
-		    		  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
-		    	  }
-		  }
-	  \end{itemize}
+	  
+	  % This equation gives information about the string before the blow up time $T$.
+	  % \begin{itemize}
+	  %     \item{ Tension is non-negative before the blow up. }
+	  %     \item{ If the vorticity is zero at a point, then the tension is 
+	  %   	  locally convex. }
+	  %     \item{ Where the tension is zero, the vorticity is zero. } 
+	  % \end{itemize}
+
+	  %This equation yields the following results:
+	  %\begin{itemize}
+	  %    \item{ 
+	  %  		  \textbf{Result 1 (Non-negative tension)}: 
+	  %  		  \textit{ %\begin{res}                                                                     
+	  %  			  Tension is always non-negative.
+	  %  			  Fix a time $t \in [0,T)$.                                                   
+	  %  			  If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$         
+	  %  			  are continous, then $\forall s \in [0,1]$                                   
+	  %  			  \begin{align}                                                               
+	  %  				  \sigma(s,t) \geq 0.                                                     
+	  %  			  \end{align}                                                                 
+	  %  		  }% \end{res}
+	  %   }
+	  %    \item{ 
+	  %  		  \textbf{Result 2 (Convex tension)}: 
+	  %  		  \textit{ 
+	  %  			  If the vorticity is zero at a point, then the tension is
+	  %  			  convex.
+	  %  			  Fix $t \in [0,T)$ and $s \in [0,1]$. 
+	  %  			  If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$.
+	  %  		  }
+	  %   }
+	  %   \item{
+	  %  		  \textbf{Result 3 (Zeros of tension imply zeros of vorticity)}: 
+	  %  		  \textit{ 
+	  %  			  Where the tension is zero, the vorticity is zero.
+	  %  			   Fix $t \in [0,T)$ and $s' \in [0,1]$ such that
+	  %  			   $\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
+	  %  			   If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
+	  %  		  }
+	  %    }
+	  %    \item{
+	  %      	  \textbf{Result 4 (Curvature bound)}:
+	  %      	  \textit{ For any point on the string at any time before the 
+	  %  			  blow up time $T>0$, the curvature squared is bound by its
+	  %  			  derivative.
+	  %      		  $\forall s \in [0,1], t \in [0,T), \;
+	  %      		  \norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2$
+	  %      	  }
+	  %    }
+	  %\end{itemize}
 
   \end{block}
 
-  \begin{block}{Numerical methods} 
-	  Let $\xi = s\tau^\beta, \tau = T-t$ where $T$ is the blow up time and
-	  $\beta = 3/2$.
-	  Pictured below are scaled versions of 
-	  curvature ($\tau^\beta \kappa$), vorticity ($\tau \omega$), and tension
-	  ($\tau^{2\beta-2} \sigma$).
-	  Having collapsed onto a line instead of several lines, they demonstrate
-	  self-similarity.
 
-	  \begin{figure}
-		  \centering
-		  \includegraphics[width=\colwidth]{curvature_vorticity_tension_ss_1.5}
-		  \caption{
-			  Numerical simulation of inextensible chain \cite{Preston_Motion}
-			  and line of best fit for rescaled tension, 
-			  curvature, and vorticity leading up to the blow up time 
-			  $T = t + \tau$ for $\beta = 3/2$.
-		  }
-	  \end{figure}
+  % \begin{block}{Questions}
 
-	  %The spatial derivatives are handled by discretizing the string into 
-	  %chain based as done by Preston \cite{Preston_Motion}. 
-	  %Time stepping is handled by a foward Euler method. 
+  %   This is called a singularity in finite time, and it raises several questions:
 
-	  %The discrete equation of motion is
-	  %\begin{align*}                                                                  
-	  %    \pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s}
-	  %    \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right)
-	  %    - \frac{\sigma_{i-1}(t)}{\Delta s}
-	  %    \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right),
-	  %\end{align*}
-	  %
-	  %and the discrete tension equation is a matrix equation 
-	  %\begin{align*} 
-	  %    -|\pd{t} x_{i+1} - \pd{t} x_i|^2 = 
-	  %    \sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) 
-	  %    \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) - 2 \sigma_i \\ 
-	  %    + \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) 
-	  %    \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right) 
-	  %\end{align*}
+  %   \begin{itemize}
+  %     \item \textbf{Existence:} What could post-blow up evolution look like?
+  %     \item \textbf{Classification:} Does the singularity form a cusp or a corner?
+  %     \item \textbf{Formation:} Under what conditions does the singularity form?
+  %   \end{itemize}
+
+  %   On this poster, we look at the first two of these issues.
+
+  % \end{block}
+
+\end{column}
+
+\separatorcolumn
+
+\begin{column}{\colwidth}
+
+  \begin{block}{When does the singularity form?}
+
+	Preston \cite{Preston_Motion} showed that unique solutions of the equations
+	exist locally in time. 
+	However, we, Preston \cite{Preston_Motion}, and Thess et al. \cite{Thess} 
+	observe finite-time blow up of the curvature and vorticity in simulations 
+	of the discretized chain when a loop forms and attempts to `pinch out.'
+
+  \begin{figure}
+	  \centering
+	  \includegraphics[width=\colwidth]{curvature_vorticity_tension}
+	  \caption{
+		  Curvature, vorticity, and tension of the chain simulation as it
+		  approaches the blow up time.
+		  Darker lines are closer to the blow up time.
+		  The dashed line is the horizontal axis.
+	  }
+  \end{figure}
+  \end{block}
+
+  \begin{block}{How is the singularity classified?}
+
+    In the simulation, these loops appeared to have \textit{self-similar} 
+	structure leading up to the blow up time. 
+	As the time progresses, the loop maintains its shape but reduces in scale. 
+
+    \begin{figure}
+      \centering
+	  \includegraphics[width=\colwidth]{time_series_self_similarity}%.png}
+      \caption{Scaled view of the loops showing self-similarity.}
+    \end{figure}
+
+	If for a blow up time $T>0$,
+	$\pd{s} x = f(s\tau^{-\beta})$ and 
+	$\sigma = \tau^{2-2\beta} g(s\tau^{-\beta})$ \cite{Thess},
+	then the curvature and vorticity are also self-similar
+	\begin{align}
+		\omega = \tau^{-1} f'(\xi), \quad \kappa = \tau^{-\beta} f'(\xi),
+		\quad
+		\text{where } \xi = s\tau^{-\beta}
+	\end{align}
+
+    %Pictured below are scaled versions of 
+	%curvature ($\tau^\beta \kappa$), vorticity ($\tau \omega$), and tension
+	%($\tau^{2\beta-2} \sigma$).
+	%Having collapsed onto a line instead of several lines, they demonstrate
+	%self-similarity.
+
+	\begin{figure}
+	    \centering
+	    \includegraphics[width=\colwidth]{curvature_vorticity_tension_ss_1.5}
+	    \caption{
+	  	  Numerical simulation of inextensible chain \cite{Preston_Motion}
+	  	  and line of best fit for rescaled 
+		  curvature ($\tau^\beta \kappa$), vorticity ($\tau \omega$),
+		  and tension ($\tau^{2\beta-2} \sigma$) leading up to the blow up time 
+	  	  $T = t + \tau$ for $\beta = 3/2$.
+	    }
+	\end{figure}
+
+	%The spatial derivatives are handled by discretizing the string into 
+	%chain based as done by Preston \cite{Preston_Motion}. 
+	%Time stepping is handled by a foward Euler method. 
+
+	%The discrete equation of motion is
+	%\begin{align*}                                                                  
+	%    \pd{tt} x_i(t) &= \frac{\sigma_i(t)}{\Delta s}
+	%    \left( \frac{x_{i+1}(t)-x_i(t)}{\Delta s} \right)
+	%    - \frac{\sigma_{i-1}(t)}{\Delta s}
+	%    \left (\frac{x_i(t)-x_{i-1}(t)}{\Delta s} \right),
+	%\end{align*}
+	%
+	%and the discrete tension equation is a matrix equation 
+	%\begin{align*} 
+	%    -|\pd{t} x_{i+1} - \pd{t} x_i|^2 = 
+	%    \sigma_{i+1} \left( \frac{x_{i+2} - x_{i+1}}{\Delta s}\right) 
+	%    \cdot \left( \frac{x_{i+1}-x_i} {\Delta s}  \right) - 2 \sigma_i \\ 
+	%    + \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) 
+	%    \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right) 
+	%\end{align*}
 
 	% Consider eliminating the discrete equations overall and leaving just 
 	% words or bullet points of the main features i.e. euler time-stepping,
@@ -313,37 +376,11 @@
 
 	\heading{How does this help to study PDEs?}
 	  If such a function solves a PDE, then the PDE determines the scaling
-	  exponents $\alpha,\beta$. For evolution PDEs where $\phi(s,t)$, it 
-	  reduces the system to studying how a self-similar profile $f(\xi)$ is 
-	  scaled by time $t^\alpha$.
+	  exponents $\alpha,\beta$ and the order of the system is reduced. 
+	  For this system the PDE reduces to an ODE where we can study 
+	  how a self-similar profile $f(\xi)$ is scaled by time $t^\alpha$.
 
   \end{exampleblock}
-
-  \begin{block}{Self-similar evolution}
-
-    In the simulation, the loops appeared to have self-similar structure 
-	leading up to the blow up time. As the time progresses, the loop maintains
-	its shape but reduces in scale. 
-
-    \begin{figure}
-      \centering
-	  \includegraphics[width=\colwidth]{time_series_self_similarity}%.png}
-      \caption{Scaled view of the loops showing self-similarity.}
-    \end{figure}
-
-	If for a blow up time $T>0$,
-	$\pd{s} x = f(s\tau^{-\beta})$ and 
-	$\sigma = \tau^{2-2\beta} g(s\tau^{-\beta})$ \cite{Thess},
-	then the curvature and vorticity are also self-similar
-	\begin{align}
-		\omega = \tau^{-1} f'(\xi), \quad \kappa = \tau^{-\beta} f'(\xi),
-		\quad
-		\text{where } \xi = s\tau^{-\beta}
-	\end{align}
-
-    % \textbf{TEMP} Evidence from other work suggest the functional form, and we were able to fit the form. Based on the parameter from the fit, the singularity is likely to be a \textbf{(corner/cusp)}.
-
-  \end{block}
 
   %\begin{block}{Post-blow up evolution OR Germs}
 
@@ -371,10 +408,25 @@
 
   %\end{block}
 
+  \begin{block}{How might the curve look after blow up?}
+	  \begin{figure}
+	  	\centering
+		\includegraphics[width=\colwidth]{post_blowup}
+		\caption{
+			Chain simulation for post-blow up times $t>T$.
+		}
+	  \end{figure}
+	  After the blow up time, the chain system appears to have shocks 
+	  propagate out from the singularity. However, it is a question whether or 
+	  not this is the correct evolution for the string after its blow up.
+
+  \end{block}
+
   \begin{block}{Acknowledgments}
-      I would like to thank my advisor professor Theodore Drivas for his 
-	  guidance and support throughout this project, and
-      I would like to thank
+      I would like to thank my advisor, professor Theodore Drivas, for his 
+	  guidance and support, and
+	  I would like to thank the Summer Math Foundation for funding this 
+	  project.
   \end{block}
 
   \begin{block}{References}
