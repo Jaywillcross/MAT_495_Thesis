@@ -40,19 +40,16 @@ if __name__ == "__main__":
     beta = 3 / 2
 
     t = np.array(range(N)) * delta_t
-    s = np.array(range(M)) * (delta_s / L * 2 * np.pi)
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
     T = blow_up_i * delta_t  # blowup time
-    T -= delta_t
-    blow_up_i = int(T / delta_t)
-    start_i = int(13 / delta_t)  # int(17/delta_t) + 500
+    start_i = int(13 / delta_t)  
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
     print(f"tau size {tau.size}")
 
     j = M // 4  # blow up element, also the base point i.e. where s = 0
-    j_shift = 1  # shift for curvature because it is on grid
+    j_shift = 0  # shift for curvature because it is on grid
     width = 5
     print(f"Centered at element {j}/{M}")
     print(f"Plotting {width} elements left and right of element {j} \n")
@@ -183,6 +180,6 @@ if __name__ == "__main__":
     ss_fig.tight_layout()
 
     os.chdir(original_path)
-    title = f"curvature_vorticity_tension_ss_{beta}.eps"
+    title = f"curvature_vorticity_tension_ss_{beta}.png"
     print(f"Figure saved as {title}")
     plt.savefig(title, pad_inches=0)
