@@ -30,8 +30,10 @@
 % math commands and configuration
 % \newcommand{\diff}{\text{d}}
 \newcommand{\pd}[1]{\partial_{#1}}
+\newcommand{\Z}{\mathbb{Z}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\norm}[1]{\left\lvert{#1}\right\rvert}
+\newcommand{\conj}[1]{\overline{#1}}
 
 \newcommand{\st}{\text{ s.t. }}
 
@@ -84,7 +86,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} March 13, 2025}
+\date{\note{Draft} April 13, 2025}
 
 \begin{document}
 
@@ -502,7 +504,8 @@ evolution to be self-similar.
 From \eqref{eq:ss_xs} and \eqref{eq:ss_sigma}, vorticity and curvature are 
 $\omega = \pd{t} \phi$ and $\kappa = \pd{s} \phi$.
 From this, one should expect to find the following self-similar functions of
-$\xi = s\tau^{-\beta}$ \note{note choice of base point} by compensating with some power of $\tau$:
+$\xi = s\tau^{-\beta}$ around the eventual singular point $s=0$ by 
+compensating with some power of $\tau$:
 \begin{align}
 	\label{eq:comp_vort}
 	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
@@ -549,9 +552,11 @@ velocity $\pd{t}x$ grow as below
 	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
 \end{align*}
 If $\beta = 3/2 >1$ as numerically expected, then the velocity is bounded as 
-$t \to T$, even if the force is not bounded.  
+$t \to T$, even if the force is not bounded. 
 
-% \subsection{Egger's self-similarity}
+
+
+% \subsection{Eggers's self-similarity}
 
 % The point of this is to try to classify the singularity 
 	% This whole thing is pointless (as I found out the hard way) because the 
@@ -578,12 +583,51 @@ $t \to T$, even if the force is not bounded.
 % If we could perturb the function and show that it 
 % A small smooth perturbation would take the form of an asymptotic series. 
  
+\subsection{Fitting the loop}
+Given the formation of a loop, we fit the lowest order polynomial that gives
+rise to one: 
+\begin{align}
+	x &= \frac{t^3}{3} + \mu t \\
+	y &= -\frac{t^2}{2} 
+\end{align}
+When $\mu = 0$, this is the familiar cuspoidal curve $y^3 = -x^2$.
+Up to left and right diffeomorphisms, 
+this parametrized curve is in some sense the simplest function that captures 
+all perturbations from the 3/2-cusp singularity; its ``miniversal unfolding" 
+according to Eggers and Suramlishvili \cite{Eggers}. 
+
+The curve forms a loop when $\mu < 0$. With a characteristic length scale of
+$\lambda>0$, it can be rescaled into a self-similar form in terms of 
+$\xi = t \lambda^{-1/2}$
+\begin{align}
+	x &= \lambda^{3/2} \left(\frac{\xi^3}{3} + \mu \xi\right) \\
+	y &= \lambda \left(-\frac{\xi^2}{2} \right)
+\end{align}
+
+Up to first order, the self-similar parametrization $\xi$ can be 
+substituted with the arc-length parametrization $s$.
+\begin{align*}
+	s(t') &= \int_0^{\xi'} \sqrt{x'(\xi)^2 + y'(\xi)^2} 
+	= \int_0^{\xi'} \sqrt{\xi^2 + (\xi^2 + \mu)^2}
+\end{align*}
+\note{can I rewrite this into the form of an elliptic integral}
+
+For $\xi\gg 1$, $s(\xi) \sim \xi^3/3$, so $\xi(s) \sim (3s)^{1/3}$. 
+Using this approximation,
+\begin{align*}
+	x &\sim \lambda^{3/2} \left(s + \mu (3s)^\frac{1}{3}\right)  \\
+	y &\sim -\lambda(3s)^\frac{2}{3}
+\end{align*}
+
+\note{For large $s$, the leading term in $x$ dominates, and this would leave
+the cusp.}
+
 
 \section{The velocity constraint}
 \label{sec:velocity_constraint}
 
-In the chain simulation, the initial conditions must meet the velocity 
-constraint or, in reality, its chain equivalent
+In the chain simulation, the initial conditions must meet the chain equivalent
+of the velocity constraint. 
 \begin{align*}
 	\pd{s} x \cdot \pd{st} x = 0 \qquad 
 	(x_{i+1} - x_i) \cdot (\pd{t} x_{i+1} - \pd{t} x_i) = 0
@@ -605,14 +649,30 @@ up to a constant $c$ scaling the initial velocities.
 One can see above that the velocity constraint is not met.
 
 If we assume that the initial conditions are smooth, then we can write them
-as a Fourier series.
+as a Fourier series
 \begin{align*}
-		x(s,0) = \sum_{n} x_n e^{i2\pi ns} \qquad  
-		\pd{t}x(s,0) = \sum_{n} \pd{t}x_n e^{i2\pi ns}
+		x(s,0) = \sum_{n\in \Z} x_n e^{i2\pi ns} \qquad  
+		\pd{t}x(s,0) = \sum_{n} \dot{x}_n e^{i2\pi ns}
+\end{align*}
+enforced to be real-valued
+\begin{align*}
+	\forall n \in \Z, \; x_n = \conj{x_{-n}},\; 
+	\dot{x}_n = \conj{\dot{x}_{-n}}
 \end{align*}
 and take their dot product.
 
-\note{I have to do this still. There are a lot of indices to track carefully.}
+By doing this, multiplying both sides by $e^{-i2\pi k}$, and integrating, 
+we find
+\begin{align*}
+	0 &= \pd{s} x \cdot \pd{st} x 
+	= \sum_{n,m \in \Z} n m (x_n \cdot \dot{x}_m) e^{i2\pi (n+m) s} \\
+\Rightarrow 
+	\Aboxed{
+		\forall k \in \Z, \; 
+		0 &= \sum_{n \in Z} n (k-n) (x_n \cdot \dot{x}_{k-n})
+	}
+\end{align*}
+
 
 \section{Discussion}
 \label{sec:disc}
@@ -741,8 +801,8 @@ freedom of the system.
 The Lagrangian $L$ of the system is a function of the position and velocity. 
 \begin{align*}
 	&L(q,\pd{t} q) = \frac{1}{2} \sum_{i=1}^n |\pd{t }x_{i}(t)|^2 \\
-    &\forall i \in \mathbb{Z} \quad |x_{i+1}-x_i| = \Delta s \\
-    &\forall i \in \mathbb{Z} \quad x_i(t) = x_{i+n}(t)
+    &\forall i \in \Z \quad |x_{i+1}-x_i| = \Delta s \\
+    &\forall i \in \Z \quad x_i(t) = x_{i+n}(t)
 \end{align*}
 
 We add the discretized non-stretch constraint to form the constrained Lagrangian.
