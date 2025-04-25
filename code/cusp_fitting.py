@@ -70,6 +70,7 @@ if __name__ == "__main__":
     r = r * np.broadcast_to(cusp_coordinates[3, :], r.shape)
 
     # Loop through the frames
+    guess = (1)
     for frame in range(r.shape[2]):
         bend_index = int(cusp_coordinates[4, frame])
 
@@ -100,13 +101,28 @@ if __name__ == "__main__":
             implicit_germ_function,
             r[1, bend_index:, frame][s_mask],  # see above
             r[0, bend_index:, frame][s_mask],  # why swapped
-            p0=(1),
+            p0=guess,
         )
+        guess = popt
 
-        plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
-        yspace = np.linspace(-1, 1, 100)
+        #plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
+
+        # PLACEHOLDER to plot full r curve
+        x_mask_plot = np.logical_and(
+            (-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5)
+        )
+        y_mask_plot = np.logical_and(
+            (-0.5 < r[1, :, frame]), (r[1, :, frame] < 0.5)
+        )
+        s_mask_plot = np.logical_and(x_mask_plot, y_mask_plot)
+        # PLACEHOLDER -
+
+        plt.plot(r[0, :, frame][s_mask_plot], r[1, :, frame][s_mask_plot])
+        yspace = np.linspace(-1, 1, 1000)
         plt.plot(
             implicit_germ_function(yspace, popt[0]),
             yspace,
         )
+        plt.xlim(-0.5, 0.5)
+        plt.ylim(-0.5, 0.5)
         plt.show()

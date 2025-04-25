@@ -40,9 +40,9 @@ if __name__ == "__main__":
     )
     # load data for one frame, plot it, trash it, load the next
     for time, axis in zip(frame_times, axes):
-        frame = int( time // delta_t)
-        #shifted_frame = int( (time - frame_times[0]) // delta_t)
-        shifted_frame = int( time // delta_t)
+        frame = int(time // delta_t)
+        # shifted_frame = int( (time - frame_times[0]) // delta_t)
+        shifted_frame = int(time // delta_t)
         c_frame = int(shifted_frame / time_steps_per_frame)
         # counting is ones-based for the data
         r = np.load(f"r_data_{int(1 + frame//N_limit)}.npy")
@@ -51,7 +51,6 @@ if __name__ == "__main__":
             r[0, :, frame],
             r[1, :, frame],
         )
-
 
         cusp_transformation = Affine2D().translate(
             cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]

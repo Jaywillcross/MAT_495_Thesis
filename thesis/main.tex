@@ -30,10 +30,13 @@
 % math commands and configuration
 % \newcommand{\diff}{\text{d}}
 \newcommand{\pd}[1]{\partial_{#1}}
+\newcommand{\Z}{\mathbb{Z}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\norm}[1]{\left\lvert{#1}\right\rvert}
+\newcommand{\conj}[1]{\overline{#1}}
 
 \newcommand{\st}{\text{ s.t. }}
+\newcommand{\qqqquad}{\qquad \qquad}
 
 \newtheorem{thm}{Theorem}
 \newtheorem{res}{Result}
@@ -84,7 +87,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{\note{Draft} March 13, 2025}
+\date{\note{Draft} April 25, 2025}
 
 \begin{document}
 
@@ -502,7 +505,8 @@ evolution to be self-similar.
 From \eqref{eq:ss_xs} and \eqref{eq:ss_sigma}, vorticity and curvature are 
 $\omega = \pd{t} \phi$ and $\kappa = \pd{s} \phi$.
 From this, one should expect to find the following self-similar functions of
-$\xi = s\tau^{-\beta}$ \note{note choice of base point} by compensating with some power of $\tau$:
+$\xi = s\tau^{-\beta}$ around the eventual singular point $s=0$ by 
+compensating with some power of $\tau$:
 \begin{align}
 	\label{eq:comp_vort}
 	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
@@ -513,22 +517,24 @@ $\xi = s\tau^{-\beta}$ \note{note choice of base point} by compensating with som
 \end{align}
 
 Thess et al. uses a numerical shooting method to show $\beta$ can be near $3/2$. 
-Below are the compensated quantities from equations
-\eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens} where
-$\beta = 3/2$. 
-This choice of $\beta$ was decided \note{arbitrarily}.
+\note{Notion, we scanned around this beta, and we picked the one that minimized
+orthogonal distance to each fit line.}
+This justifies scanning around $\beta = 3/2$ to calculate the compensated 
+quantities from equations
+\eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens} 
+pictured below.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss_1.5}
 	\caption{
 		 Log-log plots of compensated curvature $\tau^\beta \kappa$ (left), 
 		 compensated vorticity $\tau \omega$ (middle), and
-		 compensated tension $\tau^{2-2\beta}$ (right) against the self-similar
-		 variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$ from the 
-		 numerical simulation. 
+		 compensated tension $\tau^{2-2\beta}\sigma$ (right) against the 
+		 self-similar variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$ from 
+		 the numerical simulation. 
 		 The data shown is only for ten links (out of 200 total) around the 
-		 singular point and only from times $t=13$ up until the blowup time
-		 $t=17.709$.
+		 singular point and only from times $t=13$ up until the blow up time
+		 $T=17.709$.
 		 The fitted red, dotted lines have slopes of 
 		 $-1.04 \pm 0.001$ (curvature),
 		 $-0.667 \pm 0.001$ (vorticity), and 
@@ -536,9 +542,31 @@ This choice of $\beta$ was decided \note{arbitrarily}.
 	}
 	\label{fig:curvature_vorticity_tension_ss}
 \end{figure}
+\note{Update with modern pictures}
+\note{There's a discrepancy here. I'm plotting $\norm{\xi}$ really.}
 
-\note{Something in this analysis went wrong, my slopes are scaled by 1/beta 
-what they should be.}
+The fact that the quantities came out as lines when plotted against $\norm{\xi}$ 
+on the loglog plot supports the idea that the compensated versions of
+curvature, vorticity, and tension are self-similar quantities. 
+Additionally, the slopes of the lines of best fit suggest their scaling to 
+leading order up to multiplication by a constant.
+While arbitrary, we can, \note{not quite to} within error, rewrite the slopes 
+as the $\tau$ scaling divided by $-\beta$, if we take $\beta = 3/2$.
+\begin{align}
+	\tau^\beta \kappa \sim \frac{1}{\norm{\xi}} \qqqquad 
+	\tau \omega \sim \frac{1}{\norm{\xi}^{1/\beta}} \qqqquad 
+	\tau^{2-2\beta} \sigma \sim \norm{\xi}^{(2 - 2/\beta)}
+\end{align}
+
+Thus we can approximate, to leading order near the singular point $s=0$ and 
+blow up time $T>0$, curvature, vorticity, and tension in terms of 
+$\tau\norm{\xi}^{1/\beta} = \norm{s}^{1/\beta}$ \note{This is very surprising!}
+\begin{align}
+	\kappa(s) = \frac{C_1}{\norm{s}} \qquad 
+	\omega(s) = \frac{C_2}{\norm{s}^{1/\beta}} \qquad
+	\sigma(s) = C_3\norm{s}^{2 - 2/\beta}
+\end{align}
+for constants $C_1, C_2, C_3 \neq 0$.
 
 \subsubsection{A note on the velocity}
 At the singular point of the string $s=\xi=0$, the force $\pd{tt}x$ and 
@@ -549,9 +577,11 @@ velocity $\pd{t}x$ grow as below
 	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
 \end{align*}
 If $\beta = 3/2 >1$ as numerically expected, then the velocity is bounded as 
-$t \to T$, even if the force is not bounded.  
+$t \to T$, even if the force is not bounded. 
 
-% \subsection{Egger's self-similarity}
+
+
+% \subsection{Eggers's self-similarity}
 
 % The point of this is to try to classify the singularity 
 	% This whole thing is pointless (as I found out the hard way) because the 
@@ -578,12 +608,51 @@ $t \to T$, even if the force is not bounded.
 % If we could perturb the function and show that it 
 % A small smooth perturbation would take the form of an asymptotic series. 
  
+\subsection{Fitting the loop}
+Given the formation of a loop, we fit the lowest order polynomial that gives
+rise to one: 
+\begin{align}
+	x &= \frac{t^3}{3} + \mu t \\
+	y &= -\frac{t^2}{2} 
+\end{align}
+When $\mu = 0$, this is the familiar cuspoidal curve $y^3 = -x^2$.
+Up to left and right diffeomorphisms, 
+this parametrized curve is in some sense the simplest function that captures 
+all perturbations from the 3/2-cusp singularity; its ``miniversal unfolding" 
+according to Eggers and Suramlishvili \cite{Eggers}. 
+
+The curve forms a loop when $\mu < 0$. With a characteristic length scale of
+$\lambda>0$, it can be rescaled into a self-similar form in terms of 
+$\xi = t \lambda^{-1/2}$
+\begin{align}
+	x &= \lambda^{3/2} \left(\frac{\xi^3}{3} + \mu \xi\right) \\
+	y &= \lambda \left(-\frac{\xi^2}{2} \right)
+\end{align}
+
+Up to first order, the self-similar parametrization $\xi$ can be 
+substituted with the arc-length parametrization $s$.
+\begin{align*}
+	s(t') &= \int_0^{\xi'} \sqrt{x'(\xi)^2 + y'(\xi)^2} 
+	= \int_0^{\xi'} \sqrt{\xi^2 + (\xi^2 + \mu)^2}
+\end{align*}
+\note{can I rewrite this into the form of an elliptic integral}
+
+For $\xi\gg 1$, $s(\xi) \sim \xi^3/3$, so $\xi(s) \sim (3s)^{1/3}$. 
+Using this approximation,
+\begin{align*}
+	x &\sim \lambda^{3/2} \left(s + \mu (3s)^\frac{1}{3}\right)  \\
+	y &\sim -\lambda(3s)^\frac{2}{3}
+\end{align*}
+
+\note{For large $s$, the leading term in $x$ dominates, and this would leave
+the cusp.}
+
 
 \section{The velocity constraint}
 \label{sec:velocity_constraint}
 
-In the chain simulation, the initial conditions must meet the velocity 
-constraint or, in reality, its chain equivalent
+In the chain simulation, the initial conditions must meet the chain equivalent
+of the velocity constraint. 
 \begin{align*}
 	\pd{s} x \cdot \pd{st} x = 0 \qquad 
 	(x_{i+1} - x_i) \cdot (\pd{t} x_{i+1} - \pd{t} x_i) = 0
@@ -605,14 +674,30 @@ up to a constant $c$ scaling the initial velocities.
 One can see above that the velocity constraint is not met.
 
 If we assume that the initial conditions are smooth, then we can write them
-as a Fourier series.
+as a Fourier series
 \begin{align*}
-		x(s,0) = \sum_{n} x_n e^{i2\pi ns} \qquad  
-		\pd{t}x(s,0) = \sum_{n} \pd{t}x_n e^{i2\pi ns}
+		x(s,0) = \sum_{n\in \Z} x_n e^{i2\pi ns} \qquad  
+		\pd{t}x(s,0) = \sum_{n} \dot{x}_n e^{i2\pi ns}
+\end{align*}
+enforced to be real-valued
+\begin{align*}
+	\forall n \in \Z, \; x_n = \conj{x_{-n}},\; 
+	\dot{x}_n = \conj{\dot{x}_{-n}}
 \end{align*}
 and take their dot product.
 
-\note{I have to do this still. There are a lot of indices to track carefully.}
+By doing this, multiplying both sides by $e^{-i2\pi k}$, and integrating, 
+we find
+\begin{align*}
+	0 &= \pd{s} x \cdot \pd{st} x 
+	= \sum_{n,m \in \Z} n m (x_n \cdot \dot{x}_m) e^{i2\pi (n+m) s} \\
+\Rightarrow 
+	\Aboxed{
+		\forall k \in \Z, \; 
+		0 &= \sum_{n \in Z} n (k-n) (x_n \cdot \dot{x}_{k-n})
+	}
+\end{align*}
+
 
 \section{Discussion}
 \label{sec:disc}
@@ -741,8 +826,8 @@ freedom of the system.
 The Lagrangian $L$ of the system is a function of the position and velocity. 
 \begin{align*}
 	&L(q,\pd{t} q) = \frac{1}{2} \sum_{i=1}^n |\pd{t }x_{i}(t)|^2 \\
-    &\forall i \in \mathbb{Z} \quad |x_{i+1}-x_i| = \Delta s \\
-    &\forall i \in \mathbb{Z} \quad x_i(t) = x_{i+n}(t)
+    &\forall i \in \Z \quad |x_{i+1}-x_i| = \Delta s \\
+    &\forall i \in \Z \quad x_i(t) = x_{i+n}(t)
 \end{align*}
 
 We add the discretized non-stretch constraint to form the constrained Lagrangian.

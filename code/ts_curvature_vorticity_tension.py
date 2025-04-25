@@ -44,10 +44,7 @@ if __name__ == "__main__":
     # draw a y=0 line since axes will be removed
     for axis in axes:
         axis.plot(
-            np.linspace(0, L, M),
-            np.zeros((M,)),
-            color="black",
-            linestyle="dashed"
+            np.linspace(0, L, M), np.zeros((M,)), color="black", linestyle="dashed"
         )
 
     # load all of the data, plot all of the data
@@ -62,17 +59,17 @@ if __name__ == "__main__":
         axes[0].plot(
             np.linspace(0, L, M),  # arclength parameter, s
             curvature[:, frame],
-            color=mpl.colormaps['Greys']( (time / frame_times[-1])**2 ),
+            color=mpl.colormaps["Greys"]((time / frame_times[-1]) ** 2),
         )
         axes[1].plot(
             np.linspace(0, L, M),  # arclength parameter, s
             vorticity[:, frame],
-            color=mpl.colormaps['Greys']( (time / frame_times[-1])**2 ),
+            color=mpl.colormaps["Greys"]((time / frame_times[-1]) ** 2),
         )
         axes[2].plot(
             np.linspace(0, L, M),  # arclength parameter, s
             tension[:, frame],
-            color=mpl.colormaps['Greys']( (time / frame_times[-1])**2 ),
+            color=mpl.colormaps["Greys"]((time / frame_times[-1]) ** 2),
         )
 
         prev_i = i
