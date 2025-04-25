@@ -2,7 +2,7 @@
 *.pyc
 
 ## Images
-*.png
+# *.png
 
 ## Core latex/pdflatex auxiliary files:
 *.aux
