@@ -13,14 +13,14 @@ def lin_func(x, a, b):
 
 
 if __name__ == "__main__":
-    central_beta = 1.47
+    central_beta = 1.500
     refinement = 0.005
     number = 20
 
     # Make arrays to track fitting residuals
-    curvature_residuals = np.empty(number+1)
-    vorticity_residuals = np.empty(number+1)
-    tension_residuals = np.empty(number+1)
+    curvature_residuals = np.empty(number + 1)
+    vorticity_residuals = np.empty(number + 1)
+    tension_residuals = np.empty(number + 1)
 
     # try to change directory, if it fails quit
     try:
@@ -44,7 +44,9 @@ if __name__ == "__main__":
     for i in range(number + 1):
         beta = central_beta + refinement * (i - number // 2)
         residual_counter = i
-        cr, vr, tr = main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc)
+        cr, vr, tr = main(
+            beta, r, curvature, vorticity, tension, maximum_curvature, saveloc
+        )
         curvature_residuals[residual_counter] = cr
         vorticity_residuals[residual_counter] = vr
         tension_residuals[residual_counter] = tr
@@ -59,6 +61,16 @@ if __name__ == "__main__":
     print(
         f"Tension : {central_beta + refinement * (tension_residuals.argmin() - number//2)}"
     )
+
+    print("\nStd of residuals")
+    print(f"Curvature: {np.std(curvature_residuals)}")
+    print(f"Vorticity: {np.std(vorticity_residuals)}")
+    print(f"Tension: {np.std(tension_residuals)}")
+
+    print("\nResiduals")
+    print(f"Curvature: {(curvature_residuals)}")
+    print(f"Vorticity: {(vorticity_residuals)}")
+    print(f"Tension: {(tension_residuals)}")
 
     total_residual = (
         curvature_residuals  # / np.log(masked_curvature.max())

@@ -6,6 +6,7 @@ from parameters import *
 # Purpose is to plot for a fixed s what the time dependence of each thing is on
 # a log-log plot
 
+
 def lin_func(x, a, b):
     # return (2 / 3) * a * x + b # everything is off by this factor
     return a * x + b
@@ -35,7 +36,9 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     tau = T - t[tau_slice]  # time until blowup time
     print(f"tau size {tau.size}")
 
-    j = M // 4 + int(input("how far? "))  # blow up element, also the base point i.e. where s = 0
+    j = M // 4 + int(
+        input("how far? ")
+    )  # blow up element, also the base point i.e. where s = 0
     j_shift = 0  # shift for curvature because it is on grid
     width = 0
     print(f"Centered at element {j}/{M}")
@@ -44,10 +47,10 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     # tension and vorticity are "off-grid" quantites
     # (i.e. sigma_i is between x_i and x_{i+1}) but
     # curvature, as a second derivative on an evenly spaced grid, is on-grid.
-    #on_grid_s_slice = slice(j + j_shift - width, j + j_shift + width + 1)
-    #off_grid_s_slice = slice(j - width, j + width)
+    # on_grid_s_slice = slice(j + j_shift - width, j + j_shift + width + 1)
+    # off_grid_s_slice = slice(j - width, j + width)
     on_grid_s_slice = slice(j, j + 1)
-    off_grid_s_slice = slice(j , j + 1)
+    off_grid_s_slice = slice(j, j + 1)
 
     # Plot the range you're fitting on the string
     # plt.plot(r[0, :, 16960], r[1, :, 16960])
@@ -80,7 +83,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     # curvature is between elements between elements so its on top of elements
     # since they're all evenly spaced
 
-    xi_lower = 0 # 1e-2
+    xi_lower = 0  # 1e-2
     xi_upper = 1e3
 
     on_grid_xi_mask = np.logical_and(on_grid_xi >= xi_lower, on_grid_xi <= xi_upper)
@@ -88,7 +91,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
 
     vorticity_mask = compensated_vorticity >= 10 ** (-10)
 
-    on_grid_mask = on_grid_xi_mask#np.logical_and(on_grid_xi_mask, vorticity_mask)
+    on_grid_mask = on_grid_xi_mask  # np.logical_and(on_grid_xi_mask, vorticity_mask)
     off_grid_mask = off_grid_xi_mask  # only vorticity and curvature are on grid
 
     masked_on_grid_xi = on_grid_xi[on_grid_mask]
