@@ -9,7 +9,7 @@ from parameters import *
 # Each frame time is when in the simulation to grab the frame
 # First intersect 8.76, Blowup 17.05
 first_time = 8.76
-last_time = 16.0
+last_time = 17.76 #16.0
 frame_times = [
     first_time,
     (last_time - first_time) * (1 / 4) + first_time,
@@ -80,8 +80,9 @@ if __name__ == "__main__":
 
     fig.tight_layout()
 
-    print('Figure saved as "time_series_self_similarity.eps" ')
+    title = "time_series_self_similarity.eps"
+    print(f'Figure saved as {title} ')
     plt.savefig(
-        "time_series_self_similarity.eps",
+        title,
         pad_inches=0,
     )

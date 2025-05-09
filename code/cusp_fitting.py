@@ -70,7 +70,7 @@ if __name__ == "__main__":
     r = r * np.broadcast_to(cusp_coordinates[3, :], r.shape)
 
     # Loop through the frames
-    guess = (1)
+    guess = 1
     for frame in range(r.shape[2]):
         bend_index = int(cusp_coordinates[4, frame])
 
@@ -105,15 +105,11 @@ if __name__ == "__main__":
         )
         guess = popt
 
-        #plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
+        # plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
 
         # PLACEHOLDER to plot full r curve
-        x_mask_plot = np.logical_and(
-            (-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5)
-        )
-        y_mask_plot = np.logical_and(
-            (-0.5 < r[1, :, frame]), (r[1, :, frame] < 0.5)
-        )
+        x_mask_plot = np.logical_and((-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5))
+        y_mask_plot = np.logical_and((-0.5 < r[1, :, frame]), (r[1, :, frame] < 0.5))
         s_mask_plot = np.logical_and(x_mask_plot, y_mask_plot)
         # PLACEHOLDER -
 

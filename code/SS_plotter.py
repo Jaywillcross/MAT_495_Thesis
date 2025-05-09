@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from scipy.optimize import curve_fit
+from scipy.odr import Model, ODR, Data
 from functions import *
 from parameters import *
 
@@ -7,9 +7,8 @@ from parameters import *
 # Fit for the exponents
 
 
-def lin_func(x, a, b):
-    # return (2 / 3) * a * x + b # everything is off by this factor
-    return a * x + b
+def lin_func(params, x):
+    return params[0] * x + params[1]
 
 
 def orthogonal_distance(points, m, b):
@@ -22,11 +21,6 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
 
     # FITTING STUFF
 
-    # variables used in the function
-    # probably a bad idea to copy-paste code instead of rewriting the function
-    # to accept the variables as arguments and avoid mismatched versions
-    # beta = 3 / 2
-
     t = np.array(range(N)) * delta_t
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
@@ -35,44 +29,51 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
     print(f"tau size {tau.size}")
+    print(f"Blow up time {T}")
 
     j = M // 4  # blow up element, also the base point i.e. where s = 0
-    j_shift = 0  # shift for curvature because it is on grid
-    width = 7
+    j_shift = +1  # shift for curvature because it is on grid
+    width = 5
     print(f"Centered at element {j}/{M}")
     print(f"Plotting {width} elements left and right of element {j} \n")
 
-    # tension and vorticity are "off-grid" quantites
+    # curvature and vorticity are "on-grid" quantites
     # (i.e. sigma_i is between x_i and x_{i+1}) but
-    # curvature, as a second derivative on an evenly spaced grid, is on-grid.
-    on_grid_s_slice = slice(j + j_shift - width, j + j_shift + width + 1)
-    off_grid_s_slice = slice(j - width, j + width)
+    # curvature, as a second derivative on an evenly spaced grid, is on-grid,
+    # but somehow shifted by 1
+    curv_grid_s_slice = slice(j + j_shift - width, j + j_shift + width + 1)
+    vort_grid_s_slice = slice(j - width, j + width + 1)
+    tens_grid_s_slice = slice(j - width, j + width)
 
     # Plot the range you're fitting on the string
     # plt.plot(r[0, :, 16960], r[1, :, 16960])
-    # plt.plot(r[0, on_grid_s_slice, 16960], r[1, on_grid_s_slice, 16960], "o")
+    # plt.plot(r[0, vort_grid_s_slice, 16960], r[1, vort_grid_s_slice, 16960], "o")
     # plt.show()
 
     # NOTE TO SELF: The bounding mask cleans out all the negative xi's!!! this
     # leaves only one side of the loop, changing this to abs
 
-    on_grid_xi = np.abs(
+    curv_grid_xi = np.outer(
+        delta_s * np.arange(-width + 0 * j_shift, width + 0 * j_shift + 1),
+        tau ** (-beta),
+    )
+    vort_grid_xi = np.abs(
         np.outer(delta_s * np.arange(-width, width + 1), tau ** (-beta))
     )
-    off_grid_xi = np.abs(
+    tens_grid_xi = np.abs(
         np.outer(delta_s * (0.5 + np.arange(-width, width)), tau ** (-beta))
     )
 
-    compensated_curvature = curvature[on_grid_s_slice, tau_slice] * np.broadcast_to(
-        tau ** (beta), curvature[on_grid_s_slice, tau_slice].shape
+    compensated_curvature = curvature[curv_grid_s_slice, tau_slice] * np.broadcast_to(
+        tau ** (beta), curvature[curv_grid_s_slice, tau_slice].shape
     )
     compensated_vorticity = np.abs(
         # changing vorticity from off grid to on grid...
-        vorticity[on_grid_s_slice, tau_slice]
-        * np.broadcast_to(tau, vorticity[on_grid_s_slice, tau_slice].shape)
+        vorticity[vort_grid_s_slice, tau_slice]
+        * np.broadcast_to(tau, vorticity[vort_grid_s_slice, tau_slice].shape)
     )
-    compensated_tension = tension[off_grid_s_slice, tau_slice] * np.broadcast_to(
-        (tau ** (2 - 2 * beta)), tension[off_grid_s_slice, tau_slice].shape
+    compensated_tension = tension[tens_grid_s_slice, tau_slice] * np.broadcast_to(
+        (tau ** (2 - 2 * beta)), tension[tens_grid_s_slice, tau_slice].shape
     )
     # Note tension is *between* elements so sigma_i is between x_i and x_{i+1}
     # vorticity is x_s times x_st so its also between elements
@@ -82,36 +83,48 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     xi_lower = 1e0  # 1e-2
     xi_upper = 1e3
 
-    on_grid_xi_mask = np.logical_and(on_grid_xi >= xi_lower, on_grid_xi <= xi_upper)
-    off_grid_xi_mask = np.logical_and(off_grid_xi >= xi_lower, off_grid_xi <= xi_upper)
+    curv_grid_mask = np.logical_and(curv_grid_xi >= xi_lower, curv_grid_xi <= xi_upper)
 
+    vort_grid_mask = np.logical_and(vort_grid_xi >= xi_lower, vort_grid_xi <= xi_upper)
     vorticity_mask = compensated_vorticity >= 10 ** (-10)
+    vort_grid_mask = np.logical_and(vort_grid_mask, vorticity_mask)
 
-    on_grid_mask = np.logical_and(on_grid_xi_mask, vorticity_mask)
-    off_grid_mask = off_grid_xi_mask  # only vorticity and curvature are on grid
+    tens_grid_mask = np.logical_and(tens_grid_xi >= xi_lower, tens_grid_xi <= xi_upper)
 
-    masked_on_grid_xi = on_grid_xi[on_grid_mask]
-    masked_off_grid_xi = off_grid_xi[off_grid_mask]
+    masked_curv_grid_xi = curv_grid_xi[curv_grid_mask]
+    masked_vort_grid_xi = vort_grid_xi[vort_grid_mask]
+    masked_tens_grid_xi = tens_grid_xi[tens_grid_mask]
 
-    masked_curvature = compensated_curvature[on_grid_mask]
-    masked_vorticity = compensated_vorticity[on_grid_mask]
-    masked_tension = compensated_tension[off_grid_mask]
+    masked_curvature = compensated_curvature[curv_grid_mask]
+    masked_vorticity = compensated_vorticity[vort_grid_mask]
+    masked_tension = compensated_tension[tens_grid_mask]
 
-    curvature_opt, curvature_cov = curve_fit(
-        lin_func, np.log(masked_on_grid_xi), np.log(masked_curvature)
-    )
-    vorticity_opt, vorticity_cov = curve_fit(
-        lin_func, np.log(masked_on_grid_xi), np.log(masked_vorticity)
-    )
-    tension_opt, tension_cov = curve_fit(
-        lin_func, np.log(masked_off_grid_xi), np.log(masked_tension)
-    )
-    # Objectively, whatever is going wrong with the scaling happens here.
-    # The coefficients come out scaled wrong.
-    # The data from the simulation can't be wrong
-    # Check the fitting function forms
-    # Check that this itself isn't the wrong base-point [DONE]
-    # Check the creation of xi from np.outer {done]
+    # Do the ODR
+
+    model = Model(lin_func)  # change lin func param order for ODR
+
+    curv_dat = Data(np.log(masked_curv_grid_xi), np.log(masked_curvature))
+    curv_odr = ODR(curv_dat, model, beta0=[1, 1])  # standard guess
+    curv_out = curv_odr.run()
+
+    curvature_opt = curv_out.beta
+    curvature_cov = curv_out.cov_beta
+
+    vort_dat = Data(np.log(masked_vort_grid_xi), np.log(masked_vorticity))
+    vort_odr = ODR(vort_dat, model, beta0=[1, 1])  # standard guess
+    vort_out = vort_odr.run()
+
+    vorticity_opt = vort_out.beta
+    vorticity_cov = vort_out.cov_beta
+
+    tens_dat = Data(np.log(masked_tens_grid_xi), np.log(masked_tension))
+    tens_odr = ODR(tens_dat, model, beta0=[1, 1])  # standard guess
+    tens_out = tens_odr.run()
+
+    tension_opt = tens_out.beta
+    tension_cov = tens_out.cov_beta
+
+    # Do plotting
 
     scale = 2
     ss_fig, ss_axes = plt.subplots(
@@ -129,7 +142,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
         ss_axis.scatter(input_space, quantity, s=2, color="black", alpha=0.5)
         ss_axis.loglog(
             xi_space,
-            np.exp(lin_func(np.log(xi_space), opt[0], opt[1])),
+            np.exp(lin_func(opt, np.log(xi_space))),
             linestyle="dashed",
             color="red",
         )
@@ -146,7 +159,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
         masked_curvature,
         ss_axes[0],
         curvature_opt,
-        masked_on_grid_xi,
+        masked_curv_grid_xi,
         "Compensated curvature",
         r"$\tau^{\beta} \kappa$",
     )
@@ -155,7 +168,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
         masked_vorticity,
         ss_axes[1],
         vorticity_opt,
-        masked_on_grid_xi,
+        masked_vort_grid_xi,
         "Compensated vorticity",
         r"$\tau \omega$",
     )
@@ -164,7 +177,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
         masked_tension,
         ss_axes[2],
         tension_opt,
-        masked_off_grid_xi,
+        masked_tens_grid_xi,
         "Compensated tension",
         r"$\tau^{2-2\beta} \sigma$",
     )
@@ -176,32 +189,43 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     ss_fig.tight_layout()
 
     os.chdir(saveloc)
-    title = f"curvature_vorticity_tension_ss_{beta:.3f}.png"
+    title = f"curvature_vorticity_tension_ss_{beta:.3f}.png"  # png"
     print(f"Figure saved as {title}")
     plt.savefig(title, pad_inches=0)
     plt.close()
 
-    curvature_residual = np.sum(
-        orthogonal_distance(
-            np.vstack((np.log(masked_on_grid_xi), np.log(masked_curvature))),
-            curvature_opt[0],
-            curvature_opt[1],
+    # normalized residual, to be invariant to number of points
+    curvature_residual = (
+        np.sum(
+            orthogonal_distance(
+                np.vstack((np.log(masked_curv_grid_xi), np.log(masked_curvature))),
+                curvature_opt[0],
+                curvature_opt[1],
+            )
         )
+        / masked_curv_grid_xi.size
     )
-    vorticity_residual = np.sum(
-        orthogonal_distance(
-            np.vstack((np.log(masked_on_grid_xi), np.log(masked_vorticity))),
-            vorticity_opt[0],
-            vorticity_opt[1],
+    vorticity_residual = (
+        np.sum(
+            orthogonal_distance(
+                np.vstack((np.log(masked_vort_grid_xi), np.log(masked_vorticity))),
+                vorticity_opt[0],
+                vorticity_opt[1],
+            )
         )
+        / masked_vort_grid_xi.size
     )
-    tension_residual = np.sum(
-        orthogonal_distance(
-            np.vstack((np.log(masked_off_grid_xi), np.log(masked_tension))),
-            tension_opt[0],
-            tension_opt[1],
+    tension_residual = (
+        np.sum(
+            orthogonal_distance(
+                np.vstack((np.log(masked_tens_grid_xi), np.log(masked_tension))),
+                tension_opt[0],
+                tension_opt[1],
+            )
         )
+        / masked_tens_grid_xi.size
     )
+
     return curvature_residual, vorticity_residual, tension_residual
 
 
