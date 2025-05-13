@@ -33,20 +33,30 @@ else:
     ffmpeg_in_downloads = False
     number_of_cores = 4
 
-# ---------------------------SIMULATION PARAMETERS-----------------------------
-# Simulation Time Parameters
-# N = 125000
-N = 25000
-# delta_t = 0.0002  # time size
-delta_t = 0.001
+res = "high_res"  # "low_res" , "other"
 
-# Chain, length, grid spacing parameters
-# M = 1000  # number of string segments
-M = 200
-L = 2 * np.pi  # total string length
-delta_s = L / M  # segment size
-grid_information = [delta_s, M]
-s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
+# ---------------------------SIMULATION PARAMETERS-----------------------------
+if res == "high_res":
+    N = 125000
+    delta_t = 0.0002  # time size
+
+    # Chain, length, grid spacing parameters
+    M = 1000  # number of string segments
+    L = 2 * np.pi  # total string length
+    delta_s = L / M  # segment size
+    grid_information = [delta_s, M]
+    s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
+
+if res == "low_res":
+    N = 25000
+    delta_t = 0.001  # time size
+
+    # Chain, length, grid spacing parameters
+    M = 200  # number of string segments
+    L = 2 * np.pi  # total string length
+    delta_s = L / M  # segment size
+    grid_information = [delta_s, M]
+    s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
 
 # Regularizations
 do_dissipation = False  # x_sst
@@ -92,8 +102,10 @@ scalar_array_shape = (M, N_limit)
 system_scalar_array_shape = N_limit
 
 # --------------------------------MOVIE PARAMETERS-----------------------------
-time_steps_per_frame = 40 * 2
-# time_steps_per_frame = 40 * 5  # How many time steps go into each animation frame
+if res == "high_res":
+    time_steps_per_frame = 40 * 5  # How many time steps go into each animation frame
+if res == "low_res":
+    time_steps_per_frame = 40 * 2
 fps = 15
 start_frame = 0
 last_frame = 0

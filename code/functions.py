@@ -548,7 +548,7 @@ def calculate_passive_variable(
 def get_energy(i, L, initial_energy):
     rdot = np.load(f"rdot_data_{i}.npy")
     energy = 0.5 * L * np.sum(norm(rdot, axis=0) ** 2, axis=0)
-    energy = 1 - (energy / initial_energy)
+    energy = (energy / initial_energy) - 1
 
     return energy
 

@@ -14,8 +14,8 @@ def lin_func(x, a, b):
 
 if __name__ == "__main__":
     central_beta = 1.500
-    refinement = 0.005
-    number = 20
+    refinement = 0.001
+    number = 1000
 
     # Make arrays to track fitting residuals
     curvature_residuals = np.empty(number + 1)
@@ -51,6 +51,57 @@ if __name__ == "__main__":
         vorticity_residuals[residual_counter] = vr
         tension_residuals[residual_counter] = tr
 
+    plt.plot(
+            central_beta + refinement * (np.arange(number + 1) - number // 2 ),
+            curvature_residuals,
+            label="Curvature residuals",
+            color="black",
+            linestyle="solid",
+            )
+    plt.plot(
+            central_beta + refinement * (np.arange(number + 1) - number // 2 ),
+            vorticity_residuals,
+            label="Vorticity residuals",
+            color="black",
+            linestyle="dashed",
+            )
+    plt.plot(
+            central_beta + refinement * (np.arange(number + 1) - number // 2 ),
+            tension_residuals,
+            label="Tension residuals",
+            color="black",
+            linestyle="dotted",
+            )
+
+    minima_location = np.array(
+            [
+                curvature_residuals.argmin(), 
+                vorticity_residuals.argmin(), 
+                tension_residuals.argmin(),
+                ]
+            )
+    minima = np.array([curvature_residuals.min(),
+                       vorticity_residuals.min(),
+                       tension_residuals.min(),
+                       ]
+                      )
+
+    plt.scatter(
+            central_beta + refinement * (minima_location - number // 2 ),
+            minima,
+            color="black",
+            label="Minima",
+            )
+
+    plt.title("Normalized residual vs Beta")
+    plt.xlabel(r'Beta $\beta$')
+    plt.ylabel('Normalized residual')
+    plt.legend()
+    plt.savefig("residual_plot.eps", pad_inches=0)
+    #plt.show()
+
+    print("\n\n\n")
+
     print("Beta with least orthogonal distance to line")
     print(
         f"Curvature: {central_beta + refinement * (curvature_residuals.argmin() - number//2)}"
@@ -62,10 +113,20 @@ if __name__ == "__main__":
         f"Tension : {central_beta + refinement * (tension_residuals.argmin() - number//2)}"
     )
 
+    print("\nRange of residuals")
+    print(f"Curvature: {np.ptp(curvature_residuals)}")
+    print(f"Vorticity: {np.ptp(vorticity_residuals)}")
+    print(f"Tension: {np.ptp(tension_residuals)}")
+
     print("\nStd of residuals")
     print(f"Curvature: {np.std(curvature_residuals)}")
     print(f"Vorticity: {np.std(vorticity_residuals)}")
     print(f"Tension: {np.std(tension_residuals)}")
+
+    print("\nMean of residuals")
+    print(f"Curvature: {np.mean(curvature_residuals)}")
+    print(f"Vorticity: {np.mean(vorticity_residuals)}")
+    print(f"Tension: {np.mean(tension_residuals)}")
 
     print("\nResiduals")
     print(f"Curvature: {(curvature_residuals)}")

@@ -35,15 +35,15 @@ if __name__ == "__main__":
     # make a figure with 3 pltos for tension, vorticity, and curvature
     scale = 2
 
-    plot_grid = GridSpec(2,4)
-    plot_grid.update(wspace=0.5) #??
+    plot_grid = GridSpec(2, 4)
+    plot_grid.update(wspace=0.5)  # ??
 
-    size=9
-    fig = plt.figure(figsize=(9,9),layout="constrained")
+    size = 9
+    fig = plt.figure(figsize=(9, 9), layout="constrained")
     ax1 = fig.add_subplot(plot_grid[0, :2], box_aspect=1)
     ax2 = fig.add_subplot(plot_grid[0, 2:], box_aspect=1)
     ax3 = fig.add_subplot(plot_grid[1, 1:3], box_aspect=1)
-    axes = [ax1,ax2,ax3]
+    axes = [ax1, ax2, ax3]
 
     # fig, axes = plt.subplots(
     #     3,
@@ -58,7 +58,10 @@ if __name__ == "__main__":
     # draw a y=0 line since axes will be removed
     for axis in axes:
         axis.plot(
-            np.linspace(0, L, M) / np.pi, np.zeros((M,)), color="black", linestyle="dashed"
+            np.linspace(0, L, M) / np.pi,
+            np.zeros((M,)),
+            color="black",
+            linestyle="dashed",
             # see below why / np.pi
         )
 
@@ -104,8 +107,8 @@ if __name__ == "__main__":
         axis.set_xlabel(r"Arc length $s$")
         axis.set_ylabel(ylabel)
 
-    axes[0].set_ylim(0,10)
-    axes[1].set_ylim(-0.3,0.3)
+    axes[0].set_ylim(0, 10)
+    axes[1].set_ylim(-0.3, 0.3)
 
     fig.tight_layout()
 
