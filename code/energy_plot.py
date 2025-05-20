@@ -45,4 +45,4 @@ if __name__ == "__main__":
     axis.set_xlabel(r"Time $t$")
     axis.set_title("Fractional energy over time from initial conditions")
     axis.legend()
-    plt.savefig("energy_conservation.eps", pad_inches=0)
+    plt.savefig("energy_conservation.png", pad_inches=0)

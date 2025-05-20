@@ -362,7 +362,8 @@ def get_tension(state, grid_information, regularizations, reg_coefficients):
     transformation_matrix = transformation_matrix.tocsc()
 
     # Solve the matrix equation for tension
-    tension = spsolve(transformation_matrix, inhomo_term)
+    # tension = spsolve(transformation_matrix, inhomo_term)
+    tension = bicg(transformation_matrix, inhomo_term)[0]
 
     return tension
 

@@ -87,7 +87,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{May 10, 2025}
+\date{May 20, 2025}
 
 \begin{document}
 
@@ -276,8 +276,32 @@ as
 	}
 \end{figure}
 
-With this definition, we can then show, by the no-stretch constraint, 
-that $\norm{\pd{st} x} = \norm{\omega}$.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./images/max_min_plot}
+	\caption{Maximum curvature $\kappa_\text{max}$, 
+		maximum vorticity $\omega_\text{max}$, 
+		and minimum tension $\sigma_\text{min}$ 
+		throughout a $2\pi$-long chain plotted against 
+		remaining time to blow up $\tau$
+		fitted after the appearance of self-similarity and before loss of resolution
+		(M=1000 links). 
+		Based on self-similar formulas for 
+		curvature \eqref{eq:comp_curv}, 
+		vorticity \eqref{eq:comp_vort}, and
+		tension \eqref{eq:comp_tens} at $\beta = 3/2$, 
+		the fitted slopes deviate from their expected values by
+		curvature $12.9\%$, 
+		vorticity $-12.9\%$, and
+		tension $-13.1\%$.
+	}
+\end{figure}
+
+
+With these definitions of curvature and vorticity, we can then show, by the 
+no-stretch constraint, that $\norm{\pd{st} x} = \norm{\omega}$.
+
+\newpage
 
 \subsubsection{Equal norms of $\pd{st} x$ and $\omega$}
 
@@ -515,10 +539,10 @@ From this, one should expect to find the following self-similar functions of
 $\xi = s\tau^{-\beta}$ around the eventual singular point $s=0$ by 
 compensating with some power of $\tau$:
 \begin{align}
-	\label{eq:comp_vort}
-	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
 	\label{eq:comp_curv}
 	\tau^\beta 	 \kappa(s,t) &= f'(\xi) \\ 
+	\label{eq:comp_vort}
+	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
 	\label{eq:comp_tens}
 	\tau^{2-2\beta} \sigma(s,t) &= g(\xi)
 \end{align}
@@ -782,7 +806,7 @@ of the singularity as a cusp.
 
 It is notable that there was no use of a Greens function for the tension 
 $\sigma$ as in Preston \cite{Preston_Motion}, and this is because we do not 
-prove that the motion of the chain approximates the motion of the loop. 
+prove that the motion of the chain approximates the motion of the loop.
 The analysis in section \ref{sec:curv_vort} uses techniques found in an 
 introduction to analysis course.
 
@@ -835,11 +859,34 @@ Two interpretations not analyzed here are offered below.
 Additionally, we ask if there are `simple' sufficient conditions for initial
 conditions that obey the velocity constraint.
 
+Finally, we note that the energy growth after the blow up is highly unexpected.
+When taking the perspective that the string is similar to fluids, one may expect to
+see a decrease in the energy, but instead it increases.
+I suspect that this is a feature of the simple simulation scheme.
+This increase in energy would imply that the speed $\norm{\pd{t} x_i}$ is consistently
+being over-estimated.
+This can happen from the forward Euler time-stepping not tracking the high jerk 
+(third time derivative $\pd{ttt} x_i$) experienced at the corner of the shocks well,
+since forward Euler methods have $\mathcal{O}(\Delta t)$ error.
+Another possibility is the over-estimation of tension $\sigma$. 
+While a central-difference scheme is used the simulation is still not expected to 
+handle the very sharp angles of the shocks well as central-difference has 
+$\mathcal{O}((\Delta s)^2)$ error.
+However, this is still an open question to be commented on in work with more 
+sophisticated simulation schemes.
+
 % Finally, we can ask about evolution in terms of regular homotopies.
 % The entire curve $C_t$ at a given time $t$ is given by $C_t = x([0,L), t)$.
 % If I define a map $\Phi : $
 
-\newpage
+\textbf{Acknowledgements} 
+I thank my advisor Professor Theodore Drivas for his ongoing 
+encouragement, support, and insight throughout the project.
+I would like to thank my friend Leslie Yan for interesting discussions
+on the physical intuition of the string.
+I express my gratitude for the Summer Math Foundation for funding this 
+project.
+
 \section{Appendix}
 \label{sec:appendix}
 
@@ -1191,6 +1238,50 @@ progressively higher resolutions would need to be performed.
 % \subsubsection{Circulation}
 % \subsubsection{Total linear momentum}
 % \subsubsection{Total angular momentum}
+
+% \subsection*{Parabolic vs. hyperbolic regimes}
+% 
+% The system as a whole is interesting because of the extra term
+% from the product rule: $\pd{s} \sigma \pd{s}x$.
+% In the equation of motion \note{eqref}, there is a balance between this term
+% and the second derivative term found in the linear equation, $\sigma \pd{ss}x$.
+% We would like to separate out the two behaviors into regimes where one term
+% dominates the other. 
+% Qualitatively, wherever 
+% $\norm{\pd{s} \sigma} \gg \norm{\sigma \pd{ss} x}$,
+% the equation is `more parabolic,'and wherever 
+% $\norm{\pd{s} \sigma} \ll \norm{\sigma \pd{ss} x}$,
+% it is `more hyperbolic.'
+% It is notable that in both extremes, the equation becomes more and more linear,
+% and the non-linearity comes from where both terms are of comparable scales.
+% We can try to get a solution by piecing together a solutions for the two
+% 
+% Notes: 
+% \begin{enumerate}
+% 	\item {
+% 			I find it striking that the self-similar solution to the heat 
+% 			equation is what makes up its fundamental solution (see Evans 
+% 			PDEs on the heat equation).  
+% 		}	
+% 	\item {
+% 			This is the central idea behind matched asymptotics, but I want to
+% 			do something that I think(?) is different. 
+% 			I want to use the $\chi_{\delta}(s) \coloneq \chi(s/\delta)$,
+% 			bump function to separate out the solution into two parts.
+% 			\begin{align*}
+% 				x(s,t) = (1-\chi_\delta(s))f_\text{hyp}(s,t) 
+% 				+ \chi_\delta(s) f_\text{para}(s,t)
+% 			\end{align*}, but this doesn't really make sense.
+% 			I would want to guess a solution of the form of something like:
+% 			\begin{align*}
+% 				x(s,t) = \sum_{i\text{-th vorticity zero}} 
+% 				\chi_{\delta(t)}(s-s_i) x_\pm(s,t)
+% 			\end{align*}, where $x_\pm$ is some function depending on the sign
+% 			of the signed curvature $k$ or $\pd{s} \omega$. 
+% 		}
+% \end{enumerate}
+
+
 
 \newpage
 \subsection{Optimizing $\beta$}
