@@ -1,0 +1,128 @@
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import MultipleLocator, FormatStrFormatter
+from scipy.optimize import curve_fit
+from functions import *
+from parameters import *
+
+
+if __name__ == "__main__":
+
+    # try to change directory, if it fails quit
+    try:
+        original_path = os.getcwd()
+        change_directory()
+    except OSError as error:
+        print("Check that the parameters match an existing simulation.")
+        print("The error given was")
+        print(error)
+    # make a figure with 3 pltos for tension, vorticity, and curvature
+    scale = 2
+
+    plot_grid = GridSpec(2, 4)
+    plot_grid.update(wspace=0.5)  # ??
+
+    size = 9
+    fig = plt.figure(figsize=(9, 9), layout="constrained")
+    ax1 = fig.add_subplot(plot_grid[0, :2], box_aspect=1)
+    ax2 = fig.add_subplot(plot_grid[0, 2:], box_aspect=1)
+    ax3 = fig.add_subplot(plot_grid[1, 1:3], box_aspect=1)
+    axes = [ax1, ax2, ax3]
+
+    # load all of the data, plot all of the data
+    i = 1
+    max_curvature = np.load(f"max_curvature_{i}.npy")
+    max_vorticity = np.load(f"max_vorticity_{i}.npy")
+    min_tension = np.load(f"min_tension_{i}.npy")
+
+    tau = (max_curvature.argmax() - np.arange(0, max_curvature.argmax())) * delta_t
+    tau_range = range(0, max_curvature.argmax())
+
+    curvature_fitting_range = (10e-1, 5e0) 
+    curvature_index_fitting_range = range(
+        max_curvature.argmax() - int(curvature_fitting_range[1] / delta_t), 
+        max_curvature.argmax() - int(curvature_fitting_range[0] / delta_t)
+    )
+    vorticity_fitting_range = (10e-1, 5e0)
+    vorticity_index_fitting_range = range(
+        max_curvature.argmax() - int(vorticity_fitting_range[1] / delta_t), 
+        max_curvature.argmax() - int(vorticity_fitting_range[0] / delta_t)
+    )
+    tension_fitting_range = (10e-1, 5e0)
+    tension_index_fitting_range = range(
+        max_curvature.argmax() - int(tension_fitting_range[1] / delta_t), 
+        max_curvature.argmax() - int(tension_fitting_range[0] / delta_t)
+    )
+
+    fitting_ranges = [
+            curvature_fitting_range,
+            vorticity_fitting_range,
+            tension_fitting_range,
+            ]
+    fitting_index_ranges = [
+            curvature_index_fitting_range,
+            vorticity_index_fitting_range,
+            tension_index_fitting_range,
+            ]
+    
+
+    def plot_quantity(tau, quantity, fitting_range, params, axis, title, ylabel):
+        # plot data
+        axis.loglog(tau, quantity, color="black", label="Data")
+
+        # plot fit
+        tau_space = np.linspace(fitting_range[0], fitting_range[1], 200)
+        axis.loglog(
+            tau_space,
+            np.exp(linear_function(np.log(tau_space), params[0], params[1])),
+            color="red",
+            linestyle="dashed",
+            label=f"Fit: ln(y) = {param[0]:.2f}ln(x) + {param[1]:.2f}"
+        )
+
+        axis.set_title(title, fontsize=15, fontweight="bold")
+        axis.set_xlabel(r"Time to blow up $\tau$")
+        axis.set_ylabel(ylabel)
+        axis.legend()
+
+    quantities = [
+        max_curvature[tau_range],
+        max_vorticity[tau_range],
+        min_tension[tau_range],
+    ]
+    titles = ["Maximum Curvature", "Maximum Vorticity", "Minimum Tension"]
+    ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
+
+    def linear_function(x, a, b):
+        return a * x + b
+
+    params = [0, 0, 0]
+    scaling_errors = [0, 0, 0]
+    for quantity, fitting_range, i in zip(quantities, fitting_index_ranges, range(3)):
+        params[i], param_errors = curve_fit(
+            linear_function,
+            np.log(tau[fitting_range]),
+            np.log(quantity[fitting_range]),
+        )
+        scaling_errors[i] = np.sqrt(param_errors[0][0])
+    
+
+    zipped_quantities = zip(
+        quantities, fitting_ranges, params, scaling_errors, axes, titles, ylabels
+    ) 
+    for quantity, fitting_range, param, scaling_error, axis, title, ylabel in zipped_quantities:
+        plot_quantity(tau, quantity, fitting_range, param, axis, title, ylabel)
+        print(f"{title}: {param[0]} pm {scaling_error}")
+
+    print("\nPercent errors from beta:")
+    print(f"Curvature: {-(-1.5-params[0][0])/1.5}")
+    print(f"Vorticity: {-(-2/3-params[1][0])/(2/3)}")
+    print(f"Tension: {-(1-params[2][0])/1}")
+
+    fig.tight_layout()
+
+    os.chdir(original_path)
+    title = "max_min_plot.eps"
+    print(f"Figure saved as {title} ")
+    plt.savefig(title, pad_inches=0)
