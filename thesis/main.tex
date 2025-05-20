@@ -87,7 +87,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{May 8, 2025}
+\date{May 10, 2025}
 
 \begin{document}
 
@@ -102,7 +102,7 @@
 		\cite{Thess} about the scaling of vorticity and curvature as 
 		they approach the blow up time.
 		Additionally, some results about vorticity and curvature are proven
-		with techniques learned in a first semester undergraduate 
+		using techniques learned in a first semester undergraduate 
 		analysis course.
 		%and reviews analogous results from Preston's analysis of the 
 		%inextensible string with one fixed and one free end
@@ -137,17 +137,19 @@
 	% I can move vorticity and curvature definitions to their own section
 % Background
 This writeup reproduces numerical \cite{Thess} %and analytic \cite{Preston_Motion}
-work done on the system governing an inextensible loop of thread. 
+work done on the system governing a thin, inextensible loop of string. 
 Section \ref{sec:system} introduces the basic equations and quantities of 
 the system.
 Section \ref{sec:curv_vort}, specifically, defines curvature and vorticity for 
 the string and discusses some results about them with tension.
+Section \ref{sec:velocity_constraint} is a brief discussion on the complications arising
+from taking the time derivative of the no-stretch constraint.
 Section \ref{sec:self-sim} reviews the apparent self-similar behavior driving
 the blow up seen in the numerics here and Thess et al. \cite{Thess}.
 Section \ref{sec:disc} discusses the status of what is known about singularity
 formation.
 Section \ref{sec:appendix} is the appendix containing the longer derivations,
-the details of the numerical scheme inspired by Preston's chain 
+the details of the numerical scheme using Preston's chain 
 approximation \cite{Preston_Motion}, and energy conservation.
 
 As noted by Thess et al. and Preston, the motivation for studying this system 
@@ -174,7 +176,6 @@ forming singularities as pictured below in figure \ref{fig:time_series}.
 
 When seeing an apparent singularity in the numerics, it is natural to try to
 classify it using those numerics.
-
 We attempt to do this in this paper, but first let us introduce the system and
 the relevant quantities.
 
@@ -261,6 +262,7 @@ as
 \begin{align}
 	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
 \end{align}
+\vspace{-1cm}
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\textwidth]{./images/curvature_vorticity_tension}
@@ -269,6 +271,8 @@ as
 		and $18.0$ in light-to-dark order from the chain simulation 
 		(M=1000 links). Curvature and vorticity plots are cut off to show the
 		detail at times farther from the blow up time. 
+		$s=0.5 \pi$ and $s=1.5 \pi$ correspond to the top and bottom tips of 
+		the loops in the simulation respectively.
 	}
 \end{figure}
 
@@ -335,7 +339,7 @@ terms of vorticity $\omega$ and curvature $\kappa$.
 	Using \eqref{eq:constraint}, \eqref{eq:relation_2} and \eqref{eq:relation_3},
 	the right side becomes 
 	\begin{equation*}
-		\pd{s}x \cdot \pd{stt} x = \partial{ss} \sigma - \norm{\pd{ss} x}^2 \sigma
+		\pd{s}x \cdot \pd{stt} x = \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma
 	\end{equation*}
 	Using \eqref{eq:relation_1} and rearranging, 
 	we recover Preston's \cite{Preston_Motion} tension equation 
@@ -436,10 +440,9 @@ say that tension zeros are only possible at vorticity zeros.
 	Therefore, $\omega(s',t) = 0$.
 \end{proof}
 
-Additionally, there is also this apparently random result relating the 
-derivative of the curvature with its square. 
-Hopefully, if the derivative of the curvature can be bounded, 
-then the curvature will be too.
+Additionally, there is this result relating the derivative of the curvature 
+with its square. 
+Its significance, if any, is not understood.
 
 \subsubsection{$\norm{\pd{s} \kappa}$ bounds $\norm{\kappa}^2$}
 
@@ -461,6 +464,10 @@ then the curvature will be too.
 	$\norm{\cdot}$ is an absolute value, while everywhere else $\norm{\cdot}$ 
 	is the norm.
 \end{proof}
+
+Like any other result from the Cauchy-Schwarz inequality, it is sharp when
+the $\pd{s} x$ and $\pd{s}\kappa$ are aligned or anti-aligned at a point 
+along the string.
 
 \newpage
 \section{Self-similarity}
@@ -521,8 +528,12 @@ Thess et al. uses a numerical shooting method to show $\beta$ can be near $3/2$.
 This justifies scanning around $\beta = 3/2$ to calculate the compensated 
 quantities from equations
 \eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens}.
-We found that $\beta=(1.45 \footnote{\note{No beta actually minimizes the residual,
-since it seems to basically linearly increase with beta}},1.530,1.505)$ minimize the mean orthogonal distance 
+We found that $\beta=(1.000 \footnote{No $\beta\in[1,2]$ actually minimizes the 
+	residual on the region of $\xi$ where the functions are self-similar. 
+	See the figure \ref{fig:residual} for the residuals plotted against $\beta$ 
+	in the appendix for more details.
+},1.520,1.506)$ 
+minimize the mean orthogonal distance 
 to the fit line for curvature, vorticity, and tension. 
 The plots for $\beta=1.50$ are pictured below.
 \begin{figure}[H]
@@ -532,22 +543,23 @@ The plots for $\beta=1.50$ are pictured below.
 		 Log-log plots of compensated curvature $\tau^\beta \kappa$ (left), 
 		 compensated vorticity $\tau \omega$ (middle), and
 		 compensated tension $\tau^{2-2\beta}\sigma$ (right) against the 
-		 self-similar variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$ from 
+		 self-similar variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$, from 
 		 the numerical simulation. 
-		 The data shown is only for five links (out of 200 total) around the 
-		 singular point and only from times $t=17.5$ up until the blow up time
+		 The data shown is only for five links left and right of the blow up
+		 link ($M=1000$ links) for times $t=17.5$ up until the blow up time
 		 $T=18.2724$.
 		 The fitted red, dashed lines have slopes of 
-		 $-1.037 \pm 0.026$ (curvature),
-		 $-0.667 \pm 0.015$ (vorticity), and 
-		 $0.677 \pm 0.016$ (tension) on the plotted region.
+		 $-1.018 \pm 0.034$ (curvature),
+		 $-0.667 \pm 0.020$ (vorticity), and 
+		 $0.672 \pm 0.022$ (tension) on the fitted region.
 	}
 	\label{fig:curvature_vorticity_tension_ss}
 \end{figure}
 
 The fact that the quantities came out as lines when plotted against $\norm{\xi}$ 
 on the loglog plot supports the idea that the compensated versions of
-curvature, vorticity, and tension are self-similar quantities. 
+curvature, vorticity, and tension are self-similar quantities for a particular
+regime of $\xi$.
 Additionally, the slopes of the lines of best fit suggest their scaling to 
 leading order up to multiplication by a constant.
 
@@ -887,8 +899,8 @@ In this, I only consider the uniform string, $\rho(s) = 1$.
 	\pd{tt}x(s,t) &= \pd{s}(\sigma(s,t) \pd{s}x(s,t))
 \end{align*}
 
-\subsection{Numerical simulation}
-The numerical simulation is based off the physical approximation of the string
+\subsection{Finite approximation and simulation}
+The numerical simulation is based off the finite approximation of the string
 by a discrete chain. 
 In Preston's paper \cite{Preston_Motion}, he proves that the motion of the 
 chain approaches the string in the discrete to continuous limit in order to
@@ -897,18 +909,22 @@ prove uniqueness and existence for solutions for the string in short times.
 Here, we use the chain equations for simulation as, Preston did in 
 \cite{Preston_H1}.
 This turns the tension equation into a matrix equation \eqref{eq:chain_tension}. 
-Time-evolution is discretized by a simple Euler method. 
-The choice of initial conditions is similar to those in Thess et al. 
-\cite{Thess} but differ for reasons stated in section 
+
+For the rest of the simulation details, 
+time-evolution is discretized by a simple Euler method, and 
+the choice of initial conditions is similar to those in Thess et al.  \cite{Thess}. 
+The difference in initial conditions is discussed in section 
 \ref{sec:velocity_constraint}. 
-We used the initial conditions from the caption of figure \ref{fig:time_series}.
+The initial conditions used are from the caption of figure \ref{fig:time_series}.
+\begin{align*}
+	x(s,0) &= \cos(s) e_x + \sin(s) e_y \\
+	\pd{t} x(s,0) &=-2/30 \cos^3(s) e_x + 2/30 \sin^3(s) e_y
+\end{align*}
 
 The combination of discrete time steps and Preston’s chain scheme make it
 so the blow up time and configuration are effectively “skipped” over. 
 While its accuracy compared to the string is questionable, post-“blow up” 
 evolution is possible resulting in what appear to be shocks.
-In this section of the appendix, I’ll go over the chain scheme, the modification
-to Thess’s initial conditions, and the post-``blow up” evolution.
 
 \subsubsection{Derivation of chain equation of motion}
 Consider a chain loop of length $1$ constructed out of $n$ joints 
@@ -1136,24 +1152,17 @@ as
 	\includegraphics[width=\linewidth]{./images/energy_conservation}
 	\caption{
 	Plot of the energy over time in the numerical simulation for $2\pi$-long
-	chain with $M=1000$ links.
+	chain with $M=200$ and $M=1000$ links.
 	}
 \end{figure}
 
-While energy is clearly not conserved after the blow up in this simulation, 
-the energy for the lower resolution simulation loses more energy after the blow 
-up.
-Therefore, it is unclear if energy is conserved after or through the blow up
-time.
+Some time after the blow up, energy seems to grow, which is unphysical.
+This means either energy is not conserved after blow up or that the simulation
+is unphysical at this point.
+To get a better idea of either, a proof or counterexample would need to be 
+provided for energy conservation of weak solutions or more simulations with 
+progressively higher resolutions would need to be performed.
 
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\linewidth]{./images/energy_conservation_low_res}
-	\caption{
-	Plot of the energy over time in the numerical simulation for $2\pi$-long
-	chain with $M=200$ links.
-	}
-\end{figure}
 
 % Continuous symmetries
 % \begin{itemize}
@@ -1182,6 +1191,39 @@ time.
 % \subsubsection{Circulation}
 % \subsubsection{Total linear momentum}
 % \subsubsection{Total angular momentum}
+
+\newpage
+\subsection{Optimizing $\beta$}
+When justifying the estimate of $\beta$, we made several plots of the 
+quantities on the region of $3\cdot 10^0 \leq \xi \leq 1\cdot 10^5$ 
+where they appeared self-similar and 
+measured the orthogonal distance of each point from the fit line.
+To get the `normalized residual,' we then divided by the number of points
+in the region in order for this measure to not depend on the number of points
+in the region.
+
+This worked for vorticity and tension where there are clear minima in the 
+region, but curvature had no such obvious minimum.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{./images/residual_plot}
+	\caption{
+		Normalized residuals of curvature, vorticity, and tension from the 
+		line of fit on the self-similar region 
+		$(\xi \in [3\cdot10^0,1\cdot10^5])$ in a scan through $\beta$'s 
+		spaced $0.001$ apart.
+		The dots indicate the minimum values for quantities. 
+		The minima are $1.000$ (curvature), $1.520$ (vorticity), and 
+		$1.506$ (tension).
+	}
+	\label{fig:residual}
+\end{figure}
+
+Despite the curvature not minimizing on the interior of this region of
+$\beta$'s, the range of the curvature residuals is $0.0067$, when their 
+mean is an order of magnitude larger at $0.0273 \pm 0.0020$.
+
 
 \bibliography{ref}
 \bibliographystyle{plain}

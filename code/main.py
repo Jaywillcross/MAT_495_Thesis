@@ -258,7 +258,7 @@ def pre_movie_calculations():
     # efficiently using numpy built-ins
 
     # calculate the initial_energy
-    initial_energy = 1 - get_energy(1, L, 1)[0]
+    initial_energy = get_energy(1, L, 1)[0] + 1
     calculate_passive_variable(
         "energy", get_energy, number_of_saves, N_limit, [L, initial_energy]
     )

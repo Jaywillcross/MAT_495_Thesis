@@ -3,8 +3,8 @@ from functions import *
 from parameters import *
 
 # Each frame time is when in the simulation to grab the frame
-first_time = 18 
-last_time = 25 
+first_time = 18
+last_time = 25
 frame_times = [
     first_time,
     (last_time - first_time) * (1 / 4) + first_time,
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     fig.tight_layout()
 
     title = "time_series.eps"
-    print(f'Figure saved as {title} ')
+    print(f"Figure saved as {title} ")
     plt.savefig(
         title,
         pad_inches=0,
