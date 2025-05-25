@@ -32,7 +32,8 @@
 \newcommand{\pd}[1]{\partial_{#1}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\norm}[1]{\left\lvert{#1}\right\rvert}
+\newcommand{\norm}[1]{\left\lVert{#1}\right\rVert}
+\newcommand{\abs}[1]{\left\lvert{#1}\right\rvert}
 \newcommand{\conj}[1]{\overline{#1}}
 
 \newcommand{\st}{\text{ s.t. }}
@@ -98,7 +99,7 @@
 	\normalsize{
 		In a 2D inextensible loop, self-similar evolution can numerically
 		be shown to produce singularities within a finite `blow up' time. 
-		This writeup reproduces numerical results from Thess et al.
+		This writeup reproduces and adds to numerical results from Thess et al.
 		\cite{Thess} about the scaling of vorticity and curvature as 
 		they approach the blow up time.
 		Additionally, some results about vorticity and curvature are proven
@@ -136,8 +137,26 @@
 % that will be worked with.
 	% I can move vorticity and curvature definitions to their own section
 % Background
-This writeup reproduces numerical \cite{Thess} %and analytic \cite{Preston_Motion}
-work done on the system governing a thin, inextensible loop of string. 
+
+This writeup studies the dynamics of an inextensible string with periodic boundary
+conditions. 
+One derives the equation of motion of the inextensible string with constrained
+optimization of the action functional analogously to the way the
+equation of motion for an incompressible fluid is derived. 
+The loop boundary conditions are interesting because the string then exhibits curvature
+blow up through a shrinking loop (Figure \ref{fig:time_series}) structure like the `cinching' of a knot.
+This phenomenon is analogous to vortex stretching in a fluid and
+can possibly give insight into blow up in fluids.
+
+We reproduce and expand on numerical 
+work done by Thess et al.\cite{Thess}
+on the system governing a thin, inextensible loop of string, and 
+analytical work is inspired by the comments and results of 
+Preston in his work on inextensible whip or string with one free and one fixed end  
+in \cite{Preston_H1}, \cite{Preston_Motion}, and \cite{Preston_Geometry}.
+Towards the ends of studying singularity formation, we would like to better understand
+the relationship between the curvature, vorticity, and tension along the string.
+
 Section \ref{sec:system} introduces the basic equations and quantities of 
 the system.
 Section \ref{sec:curv_vort}, specifically, defines curvature and vorticity for 
@@ -152,14 +171,14 @@ Section \ref{sec:appendix} is the appendix containing the longer derivations,
 the details of the numerical scheme using Preston's chain 
 approximation \cite{Preston_Motion}, and energy conservation.
 
-As noted by Thess et al. and Preston, the motivation for studying this system 
-comes from its qualitative similarities to the Euler equations. 
-Both are evolution equations of a continuum of particles with a volume- or 
-length-preserving constraint. 
-Information about the string could give better insight for 
-analysis of fluids. 
-Most relevantly, the inextensible string is capable of 
-forming singularities as pictured below in figure \ref{fig:time_series}. 
+% As noted by Thess et al. and Preston, the motivation for studying this system 
+% comes from its qualitative similarities to the Euler equations. 
+% Both are evolution equations of a continuum of particles with a volume- or 
+% length-preserving constraint. 
+% Information about the string could give better insight for 
+% analysis of fluids. 
+% Most relevantly, the inextensible string is capable of 
+% forming singularities as pictured below in figure \ref{fig:time_series}. 
 
 \begin{figure}[H]
 	\centering
@@ -174,10 +193,10 @@ forming singularities as pictured below in figure \ref{fig:time_series}.
 	\label{fig:time_series}
 \end{figure}
 
-When seeing an apparent singularity in the numerics, it is natural to try to
-classify it using those numerics.
-We attempt to do this in this paper, but first let us introduce the system and
-the relevant quantities.
+% When seeing an apparent singularity in the numerics, it is natural to try to
+% classify it using those numerics.
+% We attempt to do this in this paper, but first let us introduce the system and
+% the relevant quantities.
 
 
 \newpage
@@ -250,17 +269,17 @@ to obtain results about the tension.
 \label{sec:curv_vort}
 
 % Introduce vorticity and curvature variables
-Given that the system is a string, it is reasonable to define curvature \\ %here to make defn stay on one line
+Given that the system is a string $x([0,1],t)$, it is reasonable to define curvature \\ %here to make defn stay on one line
 $\kappa: [0,1] \times [0,T) \to \R^2 $ as 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t).
 \end{align} 
 
-To capture the notion of how the velocity rotates for the string, 
+To capture the notion of how the velocity $\pd{t} x(s,t)$ rotates for the string $x([0,1],t)$, 
 Thess et al. \cite{Thess} define vorticity $\omega:[0,1] \times [0,T) \to \R^2$ 
 as
 \begin{align}
-	\omega(s,t) \coloneq (\pd{s} x \times \pd{st} x) \cdot e_z.
+	\omega(s,t) \coloneq \pd{s} x^\perp(s,t) \cdot \pd{st} x(s,t).
 \end{align}
 \vspace{-1cm}
 \begin{figure}[H]
@@ -313,22 +332,6 @@ no-stretch constraint, that $\norm{\pd{st} x} = \norm{\omega}$.
 \begin{proof}
 	This immediately follows from the orthogonality of $\pd{s} x(s,t)$ and 
 	$\pd{st} x(s,t)$ from \eqref{eq:relation_0}. 
-	\begin{align*}
-		&0 = \pd{s} x(s,t) \cdot \pd{st} x(s,t)  \\
-		&0 = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \cos\theta \\
-		&0 = \norm{\pd{st} x(s,t)} \cos(\theta) \\
-		\Rightarrow &(\norm{\pd{st} x(s,t)} = 0) \vee (\cos\theta = 0) \\
-					& \theta = \frac{2n+1}{2} \pi, \; n = 0, \pm 1, \pm 2, \dots \\
-	\end{align*}
-	Given the angle between the two vectors, we now calculate the norm of the
-	vorticity
-	\begin{align*}
-		\Rightarrow \norm{\omega(s,t)} & = \norm{\pd{s} x(s,t) \times \pd{st} x(s,t)} \\
-					\norm{\omega(s,t)} & = \norm{\pd{s} x(s,t)} \norm{\pd{st} x(s,t)} \norm{\sin\theta} \\
-					\norm{\omega(s,t)} & = \norm{\pd{st}x(s,t)} \norm{\sin\left(\frac{2n + 1}{2} \pi\right)} \\
-					\norm{\omega(s,t)} & = \norm{\pd{st}x(s,t)} 
-	\end{align*}
-	to obtain $\norm{\omega(s,t)} = \norm{\pd{st}x}$.
 \end{proof}
 
 With this, we can restate the tension equation \eqref{eq:preston_sigma} in 
@@ -412,12 +415,20 @@ the following results of this section.
 	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
 \end{proof}
 
-\subsubsection{Convexity of tension}
+This can be significantly strengthened to $\sigma > 0$ via a Green's function for equation 
+\eqref{eq:tension}. 
+See Proposition A.2 in \cite{Preston_Geometry} for a proof of the existence of the Green's 
+function and A.3 for a positive lower bound on it.
+
+\subsubsection{Convexity and concavity of tension}
 \begin{res}
 	Fix $t \in [0,T)$ and $s \in [0,1]$. 
 	If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$. 
-	Restated, the tension is convex at vorticity zeros. 
+	If $\kappa(s,t) = 0$, then $\pd{ss} \sigma(s,t) \leq 0$.
+	Restated, the tension is convex at vorticity zeros and 
+	concave at curvature zeros. 
 	\label{ref:convexity}
+
 \end{res}
 \begin{proof}
 	Recall the tension equation \eqref{eq:tension}, and let
@@ -431,38 +442,76 @@ the following results of this section.
 		\pd{ss} \sigma(s_0,t_0) = \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) \geq 0
 	\end{align}
 	Therefore, $\sigma$ is convex in $s$ around $s_0$ when $\omega(s_0,t_0)=0$.
+
+	Let $t_1 \in [0,T)$ and $s_1 \in [0,1]$ such that $\kappa(s_1,t_1)=0$.
+	\begin{align}
+		-\pd{ss} \sigma(s_1,t_1) + \norm{\kappa(s_1,t_1)}^2 \sigma(s_1,t_1) = \norm{\omega(s_1,t_1)}^2 \\
+		\pd{ss} \sigma(s_1,t_1) = - \norm{\omega(s_1,t_1)}^2 \leq 0
+	\end{align}
+	Therefore, $\sigma$ is concave in $s$ around $s_1$ when $\kappa(s_1,t_1)=0$.
 \end{proof}
 
-From this, we can say that local minima of the tension $\sigma$ correspond to 
-vorticity zeros $\omega = 0$. 
-From the non-negativity of the tension, we can make a stronger statement and
-say that tension zeros are only possible at vorticity zeros.
+From this, we can say that vorticity zeros $\omega = 0$ correspond to 
+convex regions of the tension $\sigma$, 
+and inflection points $\norm{\kappa} = \norm{\pd{ss} x} = 0$ in the string correspond to 
+concave regions of the tension $\sigma$.
 
-\subsubsection{Zeros of tension and vorticity}
+We can also integrate in $s$ between points $a,b \in [0,1]$ where 
+$\pd{s}\sigma(b,t) - \pd{s}\sigma(a,t) = 0$ for some fixed $t>0$.
+
+\subsubsection{Enstrophy}
+Let $\mathcal{E}([a,b],t) \coloneq \int_a^b\abs{\omega(s,t)}^2 ds$ be called the enstrophy in 
+$[a,b] \subset S^1$ at time $t>0$.
 
 \begin{res}
-	Fix $t \in [0,T)$ and $s' \in [0,1]$ such that 
-	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
-	If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
-	Restated, tension zeros necessarily occur at vorticity zeros.
+	Fix $t\in [0,T)$. $\mathcal{E}([0,L],t) = \int_0^L \norm{\kappa(s,t)}^2 \sigma(s,t) ds$.
 \end{res}
 \begin{proof}
-	Since tension is non-negative everywhere, zeros of tension correspond to 
-	global, and thus also local, minima. 
-	This means that at a zero of tension $s' \in [0,1]$ such that 
-	$\sigma(s',t) = 0$, it must also hold that 
-	$\pd{ss} \sigma(s',t) \geq 0$. 
-	From the tension equation \eqref{eq:tension},
-	\begin{align*}
-		-\pd{ss}\sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\
-		-\pd{ss}\sigma(s',t) &= \norm{\omega(s',t)}^2.
-	\end{align*}
-	However, note that $-\pd{ss}\sigma(s',t) \leq 0$, so
-	\begin{align*}
-		0 \geq -\pd{ss} \sigma(s',t) = \norm{\omega(s',t)}^2 \geq 0.
-	\end{align*}
-	Therefore, $\omega(s',t) = 0$.
+	The proof follows immediately from the fundamental theorem of calculus and periodicity of the tension
+	and its first derivative $\pd{s}\sigma$.
+	\begin{align}
+		\int_0^L -\pd{ss} \sigma(s,t) + \norm{\kappa(s,t)}^2 \sigma(s,t) ds = \int_0^L \abs{\omega(s,t)}^2 ds \\
+		\Rightarrow \mathcal{E}([0,L],t) =  \int_0^L \norm{\kappa(s,t)}^2 \sigma(s,t) ds
+	\end{align}
 \end{proof}
+
+\begin{res}
+	Fix $t\in [0,T)$. If $a,b \in S^1$ are locations of tension extrema 
+	$\pd{s}\sigma(a) = \pd{s}\sigma(b) = 0$,
+	then $\mathcal{E}([a,b],t) = \int_a^b \norm{\kappa(s,t)}^2 \sigma(s,t) ds$.
+\end{res}
+\begin{proof}
+	The proof follows from the fundamental theorem of calculus.
+\end{proof}
+
+% Additionally, we can say something about the vorticity at points where $\norm{\kappa}^2\sigma \to 0$ 
+% in a region where tension $\sigma$ is convex. 
+% 
+% \subsubsection{Where $\norm{\kappa}^2\sigma \to 0$}
+% 
+% \begin{res}
+% 	Fix $s_0 \in [0,1]$ such that 
+% 	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
+% 	If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
+% 	Restated, tension zeros necessarily occur at vorticity zeros.
+% \end{res}
+% \begin{proof}
+% 	Since tension is non-negative everywhere, zeros of tension correspond to 
+% 	global, and thus also local, minima. 
+% 	This means that at a zero of tension $s' \in [0,1]$ such that 
+% 	$\sigma(s',t) = 0$, it must also hold that 
+% 	$\pd{ss} \sigma(s',t) \geq 0$. 
+% 	From the tension equation \eqref{eq:tension},
+% 	\begin{align*}
+% 		-\pd{ss}\sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\
+% 		-\pd{ss}\sigma(s',t) &= \norm{\omega(s',t)}^2.
+% 	\end{align*}
+% 	However, note that $-\pd{ss}\sigma(s',t) \leq 0$, so
+% 	\begin{align*}
+% 		0 \geq -\pd{ss} \sigma(s',t) = \norm{\omega(s',t)}^2 \geq 0.
+% 	\end{align*}
+% 	Therefore, $\omega(s',t) = 0$.
+% \end{proof}
 
 Additionally, there is this result relating the derivative of the curvature 
 with its square. 
@@ -472,21 +521,18 @@ Its significance, if any, is not understood.
 
 \begin{res}
 	$\forall s \in [0,1], t \in [0,T), \; 
-	\norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2 $
+	\norm{\pd{s} \kappa(s,t)} \geq \abs{\norm{\kappa(s,t)}^2} $
 \end{res}
 \begin{proof}
 	Using \eqref{eq:constraint}, \eqref{eq:relation_3}, and the 
 	Cauchy-Schwarz inequality,
-	we can bound $\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
+	we can bound $-\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
 	\begin{align*}
 		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
 		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
-		\norm{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
-		\norm{\pd{s} \kappa} &\geq \norm{\kappa}^2,
+		\abs{\pd{s} x \cdot \pd{s} \kappa} &= \abs{\norm{\kappa}^2} \\
+		\norm{\pd{s} \kappa} &\geq \abs{\norm{\kappa}^2},
 	\end{align*}
-	Note that in the third line for $\norm{\pd{s} x \cdot \pd{s} \kappa}$,
-	$\norm{\cdot}$ is an absolute value, while everywhere else $\norm{\cdot}$ 
-	is the norm.
 \end{proof}
 
 Like any other result from the Cauchy-Schwarz inequality, it is sharp when
@@ -762,14 +808,16 @@ I suspect that this has to do with its inclusion in the tension equation
 we are limited to simulating systems with compatible initial velocities.
 This seems to not be a limitation for Thess et al. \cite{Thess} or Preston 
 \cite{Preston_H1} who used the following initial conditions
-\begin{align*}
+\begin{align}
 	x(s,0) = (\cos(s), \sin(s)) \qquad \pd{t}x(s,0) = (-c\cos(s), c\sin(s))
-\end{align*}
+	\label{eq:thess_ic}
+\end{align}
 up to a constant $c$ scaling the initial velocities.
-\begin{align*}
+\begin{align}
 	\pd{s} x \cdot \pd{st} x &= (\cos(s), \sin(s)) \cdot (-c\cos(s), c\sin(s)) \\
 							 &= c (\sin^2(s) - \cos^2(s))
-\end{align*}
+	\label{eq:thess_ic_fail}
+\end{align}
 One can see above that the velocity constraint is not met.
 
 If we assume that the initial conditions are smooth, then we can write them
@@ -825,7 +873,7 @@ Two interpretations not analyzed here are offered below.
 			them.
 			Vorticity zeros happen when a point on the string is moving 
 			orthogonally to the tangent vector, 
-			$\omega = \pd{s}x \cdot \pd{t}x = 0$. 
+			$\omega = \pd{s}x^\perp \cdot \pd{st}x = 0$. 
 
 			At the vorticity zero, if the velocity is parallel to the curvature 
 			vector, or the string is bending in, then this force accelerates 
@@ -882,6 +930,9 @@ sophisticated simulation schemes.
 \textbf{Acknowledgements} 
 I thank my advisor Professor Theodore Drivas for his ongoing 
 encouragement, support, and insight throughout the project.
+Additionally, I would like to thank Daniil Glukhovskiy for his help
+with the velocity constraint, specifically 
+\eqref{eq:thess_ic} and \eqref{eq:thess_ic_fail}.
 I would like to thank my friend Leslie Yan for interesting discussions
 on the physical intuition of the string.
 I express my gratitude for the Summer Math Foundation for funding this 

@@ -2,7 +2,6 @@
 CURRENTLY BROKEN:
     half the runs load from disk wrong somehow and the other half run even if
     there is alr calcuated data
-    Windows doesn't produce videos correctly anymore.
 
 Program:    Solver for system of ordinary differential equations describing
 a finite number of identical masses on a massless, inextensible string. This
@@ -54,7 +53,6 @@ def load_from_disk():
             r = np.load(f"r_data_{number_of_saves}.npy")
             rdot = np.load(f"rdot_data_{number_of_saves}.npy")
             sigma = np.load(f"sigma_{number_of_saves}.npy")
-            minimum_sigma = np.load(f"min_tension_{number_of_saves}.npy")
             last_frame = (
                 np.max(np.nonzero(norm(r, axis=0)), axis=1)[1]
                 + (number_of_saves - 1) * N_limit
@@ -82,12 +80,11 @@ def load_from_disk():
         sigma = np.empty((M, N_limit))
         # sigma[j,i] is the tension between elements
         # The grid is staggered from r and rdot
-        minimum_sigma = np.empty(N_limit)
 
     # start_frame signals what frame the simulation was saved on,
     # this can be in the middle of a block, so the state, r, rdot
     # and sigma from the previous frames in that block may be needed
-    return start_frame, initial_state, r, rdot, sigma, minimum_sigma
+    return start_frame, initial_state, r, rdot, sigma
 
 
 def set_initial_conditions(seed, c, speed, series_length):
@@ -134,7 +131,7 @@ def set_initial_conditions(seed, c, speed, series_length):
 
 
 # START OF main()
-def main(start_frame, initial_state, r, rdot, sigma, minimum_sigma):
+def main(start_frame, initial_state, r, rdot, sigma, ):
     number_of_saves = start_frame // (N_limit - 1)
     # N_limit-1 because start frame tracks index (0-based)
     # but N_limit tracks size, (1-based)
@@ -172,7 +169,6 @@ def main(start_frame, initial_state, r, rdot, sigma, minimum_sigma):
                 state, grid_information, regularizations, regularization_coefficients
             )
 
-            minimum_sigma[i] = sigma[:, i].min()
 
             # Tension Tests -------------------------------------------------------
             if tension_test == True:
@@ -315,6 +311,14 @@ def pre_movie_calculations():
         number_of_saves,
         N_limit,
         [],
+    )
+
+    calculate_passive_variable(
+        "min_tension_avg",
+        get_minimum_time_average_tension,
+        number_of_saves,
+        N_limit,
+        [0.7],
     )
 
     calculate_passive_variable(
@@ -557,37 +561,38 @@ def movie_maker(last_frame):
     ]
 
     os.chdir("..")
+    if not os.path.isfile(f"{title_base}.mp4"):
 
-    height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
-    width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
-    writer = cv2.VideoWriter(
-        f"{title_base}.mp4",
-        cv2.VideoWriter_fourcc(*"avc1"),
-        # cv2.VideoWriter_fourcc(*"h264"),
-        fps,
-        (width, height),  # fps
-    )  # resolution
+        height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
+        width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
+        writer = cv2.VideoWriter(
+            f"{title_base}.mp4",
+            cv2.VideoWriter_fourcc(*"avc1"),
+            # cv2.VideoWriter_fourcc(*"h264"),
+            fps,
+            (width, height),  # fps
+        )  # resolution
 
-    for i in range(0, number_of_saves):
-        have_more_frame = True
-        while have_more_frame:
-            have_more_frame, frame = videos[i].read()
-            writer.write(frame)
-        videos[i].release()
+        for i in range(0, number_of_saves):
+            have_more_frame = True
+            while have_more_frame:
+                have_more_frame, frame = videos[i].read()
+                writer.write(frame)
+            videos[i].release()
 
-    writer.release()
-    cv2.destroyAllWindows()
+        writer.release()
+        cv2.destroyAllWindows()
 
-    print(f"\nMovie saved as {title_base}.mp4")
+        print(f"\nMovie saved as {title_base}.mp4")
 
     return
 
 
 if __name__ == "__main__":
     change_directory()
-    start_frame, initial_state, r, rdot, sigma, minimum_sigma = load_from_disk()
+    start_frame, initial_state, r, rdot, sigma, =load_from_disk() 
     last_frame, number_of_saves = main(
-        start_frame, initial_state, r, rdot, sigma, minimum_sigma
+        start_frame, initial_state, r, rdot, sigma, 
     )
 
     if debug_pre_movie == True:

@@ -39,17 +39,18 @@ if __name__ == "__main__":
     tau = (max_curvature.argmax() - np.arange(0, max_curvature.argmax())) * delta_t
     tau_range = range(0, max_curvature.argmax())
 
-    curvature_fitting_range = (10e-1, 5e0) 
+    same_range = (10e-1, 5e0) # (1e0, 5e0)
+    curvature_fitting_range = same_range 
     curvature_index_fitting_range = range(
         max_curvature.argmax() - int(curvature_fitting_range[1] / delta_t), 
         max_curvature.argmax() - int(curvature_fitting_range[0] / delta_t)
     )
-    vorticity_fitting_range = (10e-1, 5e0)
+    vorticity_fitting_range = same_range
     vorticity_index_fitting_range = range(
         max_curvature.argmax() - int(vorticity_fitting_range[1] / delta_t), 
         max_curvature.argmax() - int(vorticity_fitting_range[0] / delta_t)
     )
-    tension_fitting_range = (10e-1, 5e0)
+    tension_fitting_range = same_range
     tension_index_fitting_range = range(
         max_curvature.argmax() - int(tension_fitting_range[1] / delta_t), 
         max_curvature.argmax() - int(tension_fitting_range[0] / delta_t)
@@ -90,6 +91,7 @@ if __name__ == "__main__":
         max_curvature[tau_range],
         max_vorticity[tau_range],
         min_tension[tau_range],
+        #avg_min_tension[tau_range],
     ]
     titles = ["Maximum Curvature", "Maximum Vorticity", "Minimum Tension"]
     ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
@@ -123,6 +125,6 @@ if __name__ == "__main__":
     fig.tight_layout()
 
     os.chdir(original_path)
-    title = "max_min_plot.eps"
+    title = "max_min_plot.png"
     print(f"Figure saved as {title} ")
     plt.savefig(title, pad_inches=0)

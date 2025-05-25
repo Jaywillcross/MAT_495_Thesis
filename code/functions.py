@@ -15,6 +15,7 @@ from numpy.linalg import norm
 from scipy.sparse import csc_array, lil_array
 from scipy.sparse.linalg import spsolve
 from scipy.interpolate import CubicSpline
+from scipy.signal import convolve
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, FFMpegWriter
 import sympy as sp
@@ -362,8 +363,7 @@ def get_tension(state, grid_information, regularizations, reg_coefficients):
     transformation_matrix = transformation_matrix.tocsc()
 
     # Solve the matrix equation for tension
-    # tension = spsolve(transformation_matrix, inhomo_term)
-    tension = bicg(transformation_matrix, inhomo_term)[0]
+    tension = spsolve(transformation_matrix, inhomo_term)
 
     return tension
 
@@ -630,7 +630,7 @@ def get_maximum_curvature(i):
 
 def get_maximum_vorticity(i):
     vorticity = np.load(f"vorticity_{i}.npy")
-    maximum_vorticity = vorticity.max(axis=0)
+    maximum_vorticity = np.abs(vorticity).max(axis=0)
 
     return maximum_vorticity
 
@@ -638,6 +638,24 @@ def get_maximum_vorticity(i):
 def get_minimum_tension(i):
     sigma = np.load(f"sigma_{i}.npy")
     minimum_tension = sigma.min(axis=0)
+
+    return minimum_tension
+
+
+def get_minimum_time_average_tension(i, time):
+    """ The tension oscillates a lot in the beginning
+    of the simulation. Taking a time average from the past 
+    "time" seconds should smooth it out. """
+
+    sigma = np.load(f"sigma_{i}.npy")
+    window_size = int(time / delta_t)
+    averaged_sigma = np.vstack(
+        [convolve(sigma[i,:], np.ones(window_size)/window_size,mode="same") 
+         for i in range(sigma.shape[0]) ]
+    )
+    
+    #minimum_tension = sigma.min(axis=0)
+    minimum_tension = averaged_sigma.min(axis=0)
 
     return minimum_tension
 
