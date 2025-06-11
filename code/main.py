@@ -1,7 +1,4 @@
 """
-CURRENTLY BROKEN:
-    half the runs load from disk wrong somehow and the other half run even if
-    there is alr calcuated data
 
 Program:    Solver for system of ordinary differential equations describing
 a finite number of identical masses on a massless, inextensible string. This
@@ -16,7 +13,7 @@ for a given frame specified in functions.py.
 
 Author:     James Cross
 Created:    07/23/2024
-Edited:     03/08/2025
+Edited:     06/02/2025
 """
 
 # ----------
@@ -131,7 +128,13 @@ def set_initial_conditions(seed, c, speed, series_length):
 
 
 # START OF main()
-def main(start_frame, initial_state, r, rdot, sigma, ):
+def main(
+    start_frame,
+    initial_state,
+    r,
+    rdot,
+    sigma,
+):
     number_of_saves = start_frame // (N_limit - 1)
     # N_limit-1 because start frame tracks index (0-based)
     # but N_limit tracks size, (1-based)
@@ -168,7 +171,6 @@ def main(start_frame, initial_state, r, rdot, sigma, ):
             sigma[:, i] = get_tension(
                 state, grid_information, regularizations, regularization_coefficients
             )
-
 
             # Tension Tests -------------------------------------------------------
             if tension_test == True:
@@ -215,6 +217,7 @@ def main(start_frame, initial_state, r, rdot, sigma, ):
                 sigma[:, 1:] = np.zeros_like(sigma[:, 1:])
             else:
                 # Advance the state
+                # Explicit Euler scheme
                 r[:, :, i + 1] = r[:, :, i] + rdot[:, :, i] * delta_t
                 rdot[:, :, i + 1] = rdot[:, :, i] + delta_t * force
 
@@ -252,86 +255,90 @@ def pre_movie_calculations():
 
     # Calculate time-dependent quantities that are not essential to the evolution
     # efficiently using numpy built-ins
-
     # calculate the initial_energy
     initial_energy = get_energy(1, L, 1)[0] + 1
-    calculate_passive_variable(
-        "energy", get_energy, number_of_saves, N_limit, [L, initial_energy]
-    )
-
-    calculate_passive_variable(
+    labels = [
+        "energy",
         "sigmaxss",
-        get_sigmaxss,
-        number_of_saves,
-        N_limit,
-        [
-            delta_s,
-        ],
-    )
-
-    calculate_passive_variable(
+        "signed_curvature",
         "curvature",
-        get_curvature,
-        number_of_saves,
-        N_limit,
-        [
-            delta_s,
-        ],
-    )
-
-    calculate_passive_variable(
         "max_curvature",
-        get_maximum_curvature,
-        number_of_saves,
-        N_limit,
-        [],
-    )
-
-    calculate_passive_variable(
         "vorticity",
-        get_vorticity,
-        number_of_saves,
-        N_limit,
-        [
-            delta_s,
-        ],
-    )
-
-    calculate_passive_variable(
         "max_vorticity",
-        get_maximum_vorticity,
-        number_of_saves,
-        N_limit,
-        [],
-    )
-
-    calculate_passive_variable(
         "min_tension",
-        get_minimum_tension,
-        number_of_saves,
-        N_limit,
-        [],
-    )
-
-    calculate_passive_variable(
         "min_tension_avg",
-        get_minimum_time_average_tension,
-        number_of_saves,
-        N_limit,
-        [0.7],
-    )
-
-    calculate_passive_variable(
+        "mean_curvature",
+        "mean_vorticity",
+        "mean_tension",
+        "mean_signed_curvature",
+        "mmt_2_curvature",
+        "mmt_2_vorticity",
+        "mmt_2_tension",
+        "mmt_3_curvature",
+        "mmt_3_vorticity",
+        "mmt_3_tension",
         "cusp_coordinates",
+    ]
+    functions = [
+        get_energy,
+        get_sigmaxss,
+        get_signed_curvature,
+        get_curvature,
+        get_maximum_curvature,
+        get_maximum_vorticity,
+        get_vorticity,
+        get_minimum_tension,
+        get_minimum_time_average_tension,
+        get_mean_curvature,
+        get_mean_vorticity,
+        get_mean_tension,
+        get_mean_signed_curvature,
+        get_mean_curvature,
+        get_mean_vorticity,
+        get_mean_tension,
+        get_mean_curvature,
+        get_mean_vorticity,
+        get_mean_tension,
         get_cusp_coordinates,
-        number_of_saves,
-        N_limit,
+    ]
+    arguments = [
+        [
+            L,
+            initial_energy,
+        ],
+        [delta_s],
+        [delta_s],
+        [delta_s],
+        [],
+        [],
+        [delta_s],
+        [],
+        [],
+        [delta_s, M, 1],
+        [delta_s, M, 1],
+        [M, 1],
+        [delta_s, M, 1],
+        [delta_s, M, 2],
+        [delta_s, M, 2],
+        [M, 2],
+        [delta_s, M, 3],
+        [delta_s, M, 3],
+        [M, 3],
         [
             number_of_cores,
             N_limit,
             time_steps_per_frame,
         ],
-    )
+    ]
+    zipped_arguments = zip(labels, functions, arguments)
+    for label, function, argument in zipped_arguments:
+        calculate_passive_variable(
+            label,
+            function,
+            number_of_saves,
+            N_limit,
+            argument,
+        )
 
     if debug_movie == True:
         input("Pause before creating the movie. Review errors here")
@@ -451,7 +458,8 @@ def movie_maker(last_frame):
         ax5.set_title(f"Curvature vs length")
         ax5.set_xlim(0, s[-1])
         bound_3 = max(curvature.max(), -curvature.min())
-        ax5.set_ylim(0, bound_3)
+        #ax5.set_ylim(0, bound_3)
+        ax5.set_ylim(curvature.min(), bound_3)
         line12.set_data(s, curvature)
 
         perf_end_time = perf_counter()
@@ -522,7 +530,8 @@ def movie_maker(last_frame):
 
             # sigmaxss = np.load(f"sigmaxss_{i}.npy")
             energy = np.load(f"energy_{i}.npy")
-            k = np.load(f"curvature_{i}.npy")
+            #k = np.load(f"curvature_{i}.npy")
+            k = np.load(f"signed_curvature_{i}.npy")
             omega = np.load(f"vorticity_{i}.npy")
             cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
 
@@ -590,9 +599,19 @@ def movie_maker(last_frame):
 
 if __name__ == "__main__":
     change_directory()
-    start_frame, initial_state, r, rdot, sigma, =load_from_disk() 
+    (
+        start_frame,
+        initial_state,
+        r,
+        rdot,
+        sigma,
+    ) = load_from_disk()
     last_frame, number_of_saves = main(
-        start_frame, initial_state, r, rdot, sigma, 
+        start_frame,
+        initial_state,
+        r,
+        rdot,
+        sigma,
     )
 
     if debug_pre_movie == True:

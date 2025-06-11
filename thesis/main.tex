@@ -50,7 +50,7 @@
 % -----------------------------------------------------------------------------
 % WRITING ADVICE vvv
 
-% Good english makes for clear communication, which is exactly what a math is.
+% Good English makes for clear communication, which is exactly what a math is.
 % 
 
 % What am I trying to communicate? 
@@ -81,14 +81,14 @@
 % -----------------------------------------------------------------------------
 % START OF DOCUMENT vvv
 
-\title{Self-similar singularity formation in 2D inextensible loop}
+\title{Self-similar singularity formation in 2D inextensible string}
 \author{
 	James Cross \\
 	Stony Brook University \\
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{May 20, 2025}
+\date{June 10, 2025}
 
 \begin{document}
 
@@ -97,14 +97,27 @@
 \begin{center}
 	\Large{Abstract} \\ \vspace{0.2cm}
 	\normalsize{
-		In a 2D inextensible loop, self-similar evolution can numerically
-		be shown to produce singularities within a finite `blow up' time. 
-		This writeup reproduces and adds to numerical results from Thess et al.
-		\cite{Thess} about the scaling of vorticity and curvature as 
-		they approach the blow up time.
-		Additionally, some results about vorticity and curvature are proven
-		using techniques learned in a first semester undergraduate 
-		analysis course.
+		The dynamics of a thin, loop of string constrained to a plane are captured
+		by a closed plane curve in its arc length parametrization with a 
+		`no-stretch' constraint and an equation of motion derived from a variational 
+		principle.
+		By the method of Lagrange multipliers, the constraint is enforced by the 
+		variable tension throughout the string. 
+		Numerics show finite-time blow up through a self-similar mechanism.
+		We reproduce and add to the existing body of numerical work by approximating
+		the string with a discrete chain and simulating dynamics with an explicit 
+		Euler method. 
+		Additionally, basic properties of the tension, curvature, and vorticity of the
+		string are proven with techniques learned in a first semester undergraduate
+		analysis course and were found consistent with the simulation.
+
+		% This write-up reproduces and adds to numerical results from Thess et al.
+		% \cite{Thess} about the scaling of vorticity and curvature as 
+		% they approach the blow up time.
+		% Additionally, some results about vorticity and curvature are proven
+		% using techniques learned in a first semester undergraduate 
+		% analysis course.
+
 		%and reviews analogous results from Preston's analysis of the 
 		%inextensible string with one fixed and one free end
 		%or with whip boundary conditions
@@ -138,47 +151,42 @@
 	% I can move vorticity and curvature definitions to their own section
 % Background
 
-This writeup studies the dynamics of an inextensible string with periodic boundary
-conditions. 
-One derives the equation of motion of the inextensible string with constrained
-optimization of the action functional analogously to the way the
-equation of motion for an incompressible fluid is derived. 
-The loop boundary conditions are interesting because the string then exhibits curvature
-blow up through a shrinking loop (Figure \ref{fig:time_series}) structure like the `cinching' of a knot.
-This phenomenon is analogous to vortex stretching in a fluid and
-can possibly give insight into blow up in fluids.
+The initial value-boundary value problem of a thin inextensible string 
+constrained to a plane has been studied before for its similarities to the 
+Euler equations governing incompressible fluids in work done by Thess et al. 
+\cite{Thess}. 
+As stated there, both systems have a constraint enforcing a constant measure, 
+are derived from a variational principle, and are governed by non-linear partial
+differential equations. 
+Such similarities lead even to definitions of `vorticity' on a string 
+and comparisons of the finite-time curvature blow up to vortex stretching in fluids by 
+Thess et al.
+In the same spirit, we define `enstrophy' on the string as well.
 
-We reproduce and expand on numerical 
-work done by Thess et al.\cite{Thess}
-on the system governing a thin, inextensible loop of string, and 
-analytical work is inspired by the comments and results of 
-Preston in his work on inextensible whip or string with one free and one fixed end  
-in \cite{Preston_H1}, \cite{Preston_Motion}, and \cite{Preston_Geometry}.
-Towards the ends of studying singularity formation, we would like to better understand
-the relationship between the curvature, vorticity, and tension along the string.
+This write-up studies the case for periodic boundary conditions. 
+The case of one free end and one fixed end corresponding to a whip have been studied
+extensively before by Preston in a series of papers 
+\cite{Preston_Motion, Preston_Geometry, Preston_H1}.
+Therewithin, Preston proved that the motion of the chain approximates the motion of the
+whip (Section 7.1) and the existence and uniqueness of solutions for times $[0,t)$ 
+(Theorem 7.5) in \cite{Preston_Motion}.
+While we do not show these here directly, we find basic analytical results for the
+tension, curvature, and vorticity, which were found to be consistent with the 
+simulation despite it being an explicit first order method.
 
 Section \ref{sec:system} introduces the basic equations and quantities of 
 the system.
 Section \ref{sec:curv_vort}, specifically, defines curvature and vorticity for 
 the string and discusses some results about them with tension.
-Section \ref{sec:velocity_constraint} is a brief discussion on the complications arising
-from taking the time derivative of the no-stretch constraint.
 Section \ref{sec:self-sim} reviews the apparent self-similar behavior driving
 the blow up seen in the numerics here and Thess et al. \cite{Thess}.
+Section \ref{sec:velocity_constraint} is a brief discussion on the complications arising
+from taking the time derivative of the no-stretch constraint.
 Section \ref{sec:disc} discusses the status of what is known about singularity
 formation.
 Section \ref{sec:appendix} is the appendix containing the longer derivations,
 the details of the numerical scheme using Preston's chain 
 approximation \cite{Preston_Motion}, and energy conservation.
-
-% As noted by Thess et al. and Preston, the motivation for studying this system 
-% comes from its qualitative similarities to the Euler equations. 
-% Both are evolution equations of a continuum of particles with a volume- or 
-% length-preserving constraint. 
-% Information about the string could give better insight for 
-% analysis of fluids. 
-% Most relevantly, the inextensible string is capable of 
-% forming singularities as pictured below in figure \ref{fig:time_series}. 
 
 \begin{figure}[H]
 	\centering
@@ -218,9 +226,11 @@ The loop is inextensible
 and evolves according to its equation of motion
 \begin{align}
 	\label{eq:eom}
-	\pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t) \pd{s}x(s,t)\right)
+	\pd{tt} x(s,t) &= \pd{s}\left(\sigma(s,t) \pd{s}x(s,t)\right).
 \end{align}
-$\norm{\cdot}$ denotes the standard norm on $\R^2$. A derivation of 
+$\norm{\cdot}$ denotes the standard norm on $\R^2$, and $s$ is an arc length 
+parametrization of the curve.
+A derivation of 
 \eqref{eq:eom} with the Lagrangian formalism of classical mechanics is provided 
 in the appendix \ref{sec:appendix}.
 
@@ -273,6 +283,7 @@ Given that the system is a string $x([0,1],t)$, it is reasonable to define curva
 $\kappa: [0,1] \times [0,T) \to \R^2 $ as 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t).
+	\label{eq:kappa}
 \end{align} 
 
 To capture the notion of how the velocity $\pd{t} x(s,t)$ rotates for the string $x([0,1],t)$, 
@@ -415,10 +426,11 @@ the following results of this section.
 	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
 \end{proof}
 
-This can be significantly strengthened to $\sigma > 0$ via a Green's function for equation 
-\eqref{eq:tension}. 
-See Proposition A.2 in \cite{Preston_Geometry} for a proof of the existence of the Green's 
-function and A.3 for a positive lower bound on it.
+This can be significantly strengthened to $\sigma > 0$ via a Green's function for 
+equation \eqref{eq:tension}. 
+See Proposition A.2 in \cite{Preston_Geometry} for a proof of the existence of the 
+Green's function and A.3 for a positive lower bound on it. 
+$\sigma(s) > 0$ immediately follows.
 
 \subsubsection{Convexity and concavity of tension}
 \begin{res}
@@ -474,6 +486,9 @@ $[a,b] \subset S^1$ at time $t>0$.
 		\Rightarrow \mathcal{E}([0,L],t) =  \int_0^L \norm{\kappa(s,t)}^2 \sigma(s,t) ds
 	\end{align}
 \end{proof}
+
+The enstrophy can thus be interpreted as the weighted $L^2$-norm of the curvature by
+the tension. 
 
 \begin{res}
 	Fix $t\in [0,T)$. If $a,b \in S^1$ are locations of tension extrema 
@@ -539,6 +554,38 @@ Like any other result from the Cauchy-Schwarz inequality, it is sharp when
 the $\pd{s} x$ and $\pd{s}\kappa$ are aligned or anti-aligned at a point 
 along the string.
 
+% \subsection{Signed and unsigned curvature}
+% 
+% % what if there was a non-rectifiable weak solution 
+% Like many problems coming from physical motivation, we are only interested in solutions
+% where $x$ is at least continuous.  
+% As a continuous map with a compact domain, $x$ is uniformly continuous. 
+% While we would like to use the tools of differential geometry,
+% much of differential geometry studies smooth curves (infinitely differentiable).
+% Restricting ourselves to such a strong condition would leave blow up and weak solutions 
+% out of discussion.
+% 
+% In order to introduce the smooth curve versions of the theorems that we would like to
+% check with our numerics, I introduce some rough definitions.
+% 
+% Up until this point the definition of curvature $\kappa$ given by \eqref{eq:kappa} 
+% is unconventional, and for this section a different definition is used. 
+% For smooth curves (infinitely differentiable), a distinction is made between 
+% unsigned curvature $\kappa(s,t) \coloneq \norm{\pd{ss} x(s,t)}$ and 
+% signed curvature $k(s,t) \coloneq \pd{ss} x(s,t) \cdot \pd{s} x^\perp (s,t)$, once
+% a direction for the arc length parametrization $s$ is chosen.
+% Definitions for differentiable, closed, and simple can be found in 
+% \note{do Carmo page 32}
+% 
+% The theorems for smooth closed curves can be found in differential geometry textbooks 
+% such as \note{do Carmo Curves and Surfaces}. 
+% \note{Well I have some reading to do, the notion of rotation index can be extended
+% to piecewise regular curves such as mine. The chase in do Carmo is
+% sections 1-7 $\to$ 5-7 $\to$ 4-4 and 4-5 for piecewise regular curves page 269
+% discuses how to handle corners. With the definition of corners, we can break
+% up non-simple curves (without triple points or self-tangencies) into piecewise
+% regular curves and use the theorem of turning tangents on them}
+
 \newpage
 \section{Self-similarity}
 \label{sec:self-sim}
@@ -552,19 +599,19 @@ self-similar behavior of the loops near the singularity is apparent.
 	\caption{
 		Rescaled view of the evolution of the loop between the blow up point
 		and the self-intersection point. Each successive image is scaled down
-		from the last until resolution the becomes coarse just before the blow 
-		up.
+		from the last until the resolution becomes coarse just before the blow 
+		up. 
 	}
 	\label{fig:time_series_self_similarity}
 \end{figure}
-In Thess et al. \cite{Thess}, a self-similar angle $\phi$ for the tangent vector $\pd{s} x$ 
-is used.
+In Thess et al., the self-similar function is the angle of the tangent vector, 
+$\phi$. 
 
 % In previous work done by Thess et al. \cite{Thess}, numerical evidence was 
 % found for finite-time blow up of $\pd{ss} x$. 
 % Near the finite-time singularity, evolution of the string is self-similar. 
 
-Let $T$ be the blow up time, $\tau = T-t$ the time until blow up, and 
+Let $T>0$ be the blow up time, $\tau = T-t$ the time until blow up, and 
 $\pd{s}x(s,t) = \cos(\phi(s,t))e_x + \sin(\phi(s,t))e_y$ the tangent vector.
 For all $s,t$, this tangent vector obeys the no stretch constraint 
 \eqref{eq:constraint}.
@@ -848,7 +895,7 @@ we find
 \newpage
 \section{Discussion}
 \label{sec:disc}
-In this writeup, most of the numerical results from Thess et al. about the 
+In this write-up, most of the numerical results from Thess et al. about the 
 inextensible loop have been reproduced, and we offer a classification
 of the singularity as a cusp. 
 
@@ -901,6 +948,8 @@ Two interpretations not analyzed here are offered below.
 				\forall (s,t) \in [0,L) \times [0, T), \qquad 
 				\pd{s} x(s,t) \cdot \pd{ts} x(s,t) = 0
 			\end{align*}
+			This was done in the self-similar analysis when the angle of the tangent
+			vector was made self-similar function. 
 		}
 \end{itemize}
 
@@ -910,18 +959,28 @@ conditions that obey the velocity constraint.
 Finally, we note that the energy growth after the blow up is highly unexpected.
 When taking the perspective that the string is similar to fluids, one may expect to
 see a decrease in the energy, but instead it increases.
-I suspect that this is a feature of the simple simulation scheme.
-This increase in energy would imply that the speed $\norm{\pd{t} x_i}$ is consistently
-being over-estimated.
-This can happen from the forward Euler time-stepping not tracking the high jerk 
-(third time derivative $\pd{ttt} x_i$) experienced at the corner of the shocks well,
-since forward Euler methods have $\mathcal{O}(\Delta t)$ error.
-Another possibility is the over-estimation of tension $\sigma$. 
-While a central-difference scheme is used the simulation is still not expected to 
-handle the very sharp angles of the shocks well as central-difference has 
-$\mathcal{O}((\Delta s)^2)$ error.
-However, this is still an open question to be commented on in work with more 
-sophisticated simulation schemes.
+Explicit numerical schemes exhibit this instability on time scales too small for
+the chosen step size, and the chosen Euler method is only first order.
+Qualitatively, the curvature and vorticity are wildly discontinuous on the curve 
+behind the propagating `near-'singularities after the blow up.
+This suggests that the spatial resolution is also too limited.
+This is the only major inconsistency between the simulation and the theorems proven,
+and it is rather miraculous in fact that such good consistency between the numerics
+and analytics is otherwise observed for such low-resolution, low-order numerics.
+An implicit numerical method may remove this error at the cost of more expensive 
+calculations and inaccurate energy dissipation as opposed to growth. 
+
+The periodic boundary condition case for the thin, inextensible string is an exciting
+problem for future work at the advanced undergraduate/early graduate level. 
+As mentioned by Preston, it would be even easier to apply semi-classical techniques 
+such as convergence of a discrete approximation via Sobolev estimates because of the 
+invariance of the problem with respect to the base point of the parametrization.
+The problem is also interesting from a differential geometric stand point. 
+In this particular case, one starts with a regular, simple, convex, closed plane curve 
+and lost convexity, simpleness, and regularity one at a time throughout the evolution.
+It appears as though the limiting singular curve is at least piecewise regular.
+Depending on if the singularity is isolated and a corner, then a 
+(discontinuous) notion of curvature can be extended to the isolated singular points. 
 
 % Finally, we can ask about evolution in terms of regular homotopies.
 % The entire curve $C_t$ at a given time $t$ is given by $C_t = x([0,L), t)$.
@@ -1149,7 +1208,7 @@ Substituting in this relation \eqref{eq:discrete_constraint} yields the final fo
 Notice that the right side is a linear combination of $\sigma_i$'s. 
 This equation is easily rewritten as a real matrix equation of the form 
 $A\sigma=b$. 
-Here, where $A$ is a diagonally-dominant tridiagonal coefficient matrix with 
+Here, where $A$ is a diagonally-dominant tri-diagonal coefficient matrix with 
 two additional terms in the upper right and bottom left corners. 
 $\sigma$ here is a column vector containing the $\sigma_i$'s. 
 $b$ is a vector containing the LHS of the boxed final form of the chain 

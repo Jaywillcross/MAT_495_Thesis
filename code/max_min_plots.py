@@ -68,7 +68,7 @@ if __name__ == "__main__":
             ]
     
 
-    def plot_quantity(tau, quantity, fitting_range, params, axis, title, ylabel):
+    def plot_quantity(tau, quantity, fitting_range, params, eparams, axis, title, ylabel):
         # plot data
         axis.loglog(tau, quantity, color="black", label="Data")
 
@@ -79,13 +79,23 @@ if __name__ == "__main__":
             np.exp(linear_function(np.log(tau_space), params[0], params[1])),
             color="red",
             linestyle="dashed",
-            label=f"Fit: ln(y) = {param[0]:.2f}ln(x) + {param[1]:.2f}"
+            label=f"Fit: ln(y) \n= {param[0]:.2f}ln(x) + {param[1]:.2f}"
+        )
+
+        # plot expected fit 
+        tau_space = np.linspace(fitting_range[0], fitting_range[1], 200)
+        axis.loglog(
+            tau_space,
+            np.exp(linear_function(np.log(tau_space), eparams[0], eparams[1])),
+            color="blue",
+            linestyle="dashed",
+            label=f"Expected: ln(y) \n= {eparams[0]:.2f}ln(x) + {eparams[1]:.2f}"
         )
 
         axis.set_title(title, fontsize=15, fontweight="bold")
         axis.set_xlabel(r"Time to blow up $\tau$")
         axis.set_ylabel(ylabel)
-        axis.legend()
+        axis.legend(loc="center left")
 
     quantities = [
         max_curvature[tau_range],
@@ -96,12 +106,36 @@ if __name__ == "__main__":
     titles = ["Maximum Curvature", "Maximum Vorticity", "Minimum Tension"]
     ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
 
+
     def linear_function(x, a, b):
         return a * x + b
 
+    def expected_function(a):
+        # return a linear function with the slope fixed
+        def returned_function(x, b):
+            return a * x + b
+
+        return returned_function
+
+    expected_slopes= [  # order matters:
+            -1.50,       # curvature
+            -1,          # vorticity
+            2*(1.506)-2,  # tension
+            ]
+
+    # i want eparams to be formatted like params
+
     params = [0, 0, 0]
+    e_params = [0, 0, 0]
     scaling_errors = [0, 0, 0]
-    for quantity, fitting_range, i in zip(quantities, fitting_index_ranges, range(3)):
+    e_scaling_errors = [0, 0, 0]
+    zipped_quantities =  zip(
+            quantities, 
+            fitting_index_ranges, 
+            range(3), 
+            expected_slopes,
+            )
+    for quantity, fitting_range, i, slope in zipped_quantities:
         params[i], param_errors = curve_fit(
             linear_function,
             np.log(tau[fitting_range]),
@@ -109,12 +143,23 @@ if __name__ == "__main__":
         )
         scaling_errors[i] = np.sqrt(param_errors[0][0])
     
+        # expected y intercept given an expected (slope)
+        e_params[i], e_param_errors = curve_fit(
+            expected_function(slope),
+            np.log(tau[fitting_range]),
+            np.log(quantity[fitting_range]),
+        )
+        e_scaling_errors[i] = np.sqrt(e_param_errors[0][0])
+
+    # reformat eparams like params as a list of numpy arrays ordered as slope, intercept
+    e_params = [np.array([expected_slope, e_param[0]]) 
+               for expected_slope, e_param in zip(expected_slopes, e_params)]
 
     zipped_quantities = zip(
-        quantities, fitting_ranges, params, scaling_errors, axes, titles, ylabels
+        quantities, fitting_ranges, params, scaling_errors, e_params, axes, titles, ylabels
     ) 
-    for quantity, fitting_range, param, scaling_error, axis, title, ylabel in zipped_quantities:
-        plot_quantity(tau, quantity, fitting_range, param, axis, title, ylabel)
+    for quantity, fitting_range, param, scaling_error, eparam, axis, title, ylabel in zipped_quantities:
+        plot_quantity(tau, quantity, fitting_range, param, eparam, axis, title, ylabel)
         print(f"{title}: {param[0]} pm {scaling_error}")
 
     print("\nPercent errors from beta:")

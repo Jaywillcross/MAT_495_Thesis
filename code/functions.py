@@ -574,6 +574,25 @@ def get_curvature(i, delta_s):
     return curvature
 
 
+def get_signed_curvature(i, delta_s):
+    r = np.load(f"r_data_{i}.npy")
+    r_s = 0.5 * (
+        ((np.roll(r, -1, axis=1) - r) / delta_s)
+        + ((r - np.roll(r, 1, axis=1)) / delta_s)
+    )
+
+    # normalize it so the dot product doesn't change the length
+    r_s = r_s/norm(r_s, axis=0)
+
+    r_ss = (1 / delta_s**2) * (
+        np.roll(r, -1, axis=1) - 2 * r + np.roll(r, 1, axis=1)
+    )
+
+    signed_curvature = r_ss[1,:,:] * r_s[0,:,:] - r_ss[0,:,:] * r_s[1,:,:] 
+
+    return signed_curvature
+
+
 def get_vorticity(i, delta_s):
     r = np.load(f"r_data_{i}.npy")
     rdot = np.load(f"rdot_data_{i}.npy")
@@ -591,6 +610,34 @@ def get_vorticity(i, delta_s):
     vorticity = r_s[0, :, :] * rdot_s[1, :, :] - r_s[1, :, :] * rdot_s[0, :, :]
 
     return vorticity
+
+
+def get_mean_curvature(i, delta_s, M, n=1):
+    "Get the n-th moment of curvature on the string"
+    curvature = get_curvature(i, delta_s) 
+    moment = np.sum(curvature**n, axis=0)/M
+    return moment
+
+
+def get_mean_signed_curvature(i, delta_s, M, n=1):
+    "Get the n-th moment of signed curvature on the string"
+    signed_curvature = get_signed_curvature(i, delta_s) 
+    moment = np.sum(signed_curvature**n, axis=0)/M
+    return moment
+
+
+def get_mean_vorticity(i, delta_s, M, n=1):
+    "Get the n-th moment of vorticity on the string"
+    vorticity = get_vorticity(i, delta_s) 
+    moment = np.sum(vorticity**n, axis=0)/M
+    return moment
+
+
+def get_mean_tension(i, M, n=1):
+    "Get the n-th moment of tension on the string"
+    sigma = np.load(f"sigma_{i}.npy")
+    moment = np.sum(sigma**n, axis=0)/M
+    return moment
 
 
 def guess_vorticity(t_0, L, res):
