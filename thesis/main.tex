@@ -89,7 +89,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{June 16, 2025}
+\date{June 18, 2025}
 
 \begin{document}
 
@@ -406,6 +406,9 @@ the following results of this section.
 		\sigma(s,t)  \int_0^s G(s,s') \abs{\omega(s',t)}^2 ds' > 0.
 	\end{align}
 \end{proof}
+In \cite{Shnirelman} and \cite{Preston_Motion} respectively, Shnirelman and Preston 
+credit Victor Yudovich for showing but not publishing early results, 
+such as this one on the positivity of tension.
 
 \subsubsection{Convexity and concavity of tension}
 \begin{proposition}
@@ -513,10 +516,11 @@ Its significance, if any, is not understood.
 	\norm{\pd{s} \kappa(s,t)} \geq \abs{\norm{\kappa(s,t)}^2} $
 \end{proposition}
 \begin{proof}
-	Using \eqref{eq:constraint}, \eqref{eq:relation_3}, and the 
+	Using the constraint \eqref{eq:constraint} and the 
 	Cauchy-Schwarz inequality,
 	we can bound $-\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
 	\begin{align*}
+		\pd{s} x \cdot \pd{s} x &= 1 \\
 		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
 		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
 		\abs{\pd{s} x \cdot \pd{s} \kappa} &= \abs{\norm{\kappa}^2} \\
@@ -809,7 +813,7 @@ Using this approximation,
 
 We now directly see that for large $s$, the 3/2-cusp singularity appears.
 \begin{conjecture}
-	let $x: [0,1] \times [0,T) \to \R^2$ and $\sigma: [0,1] \times [0,T) to \R$ solve
+	Let $x: [0,1] \times [0,T) \to \R^2$ and $\sigma: [0,1] \times [0,T) \to \R$ solve
 	the closed inextensible string as described in Section \ref{sec:system} with 
 	initial conditions in Section \ref{sec:velocity_constraint} where $T>0$ is the 
 	blow up time. \\ \\
@@ -859,7 +863,8 @@ singularities in the continuous limit.
 
 The consistency of the numerical method post-blow up suggests that unique continuation
 after the blow up time is possible and that it may contain propagating singularities.
-This possibility of weak solutions was discussed by Shnirelman in \ref{Shnirelman}.
+This possibility of dissipative generalized solutions was discussed by Shnirelman in 
+\cite{Shnirelman}.
 
 \begin{conjecture}
 	There exist solutions to the Cauchy problem of equation \eqref{eq:eom} in the 
@@ -959,8 +964,9 @@ as
 \end{figure}
 
 Some time after the blow up, energy seems to grow
-This is unphysical, and in fact it has been commented that solutions may be able to 
-lose energy \cite{Shnirelman}.
+This is unphysical. 
+In fact, it has been commented that, under some generalized 
+notion, solutions may be able to lose energy \cite{Shnirelman}.
 This means either energy is not conserved after blow up or that the simulation
 is inaccurate at this point.
 To get a better idea of either, a proof or counterexample would need to be 
@@ -1033,7 +1039,7 @@ Two interpretations not analyzed here are offered below.
 Additionally, we ask if there are `simple' sufficient conditions for initial
 conditions that obey the velocity constraint.
 
-Finally, we note that the energy growth after the blow up is highly unexpected.
+Finally, we note that the energy growth after the blow up is unexpected.
 Under the analogy that the string is similar to fluids, one may expect to
 see a decrease in the energy, but instead it increases.
 Explicit numerical schemes exhibit this instability on time scales too small for
