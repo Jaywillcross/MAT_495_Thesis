@@ -201,9 +201,9 @@ The inextensible loop is described by the following system of equations.
 
 % Introduce equations
 % Simplify and remove unnecessary words
-Consider a map $x: [0,1] \times \R \to \R^2$, whose image is a 
-loop $x(s,t) = x(s+L,t)$ of length $L$ with
-variable tension $\sigma: [0,1] \times \R \to \R$, $\sigma(s,t) = \sigma(s+L,t)$.
+Consider a map $x: [0,1) \times \R \to \R^2$, whose image is a 
+loop $x(s,t) = x(s+1,t)$ of length $1$ with
+variable tension $\sigma: [0,1) \times \R \to \R$, $\sigma(s,t) = \sigma(s+1,t)$.
 The loop is inextensible
 \begin{equation}
 	\norm{\pd{s} x(s,t)}^2 = 1,
@@ -248,15 +248,15 @@ to obtain results about the tension.
 \label{sec:curv_vort}
 
 % Introduce vorticity and curvature variables
-Given that the system is a string $x([0,1],t)$, it is reasonable to define curvature \\ %here to make defn stay on one line
-$\kappa: [0,1] \times [0,T) \to \R^2 $ as 
+Given that the system is a string $x(s,t)$, it is reasonable to define curvature \\ %here to make defn stay on one line
+$\kappa: [0,1) \times [0,T) \to \R^2 $ as 
 \begin{align}
 	\kappa(s,t) \coloneq \pd{ss} x(s,t).
 	\label{eq:kappa}
 \end{align} 
 
-To capture the notion of how the velocity $\pd{t} x(s,t)$ rotates for the string $x([0,1],t)$, 
-Thess et al. \cite{Thess} define vorticity $\omega:[0,1] \times [0,T) \to \R^2$ 
+To capture the notion of how the velocity $\pd{t} x(s,t)$ rotates for the string $x(s,t)$, 
+Thess et al. \cite{Thess} define vorticity $\omega:[0,1) \times [0,T) \to \R^2$ 
 as
 \begin{align}
 	\omega(s,t) \coloneq \pd{s} x^\perp(s,t) \cdot \pd{st} x(s,t).
@@ -298,21 +298,21 @@ as
 
 
 With these definitions of curvature and vorticity, we can then show, by the 
-no-stretch constraint, that $\norm{\pd{st} x} = \norm{\omega}$.
+no-stretch constraint, that $\norm{\pd{st} x} = \abs{\omega}$.
 
 \newpage
 
 \subsubsection{Equal norms of $\pd{st} x$ and $\omega$}
 
 \begin{proposition}
-	For any point $s \in [0,1]$ and time $t \in [0,T)$ on the string, 
-	$\norm{\omega(s,t)} = \norm{\pd{st}x(s,t)}$.
+	For any point $s \in [0,1)$ and time $t \in [0,T)$ on the string, 
+	$\abs{\omega(s,t)} = \norm{\pd{st}x(s,t)}$.
 	\label{prop:equal_norms}
 \end{proposition}
 \begin{proof}
 	This immediately follows from the orthogonality of $\pd{s} x(s,t)$ and 
 	$\pd{st} x(s,t)$ by the constraint. 
-	$\pd{s}(\norm{\pd{s} x}^2) = 0 \Rightarrow \pd{s}x \cdot \pd{ss} x 0$
+	$\pd{s}(\norm{\pd{s} x}^2) = 0 \Rightarrow \pd{s}x \cdot \pd{ss} x = 0$
 \end{proof}
 
 With this, we can restate the tension equation \eqref{eq:preston_sigma} in 
@@ -321,9 +321,9 @@ terms of vorticity $\omega$ and curvature $\kappa$.
 \subsubsection{Tension equation}
 
 \begin{proposition}
-	For any point $s \in [0,1]$ and time $t \in [0,T)$ on the string, 
+	For any point $s \in [0,1)$ and time $t \in [0,T)$ on the string, 
 	\begin{equation}
-		(-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \norm{\omega(s,t)}^2.
+		(-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \abs{\omega(s,t)}^2.
 		\label{eq:tension}
 	\end{equation} 
 	\label{prop:tension_equation}
@@ -359,7 +359,7 @@ terms of vorticity $\omega$ and curvature $\kappa$.
 	If we use the definition of curvature and Proposition \ref{prop:equal_norms}, 
 	then we can rewrite this as
 	\begin{align*}
-		( -\pd{ss} + \norm{\kappa}^2 ) \sigma &= \norm{\omega}^2
+		( -\pd{ss} + \norm{\kappa}^2 ) \sigma &= \abs{\omega}^2
 	\end{align*}
 	and complete the derivation.
 \end{proof}
@@ -371,9 +371,9 @@ the following results of this section.
 
 \begin{thm}
 	Fix a time $t \in [0,T)$. 
-	If $x(\cdot,t): [0,1] \to \R^2$ and $\sigma(\cdot,t): [0,1] \to \R$ 
-	are continuous and $\exists s \in [0,1], \; \kappa(s,t) \neq 0$, 
-	then $\forall s \in [0,1]$
+	If $x(\cdot,t): [0,1) \to \R^2$ and $\sigma(\cdot,t): [0,1) \to \R$ 
+	are continuous and $\exists s \in [0,1), \; \kappa(s,t) \neq 0$, 
+	then $\forall s \in [0,1)$
 	\begin{align}
 		\sigma(s,t) > 0.
 	\end{align}
@@ -383,7 +383,7 @@ the following results of this section.
 	Here we show $\sigma(s,t) \geq 0$. 
 	Let $t\in\R$ be fixed.  By the extreme value theorem, 
 	\begin{align*}
-		\exists s' \in [0,1] \st \sigma(s',t) = \min_{s \in [0,1]}[\sigma(s,t)].
+		\exists s' \in [0,1) \st \sigma(s',t) = \min_{s \in [0,1)}[\sigma(s,t)].
 	\end{align*}
 	Now, the second derivative at $s'$ must be non-negative 
 	$\pd{ss}\sigma(s',t)\geq 0$ because $\sigma(s',t)$ is a minimum.
@@ -396,15 +396,20 @@ the following results of this section.
 	Therefore, $\sigma(s',t)$ is non-negative.
 	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
 	Therefore, $\forall t \in [0,T)$ if $\sigma(s,t)$ is continuous in $s$ on 
-	$[0,1]$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1]$. 
+	$[0,1)$, then $\sigma(s,t)$ is non-negative $\forall s \in [0,1)$. 
 
-	See Proposition A.2 in \cite{Preston_Geometry} for a proof of the existence of the 
-	Green's function and A.3 for a positive lower bound on it if the curvature is 
-	not identically 0. 
-	$\sigma(s) > 0$ immediately follows,
-	\begin{align}
-		\sigma(s,t)  \int_0^s G(s,s') \abs{\omega(s',t)}^2 ds' > 0.
-	\end{align}
+	See Proposition A.2 in \cite{Preston_Geometry} for a proof of the existence of the
+	Green's function $G: [0,1) \times [0,1) \times [0,T) \to \R$ that solves
+	\begin{align*}
+		&-\pd{ss} G(s,s',t) + \norm{\kappa(s,t)}^2 G(s,s') = \delta(s-s') \\
+		&G(0,s',t) = G(1,s',t), \qquad \pd{s}G(0,s',t) = \pd{s}G(1,s',t).
+	\end{align*}
+	By construction, it follows that
+	\begin{align*}
+		\sigma(s,t) = \int_{0}^{1} G(s,s',t) \abs{\omega(s,t)}^2 ds'.
+	\end{align*}
+	Proposition A.3 then gives a positive lower bound on it if the curvature is 
+	not identically 0, from which $\sigma(s) > 0$ immediately follows.
 \end{proof}
 In \cite{Shnirelman} and \cite{Preston_Motion} respectively, Shnirelman and Preston 
 credit Victor Yudovich for showing but not publishing early results, 
@@ -412,7 +417,7 @@ such as this one on the positivity of tension.
 
 \subsubsection{Convexity and concavity of tension}
 \begin{proposition}
-	Fix $t \in [0,T)$ and $s \in [0,1]$. 
+	Fix $t \in [0,T)$ and $s \in [0,1)$. 
 	If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$. 
 	If $\kappa(s,t) = 0$, then $\pd{ss} \sigma(s,t) \leq 0$.
 	Restated, the tension is convex at vorticity zeros and 
@@ -432,7 +437,7 @@ such as this one on the positivity of tension.
 	\end{align}
 	Therefore, $\sigma$ is convex in $s$ around $s_0$ when $\omega(s_0,t_0)=0$.
 
-	Let $t_1 \in [0,T)$ and $s_1 \in [0,1]$ such that $\kappa(s_1,t_1)=0$.
+	Let $t_1 \in [0,T)$ and $s_1 \in [0,1)$ such that $\kappa(s_1,t_1)=0$.
 	\begin{align}
 		-\pd{ss} \sigma(s_1,t_1) + \norm{\kappa(s_1,t_1)}^2 \sigma(s_1,t_1) = \norm{\omega(s_1,t_1)}^2 \\
 		\pd{ss} \sigma(s_1,t_1) = - \norm{\omega(s_1,t_1)}^2 \leq 0
@@ -445,7 +450,7 @@ convex regions of the tension $\sigma$,
 and inflection points $\norm{\kappa} = \norm{\pd{ss} x} = 0$ in the string correspond to 
 concave regions of the tension $\sigma$.
 
-We can also integrate in $s$ between points $a,b \in [0,1]$ where 
+We can also integrate in $s$ between points $a,b \in [0,1)$ where 
 $\pd{s}\sigma(b,t) - \pd{s}\sigma(a,t) = 0$ for some fixed $t>0$.
 
 \subsubsection{Enstrophy}
@@ -453,14 +458,14 @@ Let $\mathcal{E}([a,b],t) \coloneq \int_a^b\abs{\omega(s,t)}^2 ds$ be called the
 $[a,b] \subset S^1$ at time $t>0$.
 
 \begin{proposition}
-	Fix $t\in [0,T)$. $\mathcal{E}([0,L],t) = \int_0^L \norm{\kappa(s,t)}^2 \sigma(s,t) ds$.
+	Fix $t\in [0,T)$. $\mathcal{E}([0,1),t) = \int_0^1 \norm{\kappa(s,t)}^2 \sigma(s,t) ds$.
 \end{proposition}
 \begin{proof}
 	The proof follows immediately from the fundamental theorem of calculus and periodicity of the tension
 	and its first derivative $\pd{s}\sigma$.
 	\begin{align}
-		\int_0^L -\pd{ss} \sigma(s,t) + \norm{\kappa(s,t)}^2 \sigma(s,t) ds = \int_0^L \abs{\omega(s,t)}^2 ds \\
-		\Rightarrow \mathcal{E}([0,L],t) =  \int_0^L \norm{\kappa(s,t)}^2 \sigma(s,t) ds
+		\int_0^1 -\pd{ss} \sigma(s,t) + \norm{\kappa(s,t)}^2 \sigma(s,t) ds = \int_0^1 \abs{\omega(s,t)}^2 ds \\
+		\Rightarrow \mathcal{E}([0,1),t) =  \int_0^1 \norm{\kappa(s,t)}^2 \sigma(s,t) ds
 	\end{align}
 \end{proof}
 
@@ -482,15 +487,15 @@ the tension since the tension is positive \ref{prop:positive_tension}.
 % \subsubsection{Where $\norm{\kappa}^2\sigma \to 0$}
 % 
 % \begin{proposition}
-% 	Fix $s_0 \in [0,1]$ such that 
-% 	$\sigma(s',t) = \min_{s \in [0,1]} [\sigma(s,t)]$.
+% 	Fix $s_0 \in [0,1)$ such that 
+% 	$\sigma(s',t) = \min_{s \in [0,1)} [\sigma(s,t)]$.
 % 	If $\sigma(s',t) = 0$, then $\omega(s',t) = 0$.
 % 	Restated, tension zeros necessarily occur at vorticity zeros.
 % \end{proposition}
 % \begin{proof}
 % 	Since tension is non-negative everywhere, zeros of tension correspond to 
 % 	global, and thus also local, minima. 
-% 	This means that at a zero of tension $s' \in [0,1]$ such that 
+% 	This means that at a zero of tension $s' \in [0,1)$ such that 
 % 	$\sigma(s',t) = 0$, it must also hold that 
 % 	$\pd{ss} \sigma(s',t) \geq 0$. 
 % 	From the tension equation \eqref{eq:tension},
@@ -512,19 +517,19 @@ Its significance, if any, is not understood.
 \subsubsection{$\norm{\pd{s} \kappa}$ bounds $\norm{\kappa}^2$}
 
 \begin{proposition}
-	$\forall s \in [0,1], t \in [0,T), \; 
-	\norm{\pd{s} \kappa(s,t)} \geq \abs{\norm{\kappa(s,t)}^2} $
+	$\forall s \in [0,1), t \in [0,T), \; 
+	\norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2 $
 \end{proposition}
 \begin{proof}
 	Using the constraint \eqref{eq:constraint} and the 
 	Cauchy-Schwarz inequality,
 	we can bound $-\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
 	\begin{align*}
-		\pd{s} x \cdot \pd{s} x &= 1 \\
-		\pd{s} x \cdot \pd{sss} x &= - \norm{\pd{ss} x}^2 \\
-		\pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
-		\abs{\pd{s} x \cdot \pd{s} \kappa} &= \abs{\norm{\kappa}^2} \\
-		\norm{\pd{s} \kappa} &\geq \abs{\norm{\kappa}^2},
+		\pd{s} x \cdot \pd{s} x = 1 \Rightarrow 
+		\pd{s} x \cdot \pd{sss} x = - \norm{\pd{ss} x}^2 \Rightarrow
+		% \pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
+		% \abs{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
+		\norm{\pd{s} \kappa} \geq \norm{\kappa}^2,
 	\end{align*}
 \end{proof}
 
@@ -623,12 +628,14 @@ Thess et al. uses a numerical shooting method to show $\beta$ can be near $3/2$.
 This justifies scanning around $\beta = 3/2$ to calculate the compensated 
 quantities from equations
 \eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens}.
-We found that $\beta=(1.000 \footnote{No $\beta\in[1,2]$ actually minimizes the 
-	residual on the region of $\xi$ where the functions are self-similar. 
-	See the Figure \ref{fig:residual} more details.
-},1.520,1.506)$ 
-minimize the mean orthogonal distance 
-to the fit line for curvature, vorticity, and tension. 
+We found that 
+$\beta = 1.520$ optimized vorticity and $\beta = 1.506$ optimized tension for
+orthogonal distance to their fit lines.
+No $\beta \in [1,2]$ optimized curvature. 
+However, this is entirely unproblematic because the range of residuals
+between different $\beta$'s is very small, only 0.0067.
+See the Figure \ref{fig:residual} in Section \ref{sec:optimizing_beta} for more 
+details about the optimized $\beta$'s.
 The plots for $\beta=1.50$ are pictured below.
 \begin{figure}[H]
 	\centering
@@ -699,6 +706,7 @@ $t \to T$, even if the force is not bounded, like when $\beta = 3/2$.
 
 % \newpage
 \subsection{Optimizing $\beta$}
+\label{sec:optimizing_beta}
 When justifying the estimate of $\beta$, we made several plots of the 
 quantities on the region of $3\cdot 10^0 \leq \xi \leq 1\cdot 10^5$ 
 where they appeared self-similar and 
@@ -740,7 +748,7 @@ mean is an order of magnitude larger at $0.0273 \pm 0.0020$.
 % It can be put into a self-similar form
 % When we fit the self-similar form, we see it asymptotically 
 
-% Given that $x$ maps into $\R^2$, we can think about $x([0,1],t)$ from the 
+% Given that $x$ maps into $\R^2$, we can think about $x([0,1),t)$ from the 
 % perspective of plane curves.
 % In a review paper by Eggers and Suramlishvili \cite{Eggers} on the singularity
 % theory of plane curves and how it relates to physical singularities, 
@@ -764,14 +772,14 @@ rise to one:
 	x &= \frac{t^3}{3} + \mu t  \\
 	y &= -\frac{t^2}{2}  
 \end{align}
-When $\mu = 0$, this is the familiar cuspoidal curve $y^3 = -x^2$.
-Up to left and right diffeomorphisms, 
-this parametrized curve is in some sense the simplest function that captures 
-all perturbations from the 3/2-cusp singularity; its ``miniversal unfolding" 
-according to Eggers and Suramlishvili \cite{Eggers}. 
+This is the germ of the 3/2-cusp as described in Eggers and Suramlishvili 
+\cite{Eggers}.
+Any appearance of a 3/2-cusp is universally described by this up to left and right
+composition by diffeomorphisms.
 
-The curve forms a loop when $\mu < 0$. With a characteristic length scale of
-$\lambda>0$, it can be rescaled into a self-similar form in terms of 
+The curve forms a loop when $\mu < 0$. 
+With a characteristic length scale of $\lambda>0$, 
+it can be rescaled into a self-similar form in terms of 
 $\xi = t \lambda^{-1/2}$ and $\gamma = \mu \lambda^{-1}$.
 \begin{align}
 	x &= \lambda^{3/2} \left(\frac{\xi^3}{3} + \gamma \xi\right) \label{eq:x_SS} \\
@@ -806,14 +814,19 @@ We first approximate the curve in the arc-length parametrization.
 For $\xi\gg 1$, $s(\xi) \simeq \lambda^{3/2}\xi^3/3$, 
 so $\xi(s) \simeq \lambda^{-1/2}(3s)^{1/3}$. 
 Using this approximation,
-\begin{align*}
-	x &\simeq s + \mu (3s)^{1/3}  \\
-	y &\simeq -\frac{1}{2}(3s)^\frac{2}{3}
-\end{align*}
+\begin{align}
+	x \simeq s \qquad  %+ \mu (3s)^{1/3}  \\
+	y \simeq -\frac{1}{2}(3s)^\frac{2}{3}
+\end{align}
+\note{What am I trying to do here?
+	I have the cusp in the self-similar form.
+	I want the cusp in an arc-length form.
+}
+\note{Remove $\mu$ term.}
 
 We now directly see that for large $s$, the 3/2-cusp singularity appears.
 \begin{conjecture}
-	Let $x: [0,1] \times [0,T) \to \R^2$ and $\sigma: [0,1] \times [0,T) \to \R$ solve
+	Let $x: [0,1) \times [0,T) \to \R^2$ and $\sigma: [0,1) \times [0,T) \to \R$ solve
 	the closed inextensible string as described in Section \ref{sec:system} with 
 	initial conditions in Section \ref{sec:velocity_constraint} where $T>0$ is the 
 	blow up time. \\ \\
@@ -824,7 +837,13 @@ We now directly see that for large $s$, the 3/2-cusp singularity appears.
 		x(s,t) = (a_0(s-s_0) + a_1 (s-s_0)^{1/3} + o(s^{4/3}), \; b_0 (s-s_0)^{2/3} 
 		+ o(s))
 	\end{align*}
+	\note{change s to self-similar variable and give a plot}
+	\note{Change conjecture to at the blow up time it looks like this.}
 	up to rotations and translations of $x(s,t)$, and $a_1<0, a_0, b_0$ are constants.
+	\note{Remove $a_1$ term, ``up to leading order we have this and at time T it looks
+		like $a_1 = 0$"}
+	\note{Remove error terms since its not clear what they look like.}
+	\note{Add picture of the fit (with $a_1 = 0$)}
 
 	That is to say that for times after $t_0$ in a neighborhood of $s$, both components
 	of $x$ are described by a Puiseux series that is $\mathscr{A}$-equivalent to the
@@ -849,8 +868,8 @@ on finite differences instead of derivatives.
 We notice that there appear to be `shockwaves' that propagate out from the 
 singular points. 
 When comparing the $M=1000$ link simulation with the $M=200$ link simulation,
-the corners become `sharper,' suggesting that these weak shocks may be
-singularities in the continuous limit. 
+the corners become `sharper,' suggesting that these jump discontinuities in the tangent 
+vector or weak shocks may be singularities in the continuous limit. 
 
 \begin{figure}[H]
 	\centering
@@ -874,11 +893,7 @@ This possibility of dissipative generalized solutions was discussed by Shnirelma
 \subsection{Curvature behavior}
 While we have defined curvature in Section \ref{sec:curv_vort} as a vector, it is 
 more convenient to define it as a scalar.
-This is unsigned curvature, $\kappa$
-\begin{align*}
-	\kappa(s,t) = \norm{\pd{ss} x(s,t)},
-\end{align*}
-and there is signed curvature, $k$
+This is unsigned curvature, $\norm{\kappa(s,t)}$, and there is signed curvature, $k$
 \begin{align*}
 	k(s,t) = \pd{s} x^\perp (s,t) \cdot \pd{ss}x(s,t).
 \end{align*}
@@ -896,8 +911,8 @@ book \cite{do_Carmo} on pages 2, 6, 32, and 39 respectively.
 
 Let $X$ be the space of regular curves in $\R^2$. 
 Two regular curves $C_0, C_1$ are \emph{regularly homotopic} if and only if
-there exists a continuous map $h : [0,1] \to X$ such that $h(0) = C_0$, $h(1) = C_1$,
-and $\forall t \in [0,1], h(t) \in X$.
+there exists a continuous map $h : [0,1) \to X$ such that $h(0) = C_0$, $h(1) = C_1$,
+and $\forall t \in [0,1), h(t) \in X$.
 
 The Whitney-Graustein theorem states that two closed, regular curves are regularly
 homtopic if and only if they have the same rotation index \cite{Whitney}, where
@@ -912,7 +927,7 @@ to the blow up time.
 Fenchel's theorem states that a closed regular curve has total curvature greater than 
 or equal to $2\pi$
 \begin{align*}
-	2\pi \leq \int_0^1 \kappa(s) ds
+	2\pi \leq \int_0^1 \norm{\kappa(s)} ds
 \end{align*}
 with equality only for convex curves \cite{do_Carmo}.
 This means that we expect the curve to have constant total unsigned curvature white it
@@ -980,7 +995,7 @@ In this write-up, most of the numerical results from Thess et al. about the
 inextensible loop have been reproduced, and we offer a classification
 of the singularity as a cusp. 
 
-It is notable that there was no use of a Greens function for the tension 
+It is notable that there was no use of a Green's function for the tension 
 $\sigma$ as in Preston \cite{Preston_Motion}, and this is because we do not 
 prove that the motion of the chain approximates the motion of the loop.
 The analysis in Section \ref{sec:curv_vort} uses techniques found in an 
@@ -1055,9 +1070,9 @@ calculations and inaccurate energy dissipation as opposed to growth.
 
 The periodic boundary condition case for the thin, inextensible string is an exciting
 problem for future work at the advanced undergraduate/early graduate level. 
-As mentioned by Preston, it would be easier to apply semi-classical techniques 
-such as convergence of a discrete approximation via Sobolev estimates because of the 
-invariance of the problem with respect to the base point of the parametrization.
+Future work might be to prove local existence for the periodic boundary condition
+as Preston had done for the two free ends and whip boundary conditions in 
+\cite{Preston_Motion}.
 
 \textbf{Acknowledgements} 
 I thank my advisor Professor Theodore Drivas for his ongoing 
@@ -1076,13 +1091,17 @@ project.
 % Derive the equation of motion
 \subsection{Derivation of equation of motion \eqref{eq:eom}}
 The equation of motion \eqref{eq:eom} can be derived using the Lagrangian 
-formalism of mechanics. The Lagrangian density is the following.
+formalism of mechanics. 
+The constrained Lagrangian density is given below.
 \begin{equation*}
 	\mathscr{L} = \frac{1}{2} \rho(s) \norm{\pd{t}x(s,t)}^2 
+	\qquad
+	\norm{\pd{s} x(s,t)} = 1
 \end{equation*}
 
-The constrained Lagrangian density is given by the following where 
-$\frac{1}{2}\sigma(s,t)$ is the Lagrange multiplier.
+By the method of Lagrange multipliers, the constrained Lagrangian density
+can be transformed into an unconstrained Lagrangian density with
+a Lagrange multiplier $\frac{1}{2}\sigma(s,t)$.
 \begin{equation*}
 	\mathscr{L} = \frac{1}{2} \rho(s) \pd{t} x(s,t)^2 
 	- \frac{1}{2} \sigma(s,t) (1 - \norm{\pd{s}x}^2)
@@ -1116,7 +1135,7 @@ $\delta \pd{t} x$ and $\delta \pd{s} x$.
 		- \pd{s} (\sigma(s,t) \pd{s} x(s,t)), \delta x(s,t) \rangle dt ds
 \end{align*}
 
-By the calculus of variations, the integrand is zero $\forall s \in [0,1]$ and 
+By the calculus of variations, the integrand is zero $\forall s \in [0,1)$ and 
 $\forall t$ where $\pd{t} x$ exists. From this, the equation of motion is 
 derived.
 \begin{align*}
@@ -1135,7 +1154,7 @@ Several quantities are conserved for smooth solutions of the non-uniform, thin,
 inextensible string. 
 These correspond to continuous symmetries in the string.
 The mass density is $\rho(s) >0$.
-The equation of motin reduces to \eqref{eq:eom} when the linear mass density is 
+The equation of motion reduces to \eqref{eq:eom} when the linear mass density is 
 uniform $\rho(s) = 1$.
 \begin{align}
 	\rho(s) \pd{tt} x(s,t) = \pd{s}(\sigma(s,t) \pd{s} x(s,t))
@@ -1148,10 +1167,14 @@ The conserved quantities for smooth solutions are
 	\pd{t} \int_0^1 \rho(s) \pd{t} x(s,t) \cdot x^\perp(s,t) ds &= 0 
 	\tag{Angular momentum} \\
 \end{align}
-Additionally, in the uniform string, circulation is also conserved.
+Additionally, in the uniform string $\rho(s) = 1$, circulation is also conserved.
 \begin{align}
 	\pd{t} \int_0^1 \pd{t} x(s,t) \cdot \pd{s}x(s,t) ds = 0 \tag{Circulation} 
 \end{align}
+The circulation is only conserved for the uniform string because the continuous 
+symmetry in $s$ is broken if the string is not uniform $\rho(s) = 1$ i.e. an impulse
+on a heavier part of a string has a different effect than an impulse on a lighter 
+section.
 
 \begin{proof}
 	Functional dependencies are removed for clarity. $\rho$ is not time-dependent.

@@ -532,7 +532,7 @@ def calculate_passive_variable(
             print(
                 f"Loading {variable_name} from frames {(i-1)*N_limit} to {i*(N_limit-1)}"
             )
-        except OSError:
+        except (OSError, FileNotFoundError):
             print(
                 f"Calculating {variable_name} for frames {(i-1)*N_limit} to {i*(N_limit-1)}"
             )
