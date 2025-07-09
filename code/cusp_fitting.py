@@ -1,14 +1,19 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib import rc
 from scipy.optimize import curve_fit
 from functions import *
 from parameters import *
+
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 # Objective is to fit the curve
 
 if __name__ == "__main__":
     # try to change directory, if it fails quit
     try:
+        original_path = os.getcwd()
         change_directory()
     except OSError as error:
         print("Check that the parameters match an existing simulation.")
@@ -20,7 +25,7 @@ if __name__ == "__main__":
     r = np.load(f"r_data_{i}.npy")  # Positional data
     cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
     # Cusp coordinate data
-    # First dimension of the array indicates x,y,theta,lambda
+    # First dimension of the array indicates x,y,theta,lambda 
     # Second dimension is time
 
     # Identify time of intersection
@@ -57,7 +62,6 @@ if __name__ == "__main__":
     )
 
     # Rotate the data
-    print(cusp_coordinates[2, :].shape)
     r[0, :, :] = r[0, :, :] * np.broadcast_to(
         np.cos(cusp_coordinates[2, :]), r[0, :, :].shape
     ) - r[1, :, :] * np.broadcast_to(np.sin(cusp_coordinates[2, :]), r[1, :, :].shape)
@@ -69,8 +73,27 @@ if __name__ == "__main__":
     # Scale the data
     r = r * np.broadcast_to(cusp_coordinates[3, :], r.shape)
 
+    # Define fitting funtion
+
+    # The functional form is most generally:
+    # y = ct^2, x = at^3 + bt
+    # If I want x as a function of y, with
+    # fixed self-intersection at y = -1/3,
+    # then c = 1/3 and b = -a
+    def implicit_germ_function(y, a):
+        x = a * (np.power(1.5 * y + 0.5, 1.5) - np.sqrt(1.5 * y + 0.5))
+        return x
+    def implicit_germ_function_free_intersection(y, a, c):
+        x = a * (np.power(1.5 * y + 0.5, 1.5) - np.sqrt(1.5 * y + 0.5)) - c
+        return x
+    def implicit_function(y, a, mu):
+        x = a * np.power(y + 1/3, 1.5) + mu*np.sqrt(y + 1/3)
+        return x
+
     # Loop through the frames
-    guess = 1
+    fitted_parameters = np.empty((r.shape[2],2)) 
+    fitted_std = np.empty((r.shape[2],2)) 
+    guess = (2,0.3)
     for frame in range(r.shape[2]):
         bend_index = int(cusp_coordinates[4, frame])
 
@@ -82,43 +105,79 @@ if __name__ == "__main__":
         )
         s_mask = np.logical_and(x_mask, y_mask)
 
-        # Define fitting funtion
-
-        # The functional form is most generally:
-        # y = ct^2, x = at^3 + bt
-        # If I want x as a function of y, with
-        # fixed self-intersection at y = -1/3,
-        # then c = 1/3 and b = -a
-        def implicit_germ_function(y, a):
-            x = a * (np.power(1.5 * y + 0.5, 1.5) - np.sqrt(1.5 * y + 0.5))
+        # redefine the function for each tau
+        tau = (r.shape[2]-frame+1)*interval*delta_t
+        def implicit_function(y, alpha, mu):
+            x = -tau**(-alpha/2) * np.power(y + 1/3, 1.5) - tau**(alpha/2)*mu*np.sqrt(y + 1/3)
             return x
 
-        # Fit the data to the function
-        # Recall x(y), so
-        # "xdata" is the y coord, and
-        # "ydata" is the x coord
         popt, pcov = curve_fit(
-            implicit_germ_function,
-            r[1, bend_index:, frame][s_mask],  # see above
-            r[0, bend_index:, frame][s_mask],  # why swapped
+            f=implicit_function,
+            xdata=r[1, bend_index:, frame][s_mask],  # Recall x(y), so
+            ydata=r[0, bend_index:, frame][s_mask],       
             p0=guess,
         )
         guess = popt
+        fitted_parameters[frame, :] = popt
+        fitted_std[frame, :] = np.sqrt(np.diag(pcov))
 
-        # plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
+        # change 0 to something to see what the fit looks like by eye
+        if tau<0:
+            plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
 
-        # PLACEHOLDER to plot full r curve
-        x_mask_plot = np.logical_and((-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5))
-        y_mask_plot = np.logical_and((-0.5 < r[1, :, frame]), (r[1, :, frame] < 0.5))
-        s_mask_plot = np.logical_and(x_mask_plot, y_mask_plot)
-        # PLACEHOLDER -
+            x_mask_plot = np.logical_and((-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5))
+            y_mask_plot = np.logical_and((-0.5 < r[1, :, frame]), (r[1, :, frame] < 0.5))
+            s_mask_plot = np.logical_and(x_mask_plot, y_mask_plot)
 
-        plt.plot(r[0, :, frame][s_mask_plot], r[1, :, frame][s_mask_plot])
-        yspace = np.linspace(-1, 1, 1000)
-        plt.plot(
-            implicit_germ_function(yspace, popt[0]),
-            yspace,
-        )
-        plt.xlim(-0.5, 0.5)
-        plt.ylim(-0.5, 0.5)
-        plt.show()
+            plt.plot(r[0, :, frame][s_mask_plot], r[1, :, frame][s_mask_plot])
+            yspace = np.linspace(-1, 1, 1000)
+            plt.plot(
+                implicit_function(yspace, popt[0], popt[1]),
+                yspace,
+            )
+            plt.xlim(-0.5, 0.5)
+            plt.ylim(-0.5, 0.5)
+            plt.title(f"Time {(frame*interval+start_frame)*delta_t:.2f}, tau={(r.shape[2]-frame)*interval*delta_t:.2f}")
+            print(popt)
+            plt.show()
+
+    fig, axes = plt.subplots(
+            2, 
+            figsize=(6,3),
+            sharex=True,
+            layout="constrained"
+            )
+
+    index_before_tau_is_1 = r.shape[2]-1/(interval*delta_t)
+    tau_space = np.arange(r.shape[2],0,-1)*interval*delta_t
+    axes[0].plot(
+            tau_space,
+            fitted_parameters[:,0]
+            )
+    axes[0].fill_between(
+            tau_space,
+            fitted_parameters[:,0]-fitted_std[:,0],
+            fitted_parameters[:,0]+10*fitted_std[:,0],
+            alpha=0.9
+            )
+    axes[0].set_title(r"Fitted $\alpha$ vs. $\tau$ ")
+    axes[0].axvline(x=1, ls="dashed", color="black")
+
+    axes[1].plot(
+            tau_space,
+            fitted_parameters[:,1]
+            )
+    axes[1].fill_between(
+            tau_space,
+            fitted_parameters[:,1]-fitted_std[:,1],
+            fitted_parameters[:,1]+fitted_std[:,1],
+            alpha=0.9
+            )
+    axes[1].set_title(r"Fitted $\mu$ vs. $\tau$ ")
+    axes[1].set_xlabel(r"$\tau$")
+    axes[1].axvline(x=1, ls="dashed", color="black")
+
+    title = "Uniform_scaling_fits.eps"
+    os.chdir(original_path)
+    plt.savefig(title, pad_inches=0)
+    print(f"Figure saved as {title} ")

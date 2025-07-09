@@ -1,6 +1,7 @@
 \documentclass[12pt, letterpaper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{amsfonts}
 \usepackage{amsthm}
 \usepackage{mathtools}
@@ -89,7 +90,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{June 18, 2025}
+\date{July 9, 2025}
 
 \begin{document}
 
@@ -576,8 +577,8 @@ along the string.
 % Goal: Show the time series from the simulation and plots of the quantities
 In Figure \ref{fig:time_series_self_similarity} from the simulation, 
 a loop structure forms in the string after self-intersection and 
-appears to shrink uniformly in the plane up to the singular time around the singular 
-point.
+appears to shrink uniformly in the plane up to some critical time.
+%up to the singular time around the singular point.
 This self-similar behavior has been previously discussed in Thess et al., and we 
 reproduce those results in Sections \ref{sec:numerics} and \ref{sec:optimizing_beta}. 
 In Section \ref{sec:fitting_the_loop}, we fit the loop against an algebraic curve and
@@ -786,40 +787,51 @@ algebraic curve $X^2 + Y(Y-\mu)^2 = 0$, which can be parametrized as
 $(X(\lambda), Y(\lambda)) = (\lambda^3 + \mu \lambda, -\lambda^2)$ 
 for some $\mu<0$.
 
-This is the germ for the $A_2$ cusp as described in Eggers and Suramlishvili 
-\cite{Eggers}.
-In this work, scaling is also discussed. 
-When requiring the germ for large $\lambda$ to be independent of the scaling 
-$A = (T-t)^{\alpha}$ \note{Should this necessarily scale like $(T-t)^{\alpha}$ or just
-some generic scaling power? No it should be distinctly different like $\beta$.}, 
-one obtains the following self-similar profile $(X,Y)$
-\begin{align}
-	(X,Y) = \left(A^{\frac{3}{2}}(\xi^3 + \gamma \xi), -A\xi^2 \right)
-\end{align}
-where $\gamma = \mu(T-t)^{-\alpha}$ and $\xi = \lambda (T-t)^{-\alpha/2}$.
-\note{These depend on the note above}
+% This is the germ for the $A_2$ cusp as described in Eggers and Suramlishvili 
+% \cite{Eggers}.
+% In this work, scaling is also discussed. 
+% When requiring the germ for large $\lambda$ to be independent of the scaling 
+% $A = (T-t)^{\alpha}$ \note{Should this necessarily scale like $(T-t)^{\alpha}$ or just
+% some generic scaling power? No it should be distinctly different like $\beta$.}, 
+% one obtains the following self-similar profile $(X,Y)$
+% \begin{align}
+% 	(X,Y) = \left(A^{\frac{3}{2}}(\xi^3 + \gamma \xi), -A\xi^2 \right)
+% \end{align}
+% where $\gamma = \mu(T-t)^{-\alpha}$ and $\xi = \lambda (T-t)^{-\alpha/2}$.
+% \note{These depend on the note above}
 
-In this self-similar form, the curve $(x,y) = (x(\xi,t), y(\xi, t))$ appears as
+% In this self-similar form, the curve $(x,y) = (x(\xi,t), y(\xi, t))$ appears as
+% \begin{align}
+% 	(x,y) 
+% 	= \left(
+% 		(T-t)^{\frac{\alpha}{2}} \xi^3 + (T-t)^{-\frac{\alpha}{2}} \mu \xi,
+% 		-\xi^2
+% 	\right),
+% \end{align}
+%and in the $\lambda$-parametrization the curve $(x,y) = (x(\lambda,t),y(\lambda,t))$ is
+% [equation]
+%as we had started with.
+Thus the curve $(x,y) = (x(\lambda,t),y(\lambda,t))$ resembles the loop's evolution.
 \begin{align}
 	(x,y) 
 	= \left(
-		(T-t)^{\frac{\alpha}{2}} \xi^3 + (T-t)^{-\frac{\alpha}{2}} \mu \xi,
-		-\xi^2
-	\right),
+		(T-t)^\alpha (\lambda^3 + \mu \lambda),
+		-(T-t)^\alpha \lambda^2
+	\right)
 \end{align}
-and in the $\lambda$-parametrization the curve $(x,y) = (x(\lambda,t),y(\lambda,t))$ is
-\begin{align}
-	(x,y) 
-	= \left(
-		(T-t)^{-\alpha} (\lambda^3 + \mu \lambda),
-		-(T-t)^{-\alpha} \lambda^2
-	\right).
-\end{align}
-as we had started with.
-\note{The limit of just the inner solution is a line, but adding a higher order term 
-to $y$ completely fixes this. One imagines this is the case once an outer solution
-has actually been matched to. Something like $\tan^2$ gives that nearly vertical 
-behavior that can probably match to the ballistic solution.}
+
+We create the following fit for $\mu$ and $\alpha$.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{./images/Uniform_scaling_fits.eps}
+	\caption{
+		Fits of $\alpha$ and $\mu$. 
+		Note the discontinuities in around $\tau = 1$ (dashed).
+	}
+\end{figure}
+
+If $\mu \to 0$ as $\tau \to 0$, then that would indicate a cusp.
+However $\mu \nrightarrow 0$ still allows for a corner instead. 
 
 \section{Post-blow up evolution}
 \label{sec:continuation}
