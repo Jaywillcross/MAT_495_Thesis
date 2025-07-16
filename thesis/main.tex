@@ -30,6 +30,7 @@
 
 % math commands and configuration
 % \newcommand{\diff}{\text{d}}
+\newcommand{\at}[2]{\left.#1\right\vert_{#2}}
 \newcommand{\pd}[1]{\partial_{#1}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\R}{\mathbb{R}}
@@ -90,7 +91,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{July 9, 2025}
+\date{July 16, 2025}
 
 \begin{document}
 
@@ -99,8 +100,8 @@
 \begin{center}
 	\Large{Abstract} \\ \vspace{0.2cm}
 	\normalsize{
-		The dynamics of a thin, loop of string constrained to a plane are captured
-		by a closed plane curve in its arc length parametrization with a 
+		The dynamics of a thin, periodic segment of string constrained to a plane are 
+		captured by a closed plane curve in its arc length parametrization with a 
 		`no-stretch' constraint and an equation of motion derived from a variational 
 		principle.
 		By the method of Lagrange multipliers, the constraint is enforced by the 
@@ -179,7 +180,7 @@ approximation \cite{Preston_Motion}, and energy conservation.
 	\centering
 	\includegraphics[width=\textwidth]{./images/time_series}
 	\caption{
-		To-scale evolution of $2\pi$-long chain loop at 
+		To-scale evolution of $2\pi$-long periodic chain at 
 		times $t=0$, $4.5$, $9$, $13.5$, and $18$ with
 		initial position $x(s,0) = \cos(s) e_x + \sin(s) e_y$ and initial
 		velocity $\pd{t} x(s,0) =-2/30 \cos^3(s) e_x + 2/30 \sin^3(s) e_y$
@@ -198,14 +199,14 @@ approximation \cite{Preston_Motion}, and energy conservation.
 \subsection{The system}
 \label{sec:system}
 
-The inextensible loop is described by the following system of equations.
+The inextensible periodic string is described by the following system of equations.
 
 % Introduce equations
 % Simplify and remove unnecessary words
-Consider a map $x: [0,1) \times \R \to \R^2$, whose image is a 
-loop $x(s,t) = x(s+1,t)$ of length $1$ with
+Consider a map $x: [0,1) \times \R \to \R^2$, whose image is periodic 
+$x(s,t) = x(s+1,t)$ of length $1$ with
 variable tension $\sigma: [0,1) \times \R \to \R$, $\sigma(s,t) = \sigma(s+1,t)$.
-The loop is inextensible
+The string is inextensible
 \begin{equation}
 	\norm{\pd{s} x(s,t)}^2 = 1,
 	\label{eq:constraint}
@@ -249,37 +250,58 @@ to obtain results about the tension.
 \label{sec:curv_vort}
 
 % Introduce vorticity and curvature variables
-Given that the system is a string $x(s,t)$, it is reasonable to define curvature \\ %here to make defn stay on one line
-$\kappa: [0,1) \times [0,T) \to \R^2 $ as 
+Given that the string is arc length parametrized $x(s,t)$, it is reasonable to define 
+curvature $k: [0,1) \times [0,T) \to \R^2 $ as %here to make defn stay on one line
 \begin{align}
-	\kappa(s,t) \coloneq \pd{ss} x(s,t).
-	\label{eq:kappa}
+	k(s,t) \coloneq \pd{s}x^\perp(s,t) \cdot \pd{ss} x(s,t),
+	\label{eq:curvature}
 \end{align} 
+since $\pd{s} x \cdot \pd{ss} x = 0$.
 
-To capture the notion of how the velocity $\pd{t} x(s,t)$ rotates for the string $x(s,t)$, 
-Thess et al. \cite{Thess} define vorticity $\omega:[0,1) \times [0,T) \to \R^2$ 
-as
+To study the evolution of the tangent vector $\pd{s} x$,
+we can define vorticity $\omega: [0,1) \times [0,T) \to \R^2$ as
 \begin{align}
 	\omega(s,t) \coloneq \pd{s} x^\perp(s,t) \cdot \pd{st} x(s,t).
 \end{align}
-\vspace{-1cm}
+like in Thess et al. \cite{Thess}, since $\pd{s} x \cdot \pd{st} x = 0$ similar to 
+curvature.
+
+Curvature and vorticity are also equivalently thought of as how much the angle
+$\phi$ of the tangent vector $\pd{s} x = (\cos(\phi), \sin(\phi))$ changes in 
+$s$ and $t$, respectively.
+\begin{align}
+	k = \pd{s} \phi \qquad \omega = \pd{t} \phi
+\end{align}
+It then follows that $\pd{t} k = \pd{s} \omega$ and that the total curvature in a $C^2$ 
+string is constant, $\pd{t}\int_{0}^{1} k ds = 0$.
+
+For the initial position of a closed regular curve the total curvature is a constant
+$2\pi n$ where $n$ is the rotation index defined by equation \eqref{eq:rotation_index},
+since the continuous tangent vector must start and end the string with the same angle
+modulo $2\pi$.
+In particular for a circle, the total curvature is $2 \pi$.
+
+These geometric quantities determine the dynamics through the tension $\sigma$.
+We see in Proposition \ref{prop:tension_equation} that $\sigma$ solves an ordinary
+differential equation governed by $\omega$ and $k$.
+
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.9\textwidth]{./images/curvature_vorticity_tension}
-	\caption{Curvature $\kappa$, vorticity $\omega$, and tension $\sigma$ 
+	\includegraphics[width=\textwidth]{./images/time_series_curvature_vorticity_tension}
+	\caption{Curvature $k$, vorticity $\omega$, and tension $\sigma$ 
 		throughout a $2\pi$-long chain at $t=8.0$, $10.5$, $13.0$, $15.5$,
 		and $18.0$ in light-to-dark order from the chain simulation 
 		(M=1000 links). Curvature and vorticity plots are cut off to show the
 		detail at times farther from the blow up time. 
 		$s=0.5 \pi$ and $s=1.5 \pi$ correspond to the top and bottom tips of 
-		the loops in the simulation respectively.
+		the string in the simulation respectively.
 	}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{./images/max_min_plot}
-	\caption{Maximum curvature $\kappa_\text{max}$, 
+	\caption{Maximum curvature $\abs{k}_\text{max}$, 
 		maximum vorticity $\omega_\text{max}$, 
 		and minimum tension $\sigma_\text{min}$ 
 		throughout a $2\pi$-long chain plotted against 
@@ -296,35 +318,13 @@ as
 		tension $-13.1\%$.
 	}
 \end{figure}
-
-
-With these definitions of curvature and vorticity, we can then show, by the 
-no-stretch constraint, that $\norm{\pd{st} x} = \abs{\omega}$.
-
 \newpage
-
-\subsubsection{Equal norms of $\pd{st} x$ and $\omega$}
-
-\begin{proposition}
-	For any point $s \in [0,1)$ and time $t \in [0,T)$ on the string, 
-	$\abs{\omega(s,t)} = \norm{\pd{st}x(s,t)}$.
-	\label{prop:equal_norms}
-\end{proposition}
-\begin{proof}
-	This immediately follows from the orthogonality of $\pd{s} x(s,t)$ and 
-	$\pd{st} x(s,t)$ by the constraint. 
-	$\pd{s}(\norm{\pd{s} x}^2) = 0 \Rightarrow \pd{s}x \cdot \pd{ss} x = 0$
-\end{proof}
-
-With this, we can restate the tension equation \eqref{eq:preston_sigma} in 
-terms of vorticity $\omega$ and curvature $\kappa$.
-
 \subsubsection{Tension equation}
 
 \begin{proposition}
 	For any point $s \in [0,1)$ and time $t \in [0,T)$ on the string, 
 	\begin{equation}
-		(-\pd{ss} + \norm{\kappa(s,t)}^2) \sigma(s,t) = \abs{\omega(s,t)}^2.
+		(-\pd{ss} + \abs{k(s,t)}^2) \sigma(s,t) = \abs{\omega(s,t)}^2.
 		\label{eq:tension}
 	\end{equation} 
 	\label{prop:tension_equation}
@@ -357,10 +357,9 @@ terms of vorticity $\omega$ and curvature $\kappa$.
 		- \norm{\pd{st} x}^2 &= \pd{ss} \sigma - \norm{\pd{ss} x}^2 \sigma \\
 		- \pd{ss} \sigma + \norm{\pd{ss} x}^2 \sigma &= \norm{\pd{st} x}^2
 	\end{align*}
-	If we use the definition of curvature and Proposition \ref{prop:equal_norms}, 
-	then we can rewrite this as
+	By definition of curvature and vorticity as, we restate the equation
 	\begin{align*}
-		( -\pd{ss} + \norm{\kappa}^2 ) \sigma &= \abs{\omega}^2
+		( -\pd{ss} + k^2 ) \sigma &= \omega^2
 	\end{align*}
 	and complete the derivation.
 \end{proof}
@@ -373,7 +372,7 @@ the following results of this section.
 \begin{thm}
 	Fix a time $t \in [0,T)$. 
 	If $x(\cdot,t): [0,1) \to \R^2$ and $\sigma(\cdot,t): [0,1) \to \R$ 
-	are continuous and $\exists s \in [0,1), \; \kappa(s,t) \neq 0$, 
+	are continuous and $\exists s \in [0,1), \; k(s,t) \neq 0$, 
 	then $\forall s \in [0,1)$
 	\begin{align}
 		\sigma(s,t) > 0.
@@ -390,9 +389,9 @@ the following results of this section.
 	$\pd{ss}\sigma(s',t)\geq 0$ because $\sigma(s',t)$ is a minimum.
 	It follows from \eqref{eq:tension} at $s'$ that
 	\begin{align}
-		&-\pd{ss} \sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) = \norm{\omega(s',t)}^2 \nonumber \\
-		\Rightarrow \quad & -\pd{ss} \sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) \geq 0 \\
-		\Rightarrow \quad & 0 \leq \pd{ss} \sigma(s',t) \leq \norm{\kappa(s',t)}^2 \sigma(s',t)
+		&-\pd{ss} \sigma(s',t) + k(s',t)^2 \sigma(s',t) = \omega(s',t)^2 \nonumber \\
+		\Rightarrow \quad & -\pd{ss} \sigma(s',t) + k(s',t)^2 \sigma(s',t) \geq 0 \\
+		\Rightarrow \quad & 0 \leq \pd{ss} \sigma(s',t) \leq k(s',t)^2 \sigma(s',t)
 	\end{align} \bigskip
 	Therefore, $\sigma(s',t)$ is non-negative.
 	By the minimality of $\sigma(s',t)$, $\sigma(s,t)$ is also non-negative. 
@@ -402,12 +401,12 @@ the following results of this section.
 	See Proposition A.2 in \cite{Preston_Geometry} for a proof of the existence of the
 	Green's function $G: [0,1) \times [0,1) \times [0,T) \to \R$ that solves
 	\begin{align*}
-		&-\pd{ss} G(s,s',t) + \norm{\kappa(s,t)}^2 G(s,s') = \delta(s-s') \\
+		&-\pd{ss} G(s,s',t) + k(s,t)^2 G(s,s') = \delta(s-s') \\
 		&G(0,s',t) = G(1,s',t), \qquad \pd{s}G(0,s',t) = \pd{s}G(1,s',t).
 	\end{align*}
 	By construction, it follows that
 	\begin{align*}
-		\sigma(s,t) = \int_{0}^{1} G(s,s',t) \abs{\omega(s,t)}^2 ds'.
+		\sigma(s,t) = \int_{0}^{1} G(s,s',t) \omega(s,t)^2 ds'.
 	\end{align*}
 	Proposition A.3 then gives a positive lower bound on it if the curvature is 
 	not identically 0, from which $\sigma(s) > 0$ immediately follows.
@@ -420,7 +419,7 @@ such as this one on the positivity of tension.
 \begin{proposition}
 	Fix $t \in [0,T)$ and $s \in [0,1)$. 
 	If $\omega(s,t) = 0$, then $\pd{ss} \sigma(s,t) \geq 0$. 
-	If $\kappa(s,t) = 0$, then $\pd{ss} \sigma(s,t) \leq 0$.
+	If $k(s,t) = 0$, then $\pd{ss} \sigma(s,t) \leq 0$.
 	Restated, the tension is convex at vorticity zeros and 
 	concave at curvature zeros. 
 	\label{prop:convexity}
@@ -429,26 +428,26 @@ such as this one on the positivity of tension.
 	Recall the tension equation \eqref{eq:tension}, and let
 	$t_0 \in [0,T), s_0 \in [0, 1]$ such that $\omega(s_0,t_0) = 0$.
 	\begin{align*}
-		-\pd{ss}\sigma(s_0,t_0) + \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) &= 
-		\norm{\omega(s_0,t_0)}^2 = 0
+		-\pd{ss}\sigma(s_0,t_0) + k(s_0,t_0)^2 \sigma(s_0,t_0) &= 
+		\omega(s_0,t_0)^2 = 0
 	\end{align*}
 	By the non-negativity of the tension in result \ref{prop:positive_tension}, 
 	\begin{align}
-		\pd{ss} \sigma(s_0,t_0) = \norm{\kappa(s_0,t_0)}^2 \sigma(s_0,t_0) \geq 0
+		\pd{ss} \sigma(s_0,t_0) = k(s_0,t_0)^2 \sigma(s_0,t_0) \geq 0
 	\end{align}
 	Therefore, $\sigma$ is convex in $s$ around $s_0$ when $\omega(s_0,t_0)=0$.
 
-	Let $t_1 \in [0,T)$ and $s_1 \in [0,1)$ such that $\kappa(s_1,t_1)=0$.
+	Let $t_1 \in [0,T)$ and $s_1 \in [0,1)$ such that $k(s_1,t_1)=0$.
 	\begin{align}
-		-\pd{ss} \sigma(s_1,t_1) + \norm{\kappa(s_1,t_1)}^2 \sigma(s_1,t_1) = \norm{\omega(s_1,t_1)}^2 \\
-		\pd{ss} \sigma(s_1,t_1) = - \norm{\omega(s_1,t_1)}^2 \leq 0
+		-\pd{ss} \sigma(s_1,t_1) + k(s_1,t_1)^2 \sigma(s_1,t_1) = \omega(s_1,t_1)^2 \\
+		\pd{ss} \sigma(s_1,t_1) = - \omega(s_1,t_1)^2 \leq 0
 	\end{align}
-	Therefore, $\sigma$ is concave in $s$ around $s_1$ when $\kappa(s_1,t_1)=0$.
+	Therefore, $\sigma$ is concave in $s$ around $s_1$ when $k(s_1,t_1)=0$.
 \end{proof}
 
 From this, we can say that vorticity zeros $\omega = 0$ correspond to 
 convex regions of the tension $\sigma$, 
-and inflection points $\norm{\kappa} = \norm{\pd{ss} x} = 0$ in the string correspond to 
+and inflection points $k = \abs{k} = \norm{\pd{ss} x} = 0$ in the string correspond to 
 concave regions of the tension $\sigma$.
 
 We can also integrate in $s$ between points $a,b \in [0,1)$ where 
@@ -459,14 +458,14 @@ Let $\mathcal{E}([a,b],t) \coloneq \int_a^b\abs{\omega(s,t)}^2 ds$ be called the
 $[a,b] \subset S^1$ at time $t>0$.
 
 \begin{proposition}
-	Fix $t\in [0,T)$. $\mathcal{E}([0,1),t) = \int_0^1 \norm{\kappa(s,t)}^2 \sigma(s,t) ds$.
+	Fix $t\in [0,T)$. $\mathcal{E}([0,1),t) = \int_0^1 k(s,t)^2 \sigma(s,t) ds$.
 \end{proposition}
 \begin{proof}
 	The proof follows immediately from the fundamental theorem of calculus and periodicity of the tension
 	and its first derivative $\pd{s}\sigma$.
 	\begin{align}
-		\int_0^1 -\pd{ss} \sigma(s,t) + \norm{\kappa(s,t)}^2 \sigma(s,t) ds = \int_0^1 \abs{\omega(s,t)}^2 ds \\
-		\Rightarrow \mathcal{E}([0,1),t) =  \int_0^1 \norm{\kappa(s,t)}^2 \sigma(s,t) ds
+		\int_0^1 -\pd{ss} \sigma(s,t) + k(s,t)^2 \sigma(s,t) ds = \int_0^1 \omega(s,t)^2 ds \\
+		\Rightarrow \mathcal{E}([0,1),t) =  \int_0^1 k(s,t)^2 \sigma(s,t) ds
 	\end{align}
 \end{proof}
 
@@ -476,16 +475,16 @@ the tension since the tension is positive \ref{prop:positive_tension}.
 \begin{proposition}
 	Fix $t\in [0,T)$. If $a,b \in S^1$ are locations of tension extrema 
 	$\pd{s}\sigma(a) = \pd{s}\sigma(b) = 0$,
-	then $\mathcal{E}([a,b],t) = \int_a^b \norm{\kappa(s,t)}^2 \sigma(s,t) ds$.
+	then $\mathcal{E}([a,b],t) = \int_a^b k(s,t)^2 \sigma(s,t) ds$.
 \end{proposition}
 \begin{proof}
 	The proof follows from the fundamental theorem of calculus.
 \end{proof}
 
-% Additionally, we can say something about the vorticity at points where $\norm{\kappa}^2\sigma \to 0$ 
+% Additionally, we can say something about the vorticity at points where $\abs{k}^2\sigma \to 0$ 
 % in a region where tension $\sigma$ is convex. 
 % 
-% \subsubsection{Where $\norm{\kappa}^2\sigma \to 0$}
+% \subsubsection{Where $\abs{k}^2\sigma \to 0$}
 % 
 % \begin{proposition}
 % 	Fix $s_0 \in [0,1)$ such that 
@@ -501,7 +500,7 @@ the tension since the tension is positive \ref{prop:positive_tension}.
 % 	$\pd{ss} \sigma(s',t) \geq 0$. 
 % 	From the tension equation \eqref{eq:tension},
 % 	\begin{align*}
-% 		-\pd{ss}\sigma(s',t) + \norm{\kappa(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\
+% 		-\pd{ss}\sigma(s',t) + \abs{k(s',t)}^2 \sigma(s',t) &= \norm{\omega(s',t)}^2 \\
 % 		-\pd{ss}\sigma(s',t) &= \norm{\omega(s',t)}^2.
 % 	\end{align*}
 % 	However, note that $-\pd{ss}\sigma(s',t) \leq 0$, so
@@ -511,32 +510,32 @@ the tension since the tension is positive \ref{prop:positive_tension}.
 % 	Therefore, $\omega(s',t) = 0$.
 % \end{proof}
 
-Additionally, there is this result relating the derivative of the curvature 
-with its square. 
-Its significance, if any, is not understood.
-
-\subsubsection{$\norm{\pd{s} \kappa}$ bounds $\norm{\kappa}^2$}
-
-\begin{proposition}
-	$\forall s \in [0,1), t \in [0,T), \; 
-	\norm{\pd{s} \kappa(s,t)} \geq \norm{\kappa(s,t)}^2 $
-\end{proposition}
-\begin{proof}
-	Using the constraint \eqref{eq:constraint} and the 
-	Cauchy-Schwarz inequality,
-	we can bound $-\norm{\kappa}^2$ with the derivative $\norm{\pd{s} \kappa}$.
-	\begin{align*}
-		\pd{s} x \cdot \pd{s} x = 1 \Rightarrow 
-		\pd{s} x \cdot \pd{sss} x = - \norm{\pd{ss} x}^2 \Rightarrow
-		% \pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
-		% \abs{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
-		\norm{\pd{s} \kappa} \geq \norm{\kappa}^2,
-	\end{align*}
-\end{proof}
-
-Like any other result from the Cauchy-Schwarz inequality, it is sharp when
-the $\pd{s} x$ and $\pd{s}\kappa$ are aligned or anti-aligned at a point 
-along the string.
+% Additionally, there is this result relating the derivative of the curvature 
+% with its square. 
+% Its significance, if any, is not understood.
+% 
+% \subsubsection{$\norm{\pd{sss}x}$ bounds $k^2$}
+% 
+% \begin{proposition}
+% 	$\forall s \in [0,1), t \in [0,T), \; 
+% 	\norm{\pd{sss} x(s,t)} \geq (k(s,t))^2 $
+% \end{proposition}
+% \begin{proof}
+% 	Using the constraint \eqref{eq:constraint} and the 
+% 	Cauchy-Schwarz inequality,
+% 	we can bound $-k^2$ with the derivative $\norm{\pd{s} \kappa}$.
+% 	\begin{align*}
+% 		\pd{s} x \cdot \pd{s} x = 1 \Rightarrow 
+% 		\pd{s} x \cdot \pd{sss} x = - \norm{\pd{ss} x}^2 \Rightarrow
+% 		% \pd{s} x \cdot \pd{s} \kappa &= - \norm{\kappa}^2 \\
+% 		% \abs{\pd{s} x \cdot \pd{s} \kappa} &= \norm{\kappa}^2 \\
+% 		\norm{\pd{s} \kappa} \geq \norm{\kappa}^2,
+% 	\end{align*}
+% \end{proof}
+% 
+% Like any other result from the Cauchy-Schwarz inequality, it is sharp when
+% the $\pd{s} x$ and $\pd{s}\kappa$ are aligned or anti-aligned at a point 
+% along the string.
 
 % \subsection{Signed and unsigned curvature}
 % 
@@ -552,7 +551,7 @@ along the string.
 % In order to introduce the smooth curve versions of the theorems that we would like to
 % check with our numerics, I introduce some rough definitions.
 % 
-% Up until this point the definition of curvature $\kappa$ given by \eqref{eq:kappa} 
+% Up until this point the definition of curvature $\kappa$ given by \eqref{eq:curvature} 
 % is unconventional, and for this section a different definition is used. 
 % For smooth curves (infinitely differentiable), a distinction is made between 
 % unsigned curvature $\kappa(s,t) \coloneq \norm{\pd{ss} x(s,t)}$ and 
@@ -569,6 +568,40 @@ along the string.
 % discuses how to handle corners. With the definition of corners, we can break
 % up non-simple curves (without triple points or self-tangencies) into piecewise
 % regular curves and use the theorem of turning tangents on them}
+
+\subsection{Inflection points}
+The classification of the singularity comes down to it being either a corner or a cusp.
+The distinction comes down to if the tangent vector approaching the point from either
+side is merely discontinuous or entirely antiparallel of each other.
+
+In the case of a corner, curves preceding the singularity would have inflection points
+approach each other in the limit.
+If a pair of inflection points $s_-, s_+$ where 
+$\pd{s} k(s_-,t) < 0 < \pd{s} k(s_-,t)$ meet in the limit, 
+they can do so either `peacefully' like when a bend in a curve 
+is pulled out or collide `violently' like when a knot is cinched tightly.
+While more complex behaviors may be possible, these two simple cases prove illustrative.
+
+Let $s_m$ denote the curvature maximum between the inflection points.
+Since the phenomenon does not distinguish between inflection points, assume that
+$s_+ < s_-$, and only consider the $s_+$ inflection point. 
+This determines that towards $s_m$ is in the positive $s$-direction.
+
+If $\pd{t}k < 0$, $s_+$ can only move along the string in the positive $s$-direction.
+In the `peaceful' pulling out case, the change in curvature along the string between $s_+$ and 
+$s_m$ is decreasing in time $\pd{st} k < 0$.
+In the `violent' case, $\pd{st} k > 0$.
+Since the signs are swapped on the $s_-$ side of the maximum, 
+the `violent' case, corresponds to $\pd{t} k$ attaining a positive
+maximum on the interior, while the `peaceful' case is a negative minimum.
+
+These observations are all geometric. 
+The question remains if the dynamics, the behavior of $\sigma$ and the equation of
+motion \eqref{eq:eom}, yield a case with $\pd{t} k$ taking a positive maximum
+between the inflection points where a singularity could form. 
+
+In the numerics that follow, we see that such a violent case may be possible when the
+string passes through itself to create self-intersecting loops.
 
 \newpage
 \section{Self-similarity}
@@ -614,17 +647,17 @@ For all $s,t$, this tangent vector obeys the no stretch constraint
 	\sigma(s,t) &= \tau^\gamma g\left(\frac{s}{\tau^\beta}\right)
 \end{align}
 Thess et al. showed that by applying equations \eqref{eq:eom} and \eqref{eq:tension},
-one finds that $\alpha = 1$ and $\gamma = 2\beta - 2$ in order for the 
+one finds that $\alpha = 0$ and $\gamma = 2\beta - 2$ in order for the 
 evolution to be self-similar. 
 
-From \eqref{eq:ss_xs} and \eqref{eq:ss_sigma}, vorticity and curvature are 
-$\omega = \pd{t} \phi$ and $\kappa = \pd{s} \phi$.
+Recall that by definition, vorticity and curvature are 
+$\omega = \pd{t} \phi$ and $k = \pd{s} \phi$.
 From this, one should expect to find the following self-similar functions of
 $\xi = s\tau^{-\beta}$ around the eventual singular point $s=0$ by 
 compensating with some power of $\tau$:
 \begin{align}
 	\label{eq:comp_curv}
-	\tau^\beta 	 \kappa(s,t) &= f'(\xi) \\ 
+	\tau^\beta 	 k(s,t) &= f'(\xi) \\ 
 	\label{eq:comp_vort}
 	\tau 		   	 \omega(s,t) &= \beta \xi f'(\xi) \\ 
 	\label{eq:comp_tens}
@@ -650,7 +683,7 @@ The plots for $\beta=1.50$ are pictured below.
 	\centering
 	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss_1.500}
 	\caption{
-		 Log-log plots of compensated curvature $\tau^\beta \kappa$ (left), 
+		 Log-log plots of compensated curvature $\tau^\beta k$ (left), 
 		 compensated vorticity $\tau \omega$ (middle), and
 		 compensated tension $\tau^{2-2\beta}\sigma$ (right) against the 
 		 self-similar variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$, from 
@@ -702,18 +735,18 @@ leading order up to multiplication by a constant.
 % 	&\Rightarrow f(\xi) = \frac{-C_2}{\xi^{1/\beta}} + k_2
 % \end{align}
 
-\subsubsection{A note on the velocity}
-At the singular point of the string $s=\xi=0$, the force $\pd{tt}x$ and 
-velocity $\pd{t}x$ grow as below
-\begin{align*}
-	\pd{tt}x(0,t) &= \pd{s}(\sigma \pd{s}x)(0,t) \\
-	\pd{tt}x(0,t) &= (T-t)^{\beta-2} (f\cdot g)'(0) \\
-	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
-\end{align*}
-If $\beta \geq 1$, then the velocity is bounded as 
-$t \to T$, even if the force is not bounded, like when $\beta = 3/2$.
+% \subsubsection{A note on the velocity}
+% At the singular point of the string $s=\xi=0$, the force $\pd{tt}x$ and 
+% velocity $\pd{t}x$ grow as below
+% \begin{align*}
+% 	\pd{tt}x(0,t) &= \pd{s}(\sigma \pd{s}x)(0,t) \\
+% 	\pd{tt}x(0,t) &= (T-t)^{\beta-2} (f\cdot g)'(0) \\
+% 	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
+% \end{align*}
+% If $\beta \geq 1$, then the velocity is bounded as 
+% $t \to T$, even if the force is not bounded, like when $\beta = 3/2$.
 
-% \newpage
+\newpage
 \subsection{Optimizing $\beta$}
 \label{sec:optimizing_beta}
 When justifying the estimate of $\beta$, we made several plots of the 
@@ -780,53 +813,71 @@ Qualitatively, the loops in Figure \ref{fig:time_series_self_similarity} appear 
 the same uniformly scaled profile over time.
 Consequently, we introduce rescaled variables $X,Y$ for the profile $(X,Y)$.
 \begin{align}
-	(X,Y) = \left( \frac{x}{(T-t)^\alpha}, \frac{y}{(T-t)^\alpha} \right)
+	(X,Y) = \tau^{-\alpha} (x,y) 
+	\qquad \tau = T-t
 \end{align}
 The profile seen in Figure \ref{fig:time_series_self_similarity} resembles the
 algebraic curve $X^2 + Y(Y-\mu)^2 = 0$, which can be parametrized as
-$(X(\lambda), Y(\lambda)) = (\lambda^3 + \mu \lambda, -\lambda^2)$ 
+$(X(\xi), Y(\xi)) = (\xi^3 + \mu \xi, -\xi^2)$ 
 for some $\mu<0$.
 
-% This is the germ for the $A_2$ cusp as described in Eggers and Suramlishvili 
-% \cite{Eggers}.
-% In this work, scaling is also discussed. 
-% When requiring the germ for large $\lambda$ to be independent of the scaling 
-% $A = (T-t)^{\alpha}$ \note{Should this necessarily scale like $(T-t)^{\alpha}$ or just
-% some generic scaling power? No it should be distinctly different like $\beta$.}, 
-% one obtains the following self-similar profile $(X,Y)$
-% \begin{align}
-% 	(X,Y) = \left(A^{\frac{3}{2}}(\xi^3 + \gamma \xi), -A\xi^2 \right)
-% \end{align}
-% where $\gamma = \mu(T-t)^{-\alpha}$ and $\xi = \lambda (T-t)^{-\alpha/2}$.
-% \note{These depend on the note above}
+% What is the logical chain here?
+% Based on the simulation we make the ansatz that the scaled profile solves [A.E],
+% which makes the tangent angle profile f(xi) = blah blah 
+% It follows that curvature is __, vorticity is __, and the curve scaling function is
+% __.
+% Compare to the actual data
 
-% In this self-similar form, the curve $(x,y) = (x(\xi,t), y(\xi, t))$ appears as
-% \begin{align}
-% 	(x,y) 
-% 	= \left(
-% 		(T-t)^{\frac{\alpha}{2}} \xi^3 + (T-t)^{-\frac{\alpha}{2}} \mu \xi,
-% 		-\xi^2
-% 	\right),
-% \end{align}
-%and in the $\lambda$-parametrization the curve $(x,y) = (x(\lambda,t),y(\lambda,t))$ is
-% [equation]
-%as we had started with.
-Thus the curve $(x,y) = (x(\lambda,t),y(\lambda,t))$ resembles the loop's evolution.
+Having a profile allows us to study the curve's tangential angle $\phi$ and curvature
+$k$. 
+
+We observe that the curve $(x,y) = (x(\xi,t),y(\xi,t))$ resembles the loop's 
+evolution.
 \begin{align}
 	(x,y) 
 	= \left(
-		(T-t)^\alpha (\lambda^3 + \mu \lambda),
-		-(T-t)^\alpha \lambda^2
+		\tau^\alpha (\xi^3 + \mu \xi),
+		-\tau^\alpha \xi^2
 	\right)
 \end{align}
+
+Having a curve allows us to study its 
+tangential angle $\phi$, curvature $k$, and vortcity $\omega$ 
+by comparing to equations 
+\eqref{eq:ss_xs}, \eqref{eq:comp_curv}, and \eqref{eq:comp_vort} from 
+Section \ref{sec:self-sim}.
+\begin{align}
+	\phi 
+	= \arctan\left(\frac{y'}{x'}\right) 
+	= \arctan\left(\frac{-2\xi}{3\xi^2 + \mu}\right)
+\end{align}
+\begin{align}
+	k 
+	= \frac{x'y'' - y'x''}{( (x')^2 + (y')^2 )^{3/2}} 
+	= \frac{2}{\tau^\alpha}
+	\frac{-3\xi^2 + \mu}{(9\xi^4 + (6\mu + 4) \xi^2 + \mu^2)^{3/2}}
+\end{align}
+\begin{align}
+	\omega 
+	= \alpha \tau^{\alpha-1} \xi k 
+	= \frac{2\alpha}{\tau} 
+	\frac{-3\xi^3 + \mu\xi}{(9\xi^4 + (6\mu + 4) \xi^2 + \mu^2)^{3/2}}
+\end{align}
+
+The maximum curvature occurs at $\xi = 0$.
+\begin{align}
+	k_\text{max} = \frac{2}{\tau^{\alpha} \mu^2} \; .
+\end{align}
+Comparing the curvature scaling expected from equation \eqref{eq:comp_curv} and above,
+we expect $\alpha = \beta$.
 
 We create the following fit for $\mu$ and $\alpha$.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\linewidth]{./images/Uniform_scaling_fits.eps}
+	\includegraphics[width=\linewidth]{./images/uniform_scaling_fits.eps}
 	\caption{
 		Fits of $\alpha$ and $\mu$. 
-		Note the discontinuities in around $\tau = 1$ (dashed).
+		Note the discontinuities around $\tau = 1$ (dashed).
 	}
 \end{figure}
 
@@ -874,23 +925,15 @@ This possibility of dissipative generalized solutions was discussed by Shnirelma
 \end{conjecture}
 
 \subsection{Curvature behavior}
-While we have defined curvature in Section \ref{sec:curv_vort} as a vector, it is 
-more convenient to define it as a scalar.
-This is unsigned curvature, $\norm{\kappa(s,t)}$, and there is signed curvature, $k$
-\begin{align*}
-	k(s,t) = \pd{s} x^\perp (s,t) \cdot \pd{ss}x(s,t).
-\end{align*}
+Based on the definition of curvature in Section \ref{sec:curv_vort}, 
+we expect the curvature to stay constant through evolution up to the singular time. 
 
-The latter depends on the direction of the arc length parametrization taken.
-Due to the Whitney-Graustein theorem, we expect the total signed curvature leading up 
-to the singularity to be a constant $2\pi$, and 
-due to Fenchel’s theorem, we expect the total unisgned curvature to match the total
-signed curvature while the curve is convex and to be greater than $2\pi$ afterwards
-\cite{do_Carmo}.
-
-Definitions of differentiable (smooth), regular, closed, and convex plane curves
-can be found in a standard differential geometry textbook such as do Carmo’s
-book \cite{do_Carmo} on pages 2, 6, 32, and 39 respectively.
+This is similar in spirit to the Whitney-Graustein theorem and the notion of a regular 
+homotopy from differential geometry\footnote{
+	Definitions of differentiable (smooth), regular, closed, and convex plane curves 
+	can be found in a standard differential geometry textbook such as do Carmo’s book 
+	\cite{do_Carmo} on pages 2, 6, 32, and 39 respectively.
+}.
 
 Let $X$ be the space of regular curves in $\R^2$. 
 Two regular curves $C_0, C_1$ are \emph{regularly homotopic} if and only if
@@ -900,27 +943,30 @@ and $\forall t \in [0,1), h(t) \in X$.
 The Whitney-Graustein theorem states that two closed, regular curves are regularly
 homtopic if and only if they have the same rotation index \cite{Whitney}, where
 the rotation index $n$ of a closed regular curve $x \in X$ is defined as 
-\begin{align*}
+\begin{align}
 	2\pi n = \int_0^1 k(s) ds
-\end{align*}
+	\label{eq:rotation_index}
+\end{align}
 as in \cite{do_Carmo} on page 38. 
-This means that we expect the curve to have constant total signed curvature leading up 
-to the blow up time.
+The result is similar to knowing that the curvature for our periodic string constant.
+However, our string is allowed to be as irregular as $C^2$ instead of smooth but is
+restricted by the dynamics given by \eqref{eq:eom} instead of just any homotopy with
+non-vanishing first derivative.
 
-Fenchel's theorem states that a closed regular curve has total curvature greater than 
-or equal to $2\pi$
+Another differential geometry theorem is Fenchel's theorem which states that a 
+closed regular curve has total absolute curvature greater than or equal to $2\pi$
 \begin{align*}
-	2\pi \leq \int_0^1 \norm{\kappa(s)} ds
+	2\pi \leq \int_0^1 \abs{k(s)} ds
 \end{align*}
 with equality only for convex curves \cite{do_Carmo}.
-This means that we expect the curve to have constant total unsigned curvature white it
-is convex, but to have larger total unsigned curvature afterwards.
+This means that we expect the curve to have constant total absolute curvature while it
+is convex, but to have larger total absolute curvature afterwards.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\linewidth]{./images/curvatures}
 	\caption{
-		The left plot shows the total unsigned curvature against time, and the right 
-		plot shows the total signed curvature against time. 
+		The left plot shows the total absolute curvature against time, and the right 
+		plot shows the total curvature against time. 
 		The first vertical line on both is when the string stops being convex, and the 
 		second vertical line is the blow up time. 
 		The orange line is a linear fit with a slope of $1.07372 \pm 0.00002$.
@@ -934,9 +980,8 @@ If the curve after the blow up time was regular, we would expect it to have a ro
 index $n = -1$ and have a constant $-2\pi$ total signed curvature as observed.
 However, the curve after the blow up is suspected to be some kind of weak solution with
 a discontinuous first derivative. 
-This makes the observed behavior strange.
 
-Another, likely coincidental, observation is that the total unsigned curvatures
+Another, likely coincidental, observation is that the total absolute curvatures
 grows approximately linearly after becoming convex. 
 It has a slope of $1.07372 \pm 0.00002$.
 
@@ -971,16 +1016,16 @@ To get a better idea of either, a proof or counterexample would need to be
 provided for energy conservation of weak solutions or more simulations with 
 progressively higher resolutions would need to be performed.
 
-
+\newpage
 \section{Discussion}
 \label{sec:disc}
 In this write-up, most of the numerical results from Thess et al. about the 
-inextensible loop have been reproduced, and we offer a classification
+inextensible periodic string have been reproduced, and we offer a classification
 of the singularity as a cusp. 
 
 It is notable that there was no use of a Green's function for the tension 
 $\sigma$ as in Preston \cite{Preston_Motion}, and this is because we do not 
-prove that the motion of the chain approximates the motion of the loop.
+prove that the motion of the chain approximates the motion of the periodic string.
 The analysis in Section \ref{sec:curv_vort} uses techniques found in an 
 introduction to analysis course.
 
@@ -1018,7 +1063,7 @@ Two interpretations not analyzed here are offered below.
 			the condition that $\pd{s} x(s,t)$ is periodic in $s$ with 
 			vanishing mean. 
 			These are necessary and sufficient conditions to reproduce
-			a closed loop from its tangent vector.
+			a closed periodic string from its tangent vector.
 			In this formulation of the problem, it is more natural to 
 			interpret the velocity condition \eqref{eq:velocity_constraint} 
 			as the statement that the tangent vector $\pd{s} x(s,t)$ is 
@@ -1219,9 +1264,10 @@ While its accuracy compared to the string is questionable, post-“blow up”
 evolution is possible resulting in what appear to be shocks.
 
 \subsubsection{Derivation of chain equation of motion}
-Consider a chain loop of length $1$ constructed out of $n$ joints 
+Consider a periodic chain of length $1$ constructed out of $n$ joints 
 $(x_1, \dots, x_n)$ connected by uniform, rigid link of length 
-$\Delta s = \frac{1}{n}$. As a loop, the indices are periodic with period $n$.
+$\Delta s = \frac{1}{n}$. As a periodic chain, the indices are 
+periodic with period $n$.
 For clarity let 
 $q = (x_1, \dots, x_n)$ and 
 $\pd{t} q = (\pd{t} x_1, \dots, \pd{t}x_n)$ when expressing the degrees of
@@ -1297,12 +1343,14 @@ is $0$. This immediately yields the desired equation of motion for each link.
 
 In this suggestive form, it becomes clear that as the spacing of the joints $\Delta s \to 0$ 
 (equivalently number of joints $n \to \infty$) that the discrete system of the 
-chain approaches that of the loop if $x_i(t) \to x(s,t)$ and $\sigma_i(t) \to \sigma(s,t)$.
+chain approaches that of the string 
+if $x_i(t) \to x(s,t)$ and $\sigma_i(t) \to \sigma(s,t)$.
 However, this does not prove convergence of the motion, which is done in
 \cite{Preston_Motion}.
 
 \subsubsection{Chain tension equation derivation}
-The tension equation for the chain is also derived in a similar procedure as the tension equation of the loop.
+The tension equation for the chain is also derived in a similar procedure as the 
+tension equation of the string.
 Due to the lengthy nature of these expressions, the time-dependence of the
 tension $\sigma_i$, position $x_i$, and velocities $\pd{t} x_i$ are suppressed.
 
@@ -1322,7 +1370,7 @@ Take the dot product against the difference between the position of $(i+1)$-st a
     &+ \sigma_{i-1} \left( \frac{x_i - x_{i-1}}{\Delta s}\right) \cdot \left( \frac{x_{i+1}-x_i}{\Delta s}  \right)
 \end{align*}
 
-Analogously to the continuous loop,
+Analogously to the continuous string,
 it can be shown through the product rule that
 \begin{equation}
 	\left( \pd{tt} x_{i+1} - \pd{tt} x_i\right) \cdot \left( x_{i+1} - x_i \right) = -|\pd{t} x_{i+1} - \pd{t}x_i|^2

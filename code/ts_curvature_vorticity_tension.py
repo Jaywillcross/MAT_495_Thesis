@@ -2,8 +2,12 @@ import matplotlib.pyplot as plt
 import matplotlib as mpl
 from matplotlib.gridspec import GridSpec
 from matplotlib.ticker import MultipleLocator, FormatStrFormatter
+from matplotlib import rc
 from functions import *
 from parameters import *
+
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 # Purpose is to make "layered" plots distinct from time_series.py
 # for curvature, tension, and vorticity
@@ -70,7 +74,7 @@ if __name__ == "__main__":
     for i, frame, time in zip(i_list, frames, frame_times):
 
         if i != prev_i:
-            curvature = get_curvature(i, delta_s)
+            curvature = get_signed_curvature(i, delta_s)
             vorticity = get_vorticity(i, delta_s)
             tension = np.load(f"sigma_{i}.npy")
 
@@ -107,12 +111,12 @@ if __name__ == "__main__":
         axis.set_xlabel(r"Arc length $s$")
         axis.set_ylabel(ylabel)
 
-    axes[0].set_ylim(0, 10)
+    axes[0].set_ylim(-2, 10)
     axes[1].set_ylim(-0.3, 0.3)
 
     fig.tight_layout()
 
     os.chdir(original_path)
-    title = "curvature_vorticity_tension.eps"
+    title = "time_series_curvature_vorticity_tension.png"
     print(f"Figure saved as {title} ")
     plt.savefig(title, pad_inches=0)

@@ -2,6 +2,9 @@ import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 from functions import *
 from parameters import *
+from matplotlib import rc
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 # Purpose is to plot for a fixed s what the time dependence of each thing is on
 # a log-log plot

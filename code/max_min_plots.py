@@ -5,6 +5,9 @@ from matplotlib.ticker import MultipleLocator, FormatStrFormatter
 from scipy.optimize import curve_fit
 from functions import *
 from parameters import *
+from matplotlib import rc
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 
 if __name__ == "__main__":
@@ -104,7 +107,8 @@ if __name__ == "__main__":
         #avg_min_tension[tau_range],
     ]
     titles = ["Maximum Curvature", "Maximum Vorticity", "Minimum Tension"]
-    ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
+    ylabels = ["$\kappa_{max}$", "$\omega_{max}$", "$\sigma_{min}$"]
+    #ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
 
 
     def linear_function(x, a, b):
@@ -170,6 +174,6 @@ if __name__ == "__main__":
     fig.tight_layout()
 
     os.chdir(original_path)
-    title = "max_min_plot.png"
+    title = "max_min_plot.eps"
     print(f"Figure saved as {title} ")
     plt.savefig(title, pad_inches=0)

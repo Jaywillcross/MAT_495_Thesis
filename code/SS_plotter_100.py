@@ -1,8 +1,12 @@
 import matplotlib.pyplot as plt
+from matplotlib import rc
 from scipy.optimize import curve_fit
 from functions import *
 from parameters import *
 from SS_plotter import main
+
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 # Purpose is to recreate the self-similar plots and
 # Fit for the exponents

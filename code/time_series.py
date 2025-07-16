@@ -1,6 +1,9 @@
 import matplotlib.pyplot as plt
 from functions import *
 from parameters import *
+from matplotlib import rc
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 # Each frame time is when in the simulation to grab the frame
 first_time = 18
@@ -41,6 +44,7 @@ if __name__ == "__main__":
         axis.plot(
             r[0, :, frame],
             r[1, :, frame],
+            color="black"
         )
         axis.axis("off")
         axis.set_title(

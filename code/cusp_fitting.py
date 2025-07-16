@@ -106,9 +106,15 @@ if __name__ == "__main__":
         s_mask = np.logical_and(x_mask, y_mask)
 
         # redefine the function for each tau
-        tau = (r.shape[2]-frame+1)*interval*delta_t
+        T = r.shape[2]*interval*delta_t # If I used a tau variable it would be:
+        t = frame*interval*delta_t      # tau = (r.shape[2]-frame+1)*interval*delta_t
+        # A priori factor to remove tau=1 discontinuity, but it destroys any clear 
+        # functional dependence on alpha
         def implicit_function(y, alpha, mu):
-            x = -tau**(-alpha/2) * np.power(y + 1/3, 1.5) - tau**(alpha/2)*mu*np.sqrt(y + 1/3)
+            x = (
+                    -T**(-alpha/2) * (1-t/T)**(-alpha/2) * np.power(y + 1/3, 1.5) 
+                    -T**(alpha/2) * (1-t/T)**(alpha/2) * mu * np.sqrt(y + 1/3)
+                    )
             return x
 
         popt, pcov = curve_fit(
@@ -122,7 +128,7 @@ if __name__ == "__main__":
         fitted_std[frame, :] = np.sqrt(np.diag(pcov))
 
         # change 0 to something to see what the fit looks like by eye
-        if tau<0:
+        if T-t<0:
             plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
 
             x_mask_plot = np.logical_and((-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5))
@@ -148,36 +154,29 @@ if __name__ == "__main__":
             layout="constrained"
             )
 
-    index_before_tau_is_1 = r.shape[2]-1/(interval*delta_t)
-    tau_space = np.arange(r.shape[2],0,-1)*interval*delta_t
+    fitted_parameters = fitted_parameters[-150::1,:]
+    tau_space = np.arange(fitted_parameters.shape[0],0,-1)*interval*delta_t
     axes[0].plot(
             tau_space,
-            fitted_parameters[:,0]
-            )
-    axes[0].fill_between(
-            tau_space,
-            fitted_parameters[:,0]-fitted_std[:,0],
-            fitted_parameters[:,0]+10*fitted_std[:,0],
-            alpha=0.9
+            fitted_parameters[:,0],
+            color="black"
             )
     axes[0].set_title(r"Fitted $\alpha$ vs. $\tau$ ")
     axes[0].axvline(x=1, ls="dashed", color="black")
 
     axes[1].plot(
             tau_space,
-            fitted_parameters[:,1]
-            )
-    axes[1].fill_between(
-            tau_space,
-            fitted_parameters[:,1]-fitted_std[:,1],
-            fitted_parameters[:,1]+fitted_std[:,1],
-            alpha=0.9
+            fitted_parameters[:,1],
+            color="black"
             )
     axes[1].set_title(r"Fitted $\mu$ vs. $\tau$ ")
     axes[1].set_xlabel(r"$\tau$")
     axes[1].axvline(x=1, ls="dashed", color="black")
 
-    title = "Uniform_scaling_fits.eps"
+    plt.show()
+
+    print(np.mean(fitted_parameters[100:200,0]))
+    title = "uniform_scaling_fits.png"
     os.chdir(original_path)
     plt.savefig(title, pad_inches=0)
     print(f"Figure saved as {title} ")

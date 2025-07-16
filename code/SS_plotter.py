@@ -1,7 +1,11 @@
 import matplotlib.pyplot as plt
+from matplotlib import rc
 from scipy.odr import Model, ODR, Data
 from functions import *
 from parameters import *
+
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 # Purpose is to recreate the self-similar plots and
 # Fit for the exponents
@@ -159,41 +163,41 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
             ss_axes[1].set_ylim(1e-5,2e0)
         set_aspect_ratio_log(ss_axis, 1)
 
-    plot_quantity(
-        # masked_curvature,
-        compensated_curvature,
-        ss_axes[0],
-        curvature_opt,
-        #masked_curv_grid_xi,
-        curv_grid_xi,
-        (xi_lower, xi_upper),
-        "Compensated curvature",
-        r"$\tau^{\beta} \kappa$",
-    )
+    #plot_quantity(
+    #    # masked_curvature,
+    #    compensated_curvature,
+    #    ss_axes[0],
+    #    curvature_opt,
+    #    #masked_curv_grid_xi,
+    #    curv_grid_xi,
+    #    (xi_lower, xi_upper),
+    #    "Compensated curvature",
+    #    r"$\tau^{\beta} \kappa$",
+    #)
 
-    plot_quantity(
-        # masked_vorticity,
-        compensated_vorticity,
-        ss_axes[1],
-        vorticity_opt,
-        #masked_vort_grid_xi,
-        vort_grid_xi,
-        (xi_lower, xi_upper),
-        "Compensated vorticity",
-        r"$\tau \omega$",
-    )
+    #plot_quantity(
+    #    # masked_vorticity,
+    #    compensated_vorticity,
+    #    ss_axes[1],
+    #    vorticity_opt,
+    #    #masked_vort_grid_xi,
+    #    vort_grid_xi,
+    #    (xi_lower, xi_upper),
+    #    "Compensated vorticity",
+    #    r"$\tau \omega$",
+    #)
 
-    plot_quantity(
-        # masked_tension,
-        compensated_tension,
-        ss_axes[2],
-        tension_opt,
-        #masked_tens_grid_xi,
-        tens_grid_xi,
-        (xi_lower, xi_upper),
-        "Compensated tension",
-        r"$\tau^{2-2\beta} \sigma$",
-    )
+    #plot_quantity(
+    #    # masked_tension,
+    #    compensated_tension,
+    #    ss_axes[2],
+    #    tension_opt,
+    #    #masked_tens_grid_xi,
+    #    tens_grid_xi,
+    #    (xi_lower, xi_upper),
+    #    "Compensated tension",
+    #    r"$\tau^{2-2\beta} \sigma$",
+    #)
 
     print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
     print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
@@ -202,9 +206,9 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     # ss_fig.tight_layout()
 
     os.chdir(saveloc)
-    title = f"curvature_vorticity_tension_ss_{beta:.3f}.eps"  # png"
+    title = f"curvature_vorticity_tension_ss_{beta:.3f}.png"  # png"
     print(f"Figure saved as {title}")
-    plt.savefig(title, pad_inches=0)
+    #plt.savefig(title, pad_inches=0)
     plt.close()
 
     # normalized residual, to be invariant to number of points

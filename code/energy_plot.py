@@ -1,7 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from functions import *
+from matplotlib import rc
 #from parameters import *
+rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
+rc('text', usetex=True)
 
 if __name__ == "__main__":
     # Run from location of script relative to the data
@@ -45,4 +48,4 @@ if __name__ == "__main__":
     axis.set_xlabel(r"Time $t$")
     axis.set_title("Fractional energy over time from initial conditions")
     axis.legend()
-    plt.savefig("energy_conservation.png", pad_inches=0)
+    plt.savefig("energy_conservation.eps", pad_inches=0)
