@@ -33,7 +33,7 @@ else:
     ffmpeg_in_downloads = False
     number_of_cores = 4
 
-res = "high_res"  #"high_res" , "other"
+res = "high_res"  # "high_res" , "other"
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 if res == "high_res":

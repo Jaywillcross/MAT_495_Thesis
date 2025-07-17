@@ -582,13 +582,11 @@ def get_signed_curvature(i, delta_s):
     )
 
     # normalize it so the dot product doesn't change the length
-    r_s = r_s/norm(r_s, axis=0)
+    r_s = r_s / norm(r_s, axis=0)
 
-    r_ss = (1 / delta_s**2) * (
-        np.roll(r, -1, axis=1) - 2 * r + np.roll(r, 1, axis=1)
-    )
+    r_ss = (1 / delta_s**2) * (np.roll(r, -1, axis=1) - 2 * r + np.roll(r, 1, axis=1))
 
-    signed_curvature = r_ss[1,:,:] * r_s[0,:,:] - r_ss[0,:,:] * r_s[1,:,:] 
+    signed_curvature = r_ss[1, :, :] * r_s[0, :, :] - r_ss[0, :, :] * r_s[1, :, :]
 
     return signed_curvature
 
@@ -614,29 +612,29 @@ def get_vorticity(i, delta_s):
 
 def get_mean_curvature(i, delta_s, M, n=1):
     "Get the n-th moment of curvature on the string"
-    curvature = get_curvature(i, delta_s) 
-    moment = np.sum(curvature**n, axis=0)/M
+    curvature = get_curvature(i, delta_s)
+    moment = np.sum(curvature**n, axis=0) / M
     return moment
 
 
 def get_mean_signed_curvature(i, delta_s, M, n=1):
     "Get the n-th moment of signed curvature on the string"
-    signed_curvature = get_signed_curvature(i, delta_s) 
-    moment = np.sum(signed_curvature**n, axis=0)/M
+    signed_curvature = get_signed_curvature(i, delta_s)
+    moment = np.sum(signed_curvature**n, axis=0) / M
     return moment
 
 
 def get_mean_vorticity(i, delta_s, M, n=1):
     "Get the n-th moment of vorticity on the string"
-    vorticity = get_vorticity(i, delta_s) 
-    moment = np.sum(vorticity**n, axis=0)/M
+    vorticity = get_vorticity(i, delta_s)
+    moment = np.sum(vorticity**n, axis=0) / M
     return moment
 
 
 def get_mean_tension(i, M, n=1):
     "Get the n-th moment of tension on the string"
     sigma = np.load(f"sigma_{i}.npy")
-    moment = np.sum(sigma**n, axis=0)/M
+    moment = np.sum(sigma**n, axis=0) / M
     return moment
 
 
@@ -690,18 +688,20 @@ def get_minimum_tension(i):
 
 
 def get_minimum_time_average_tension(i, time):
-    """ The tension oscillates a lot in the beginning
-    of the simulation. Taking a time average from the past 
-    "time" seconds should smooth it out. """
+    """The tension oscillates a lot in the beginning
+    of the simulation. Taking a time average from the past
+    "time" seconds should smooth it out."""
 
     sigma = np.load(f"sigma_{i}.npy")
     window_size = int(time / delta_t)
     averaged_sigma = np.vstack(
-        [convolve(sigma[i,:], np.ones(window_size)/window_size,mode="same") 
-         for i in range(sigma.shape[0]) ]
+        [
+            convolve(sigma[i, :], np.ones(window_size) / window_size, mode="same")
+            for i in range(sigma.shape[0])
+        ]
     )
-    
-    #minimum_tension = sigma.min(axis=0)
+
+    # minimum_tension = sigma.min(axis=0)
     minimum_tension = averaged_sigma.min(axis=0)
 
     return minimum_tension

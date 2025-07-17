@@ -4,8 +4,8 @@ from scipy.odr import Model, ODR, Data
 from functions import *
 from parameters import *
 
-rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
-rc('text', usetex=True)
+rc("font", **{"family": "serif", "serif": ["Computer Modern"]})
+rc("text", usetex=True)
 
 # Purpose is to recreate the self-similar plots and
 # Fit for the exponents
@@ -84,7 +84,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     # curvature is between elements between elements so its on top of elements
     # since they're all evenly spaced
 
-    xi_lower = 3e0  # 1e1 gave voticity and tension minima right near 1.5 
+    xi_lower = 3e0  # 1e1 gave voticity and tension minima right near 1.5
     xi_upper = 1e5
 
     curv_grid_mask = np.logical_and(curv_grid_xi >= xi_lower, curv_grid_xi <= xi_upper)
@@ -140,11 +140,11 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
         ),
     )
 
-    def plot_quantity(quantity, ss_axis, opt, input_space, 
-                      fit_bounds, title, formula):
+    def plot_quantity(quantity, ss_axis, opt, input_space, fit_bounds, title, formula):
         print(f"Plotting {title}")
-        xi_space = np.linspace(fit_bounds[0], 
-                               min(fit_bounds[1], input_space.max()), 500)
+        xi_space = np.linspace(
+            fit_bounds[0], min(fit_bounds[1], input_space.max()), 500
+        )
         ss_axis.scatter(input_space, quantity, s=2, color="black", alpha=0.5)
         ss_axis.loglog(
             xi_space,
@@ -160,10 +160,10 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
         ss_axis.set_ylabel(formula)
         ss_axis.set_xlabel(r"Self-similar variable $\xi$")
         if ss_axis == ss_axes[1]:
-            ss_axes[1].set_ylim(1e-5,2e0)
+            ss_axes[1].set_ylim(1e-5, 2e0)
         set_aspect_ratio_log(ss_axis, 1)
 
-    #plot_quantity(
+    # plot_quantity(
     #    # masked_curvature,
     #    compensated_curvature,
     #    ss_axes[0],
@@ -173,9 +173,9 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     #    (xi_lower, xi_upper),
     #    "Compensated curvature",
     #    r"$\tau^{\beta} \kappa$",
-    #)
+    # )
 
-    #plot_quantity(
+    # plot_quantity(
     #    # masked_vorticity,
     #    compensated_vorticity,
     #    ss_axes[1],
@@ -185,9 +185,9 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     #    (xi_lower, xi_upper),
     #    "Compensated vorticity",
     #    r"$\tau \omega$",
-    #)
+    # )
 
-    #plot_quantity(
+    # plot_quantity(
     #    # masked_tension,
     #    compensated_tension,
     #    ss_axes[2],
@@ -197,7 +197,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     #    (xi_lower, xi_upper),
     #    "Compensated tension",
     #    r"$\tau^{2-2\beta} \sigma$",
-    #)
+    # )
 
     print("curvature", f"{curvature_opt[0]} pm {np.sqrt(curvature_cov[0][0])}")
     print("vorticity", f"{vorticity_opt[0]} pm {np.sqrt(vorticity_cov[0][0])}")
@@ -208,7 +208,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     os.chdir(saveloc)
     title = f"curvature_vorticity_tension_ss_{beta:.3f}.png"  # png"
     print(f"Figure saved as {title}")
-    #plt.savefig(title, pad_inches=0)
+    # plt.savefig(title, pad_inches=0)
     plt.close()
 
     # normalized residual, to be invariant to number of points

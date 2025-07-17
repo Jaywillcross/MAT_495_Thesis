@@ -2,9 +2,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 from functions import *
 from matplotlib import rc
-#from parameters import *
-rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
-rc('text', usetex=True)
+
+# from parameters import *
+rc("font", **{"family": "serif", "serif": ["Computer Modern"]})
+rc("text", usetex=True)
 
 if __name__ == "__main__":
     # Run from location of script relative to the data
@@ -21,16 +22,20 @@ if __name__ == "__main__":
     time_200 = np.arange(0, N_200 + 1) * delta_t_200
 
     # use the blow up time of the high_res one
-    t_max_curvature = np.argmax(
+    t_max_curvature = (
+        np.argmax(
             np.load(
-            f"./data_for_ds_2.00e-03_dt_0.0002_N_125000_nu_0.00e+00/max_curvature_1.npy"
-            )) * delta_t_1000
+                f"./data_for_ds_2.00e-03_dt_0.0002_N_125000_nu_0.00e+00/max_curvature_1.npy"
+            )
+        )
+        * delta_t_1000
+    )
     fractional_difference_in_energy_1000 = np.load(
-            f"./data_for_ds_2.00e-03_dt_0.0002_N_125000_nu_0.00e+00/energy_1.npy"
-            )
+        f"./data_for_ds_2.00e-03_dt_0.0002_N_125000_nu_0.00e+00/energy_1.npy"
+    )
     fractional_difference_in_energy_200 = np.load(
-            f"./data_for_ds_1.00e-02_dt_0.001_N_25000_nu_0.00e+00/energy_1.npy"
-            )
+        f"./data_for_ds_1.00e-02_dt_0.001_N_25000_nu_0.00e+00/energy_1.npy"
+    )
     energy_1000 = fractional_difference_in_energy_1000 + 1
     energy_200 = fractional_difference_in_energy_200 + 1
 

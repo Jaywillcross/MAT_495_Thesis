@@ -6,8 +6,8 @@ from matplotlib import rc
 from functions import *
 from parameters import *
 
-rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
-rc('text', usetex=True)
+rc("font", **{"family": "serif", "serif": ["Computer Modern"]})
+rc("text", usetex=True)
 
 # Purpose is to make "layered" plots distinct from time_series.py
 # for curvature, tension, and vorticity

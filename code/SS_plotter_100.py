@@ -5,8 +5,8 @@ from functions import *
 from parameters import *
 from SS_plotter import main
 
-rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
-rc('text', usetex=True)
+rc("font", **{"family": "serif", "serif": ["Computer Modern"]})
+rc("text", usetex=True)
 
 # Purpose is to recreate the self-similar plots and
 # Fit for the exponents
@@ -56,53 +56,55 @@ if __name__ == "__main__":
         tension_residuals[residual_counter] = tr
 
     plt.plot(
-            central_beta + refinement * (np.arange(number + 1) - number // 2 ),
-            curvature_residuals,
-            label="Curvature residuals",
-            color="black",
-            linestyle="solid",
-            )
+        central_beta + refinement * (np.arange(number + 1) - number // 2),
+        curvature_residuals,
+        label="Curvature residuals",
+        color="black",
+        linestyle="solid",
+    )
     plt.plot(
-            central_beta + refinement * (np.arange(number + 1) - number // 2 ),
-            vorticity_residuals,
-            label="Vorticity residuals",
-            color="black",
-            linestyle="dashed",
-            )
+        central_beta + refinement * (np.arange(number + 1) - number // 2),
+        vorticity_residuals,
+        label="Vorticity residuals",
+        color="black",
+        linestyle="dashed",
+    )
     plt.plot(
-            central_beta + refinement * (np.arange(number + 1) - number // 2 ),
-            tension_residuals,
-            label="Tension residuals",
-            color="black",
-            linestyle="dotted",
-            )
+        central_beta + refinement * (np.arange(number + 1) - number // 2),
+        tension_residuals,
+        label="Tension residuals",
+        color="black",
+        linestyle="dotted",
+    )
 
     minima_location = np.array(
-            [
-                curvature_residuals.argmin(), 
-                vorticity_residuals.argmin(), 
-                tension_residuals.argmin(),
-                ]
-            )
-    minima = np.array([curvature_residuals.min(),
-                       vorticity_residuals.min(),
-                       tension_residuals.min(),
-                       ]
-                      )
+        [
+            curvature_residuals.argmin(),
+            vorticity_residuals.argmin(),
+            tension_residuals.argmin(),
+        ]
+    )
+    minima = np.array(
+        [
+            curvature_residuals.min(),
+            vorticity_residuals.min(),
+            tension_residuals.min(),
+        ]
+    )
 
     plt.scatter(
-            central_beta + refinement * (minima_location - number // 2 ),
-            minima,
-            color="black",
-            label="Minima",
-            )
+        central_beta + refinement * (minima_location - number // 2),
+        minima,
+        color="black",
+        label="Minima",
+    )
 
     plt.title("Normalized residual vs Beta")
-    plt.xlabel(r'Beta $\beta$')
-    plt.ylabel('Normalized residual')
+    plt.xlabel(r"Beta $\beta$")
+    plt.ylabel("Normalized residual")
     plt.legend()
     plt.savefig("residual_plot.eps", pad_inches=0)
-    #plt.show()
+    # plt.show()
 
     print("\n\n\n")
 

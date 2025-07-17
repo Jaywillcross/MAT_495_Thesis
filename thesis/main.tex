@@ -606,18 +606,20 @@ string passes through itself to create self-intersecting loops.
 \newpage
 \section{Self-similarity}
 \label{sec:self-sim}
-% Self-similarity
-% Goal: Show the time series from the simulation and plots of the quantities
+% What is the logical chain here?
+% Based on the simulation we make the ansatz that the scaled profile solves [A.E],
+% which makes the tangent angle profile f(xi) = blah blah 
+% It follows that curvature is __, vorticity is __, and the curve scaling function is
+% __.
+% Compare to the actual data
+
 In Figure \ref{fig:time_series_self_similarity} from the simulation, 
 a loop structure forms in the string after self-intersection and 
 appears to shrink uniformly in the plane up to some critical time.
-%up to the singular time around the singular point.
-This self-similar behavior has been previously discussed in Thess et al., and we 
-reproduce those results in Sections \ref{sec:numerics} and \ref{sec:optimizing_beta}. 
-In Section \ref{sec:fitting_the_loop}, we fit the loop against an algebraic curve and
-numerically check if the fitted curve is a function of the self-similar variable
-in Sections \ref{sec:numerics} and \ref{sec:optimizing_beta}.
-if we assume the uniform scaling observed in the simulation.
+In Thess et al., this self-similar behavior was described, and we reproduce it between
+Sections \ref{sec:numerics} and \ref{sec:optimizing_beta}. 
+Furthermore, we propose a certain profile for the 
+self-similar loop and analyze the profile in Section \ref{sec:fitting_the_loop}.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{./images/time_series_self_similarity}
@@ -631,10 +633,6 @@ if we assume the uniform scaling observed in the simulation.
 \end{figure}
 In Thess et al., the self-similar function is the angle of the tangent vector, 
 $\phi$. 
-
-% In previous work done by Thess et al. \cite{Thess}, numerical evidence was 
-% found for finite-time blow up of $\pd{ss} x$. 
-% Near the finite-time singularity, evolution of the string is self-similar. 
 
 Let $T>0$ be the blow up time, $\tau = T-t$ the time until blow up, and 
 $\pd{s}x(s,t) = \cos(\phi(s,t))e_x + \sin(\phi(s,t))e_y$ the tangent vector.
@@ -706,46 +704,6 @@ regime of $\xi$.
 Additionally, the slopes of the lines of best fit suggest their scaling to 
 leading order up to multiplication by a constant.
 
-% While arbitrary, we can, \note{not quite to} within error, rewrite the slopes 
-% as the $\tau$ scaling divided by $-\beta$, if we take $\beta = 3/2$.
-% \begin{align}
-% 	\tau^\beta \kappa \sim \frac{1}{\norm{\xi}} \qqqquad 
-% 	\tau \omega \sim \frac{1}{\norm{\xi}^{1/\beta}} \qqqquad 
-% 	\tau^{2-2\beta} \sigma \sim \norm{\xi}^{(2 - 2/\beta)}
-% \end{align}
-% 
-% Thus we can approximate, to leading order near the singular point $s=0$ and 
-% blow up time $T>0$, curvature, vorticity, and tension in terms of 
-% $\tau\norm{\xi}^{1/\beta} = \norm{s}^{1/\beta}$ \note{This is very surprising!}
-% \begin{align}
-% 	\kappa(s) = \frac{C_1}{\norm{s}} \qquad 
-% 	\omega(s) = \frac{C_2}{\norm{s}^{1/\beta}} \qquad
-% 	\sigma(s) = C_3\norm{s}^{2 - 2/\beta}
-% \end{align}
-% for constants $C_1, C_2, C_3 \neq 0$. 
-% With this, we identify the `top' of the loop as the singular point, and
-% can attempt to reconstruct the loop by integrating for its self-similar
-% tangent-vector.
-% \note{Strange things happen when I try to recover the self-similar profile 
-% $f(\xi)$.}
-% \begin{align}
-% 	\tau^\beta \kappa= f'(\xi) \sim \frac{C_1}{\norm{\xi}} 
-% 	&\Rightarrow f(\xi) = C_1\ln \norm{\xi} +  k_2\\
-% 	\tau \omega = f'(\xi) \beta \xi \sim \frac{C_2}{\norm{\xi}^{1/\beta}} 
-% 	&\Rightarrow f(\xi) = \frac{-C_2}{\xi^{1/\beta}} + k_2
-% \end{align}
-
-% \subsubsection{A note on the velocity}
-% At the singular point of the string $s=\xi=0$, the force $\pd{tt}x$ and 
-% velocity $\pd{t}x$ grow as below
-% \begin{align*}
-% 	\pd{tt}x(0,t) &= \pd{s}(\sigma \pd{s}x)(0,t) \\
-% 	\pd{tt}x(0,t) &= (T-t)^{\beta-2} (f\cdot g)'(0) \\
-% 	\pd{t}x(0,t) &= (T-t)^{\beta-1}(f\cdot g)'(0).
-% \end{align*}
-% If $\beta \geq 1$, then the velocity is bounded as 
-% $t \to T$, even if the force is not bounded, like when $\beta = 3/2$.
-
 \newpage
 \subsection{Optimizing $\beta$}
 \label{sec:optimizing_beta}
@@ -809,43 +767,23 @@ mean is an order of magnitude larger at $0.0273 \pm 0.0020$.
  
 \subsection{Fitting the loop}
 \label{sec:fitting_the_loop}
-Qualitatively, the loops in Figure \ref{fig:time_series_self_similarity} appear to have
-the same uniformly scaled profile over time.
-Consequently, we introduce rescaled variables $X,Y$ for the profile $(X,Y)$.
+On first glance, the loops presented in Figure \ref{fig:time_series_self_similarity} 
+appear to have the same uniformly scaled profile over time.
+Consequently, we introduce the profile $(X,Y)$ rescaled by some function $S(\tau)$.
 \begin{align}
-	(X,Y) = \tau^{-\alpha} (x,y) 
+	(X,Y) = S(\tau) (x,y) 
 	\qquad \tau = T-t
 \end{align}
 The profile seen in Figure \ref{fig:time_series_self_similarity} resembles the
 algebraic curve $X^2 + Y(Y-\mu)^2 = 0$, which can be parametrized as
-$(X(\xi), Y(\xi)) = (\xi^3 + \mu \xi, -\xi^2)$ 
+\begin{align}
+	(X(\xi), Y(\xi)) = (\xi^3 + \mu \xi, -\xi^2) 
+\end{align}
 for some $\mu<0$.
 
-% What is the logical chain here?
-% Based on the simulation we make the ansatz that the scaled profile solves [A.E],
-% which makes the tangent angle profile f(xi) = blah blah 
-% It follows that curvature is __, vorticity is __, and the curve scaling function is
-% __.
-% Compare to the actual data
-
-Having a profile allows us to study the curve's tangential angle $\phi$ and curvature
-$k$. 
-
-We observe that the curve $(x,y) = (x(\xi,t),y(\xi,t))$ resembles the loop's 
-evolution.
-\begin{align}
-	(x,y) 
-	= \left(
-		\tau^\alpha (\xi^3 + \mu \xi),
-		-\tau^\alpha \xi^2
-	\right)
-\end{align}
-
-Having a curve allows us to study its 
-tangential angle $\phi$, curvature $k$, and vortcity $\omega$ 
-by comparing to equations 
-\eqref{eq:ss_xs}, \eqref{eq:comp_curv}, and \eqref{eq:comp_vort} from 
-Section \ref{sec:self-sim}.
+With the profile alone, we could study the tangential angle $\phi$ and curvature $k$.
+However with the numerical evidence for the self-similar variable 
+$\xi = s \tau^{-\beta}$, we can also study the vorticity $\omega$. 
 \begin{align}
 	\phi 
 	= \arctan\left(\frac{y'}{x'}\right) 
@@ -854,34 +792,34 @@ Section \ref{sec:self-sim}.
 \begin{align}
 	k 
 	= \frac{x'y'' - y'x''}{( (x')^2 + (y')^2 )^{3/2}} 
-	= \frac{2}{\tau^\alpha}
+	= \frac{2}{S(\tau)}
 	\frac{-3\xi^2 + \mu}{(9\xi^4 + (6\mu + 4) \xi^2 + \mu^2)^{3/2}}
 \end{align}
 \begin{align}
 	\omega 
-	= \alpha \tau^{\alpha-1} \xi k 
-	= \frac{2\alpha}{\tau} 
+	= \beta S(\tau)\tau^{-1} \xi k 
+	= \frac{2\beta}{\tau} 
 	\frac{-3\xi^3 + \mu\xi}{(9\xi^4 + (6\mu + 4) \xi^2 + \mu^2)^{3/2}}
 \end{align}
 
 The maximum curvature occurs at $\xi = 0$.
 \begin{align}
-	k_\text{max} = \frac{2}{\tau^{\alpha} \mu^2} \; .
+	k_\text{max} = \frac{2}{S(\tau) \mu^2} \; .
 \end{align}
 Comparing the curvature scaling expected from equation \eqref{eq:comp_curv} and above,
-we expect $\alpha = \beta$.
+we conclude that $S(\tau) = C\tau^{-\beta}$ for some constant $C$.
 
-We create the following fit for $\mu$ and $\alpha$.
+Using the data from the simulation, we fit for $C$ and $\mu$.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\linewidth]{./images/uniform_scaling_fits.eps}
 	\caption{
-		Fits of $\alpha$ and $\mu$. 
-		Note the discontinuities around $\tau = 1$ (dashed).
+		Fits of $C$ and $\mu$ to a sample of the curve over time where $\beta = 1.5$.
+		To read the graph forward in time, read from right to left.
 	}
 \end{figure}
-
-If $\mu \to 0$ as $\tau \to 0$, then that would indicate a cusp.
+From the fits, $C = -0.030 \pm 0.0001$ and $\mu = -0.670 \pm 0.0002$.
+If $\mu \to 0$ as $\tau \to 0$, then that would have indicated a cusp.
 However $\mu \nrightarrow 0$ still allows for a corner instead. 
 
 \section{Post-blow up evolution}

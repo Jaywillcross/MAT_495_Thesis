@@ -6,8 +6,9 @@ from scipy.optimize import curve_fit
 from functions import *
 from parameters import *
 from matplotlib import rc
-rc('font', **{'family': 'serif', 'serif': ['Computer Modern']})
-rc('text', usetex=True)
+
+rc("font", **{"family": "serif", "serif": ["Computer Modern"]})
+rc("text", usetex=True)
 
 
 if __name__ == "__main__":
@@ -42,36 +43,37 @@ if __name__ == "__main__":
     tau = (max_curvature.argmax() - np.arange(0, max_curvature.argmax())) * delta_t
     tau_range = range(0, max_curvature.argmax())
 
-    same_range = (10e-1, 5e0) # (1e0, 5e0)
-    curvature_fitting_range = same_range 
+    same_range = (10e-1, 5e0)  # (1e0, 5e0)
+    curvature_fitting_range = same_range
     curvature_index_fitting_range = range(
-        max_curvature.argmax() - int(curvature_fitting_range[1] / delta_t), 
-        max_curvature.argmax() - int(curvature_fitting_range[0] / delta_t)
+        max_curvature.argmax() - int(curvature_fitting_range[1] / delta_t),
+        max_curvature.argmax() - int(curvature_fitting_range[0] / delta_t),
     )
     vorticity_fitting_range = same_range
     vorticity_index_fitting_range = range(
-        max_curvature.argmax() - int(vorticity_fitting_range[1] / delta_t), 
-        max_curvature.argmax() - int(vorticity_fitting_range[0] / delta_t)
+        max_curvature.argmax() - int(vorticity_fitting_range[1] / delta_t),
+        max_curvature.argmax() - int(vorticity_fitting_range[0] / delta_t),
     )
     tension_fitting_range = same_range
     tension_index_fitting_range = range(
-        max_curvature.argmax() - int(tension_fitting_range[1] / delta_t), 
-        max_curvature.argmax() - int(tension_fitting_range[0] / delta_t)
+        max_curvature.argmax() - int(tension_fitting_range[1] / delta_t),
+        max_curvature.argmax() - int(tension_fitting_range[0] / delta_t),
     )
 
     fitting_ranges = [
-            curvature_fitting_range,
-            vorticity_fitting_range,
-            tension_fitting_range,
-            ]
+        curvature_fitting_range,
+        vorticity_fitting_range,
+        tension_fitting_range,
+    ]
     fitting_index_ranges = [
-            curvature_index_fitting_range,
-            vorticity_index_fitting_range,
-            tension_index_fitting_range,
-            ]
-    
+        curvature_index_fitting_range,
+        vorticity_index_fitting_range,
+        tension_index_fitting_range,
+    ]
 
-    def plot_quantity(tau, quantity, fitting_range, params, eparams, axis, title, ylabel):
+    def plot_quantity(
+        tau, quantity, fitting_range, params, eparams, axis, title, ylabel
+    ):
         # plot data
         axis.loglog(tau, quantity, color="black", label="Data")
 
@@ -82,17 +84,17 @@ if __name__ == "__main__":
             np.exp(linear_function(np.log(tau_space), params[0], params[1])),
             color="red",
             linestyle="dashed",
-            label=f"Fit: ln(y) \n= {param[0]:.2f}ln(x) + {param[1]:.2f}"
+            label=f"Fit: ln(y) \n= {param[0]:.2f}ln(x) + {param[1]:.2f}",
         )
 
-        # plot expected fit 
+        # plot expected fit
         tau_space = np.linspace(fitting_range[0], fitting_range[1], 200)
         axis.loglog(
             tau_space,
             np.exp(linear_function(np.log(tau_space), eparams[0], eparams[1])),
             color="blue",
             linestyle="dashed",
-            label=f"Expected: ln(y) \n= {eparams[0]:.2f}ln(x) + {eparams[1]:.2f}"
+            label=f"Expected: ln(y) \n= {eparams[0]:.2f}ln(x) + {eparams[1]:.2f}",
         )
 
         axis.set_title(title, fontsize=15, fontweight="bold")
@@ -104,12 +106,11 @@ if __name__ == "__main__":
         max_curvature[tau_range],
         max_vorticity[tau_range],
         min_tension[tau_range],
-        #avg_min_tension[tau_range],
+        # avg_min_tension[tau_range],
     ]
     titles = ["Maximum Curvature", "Maximum Vorticity", "Minimum Tension"]
     ylabels = ["$\kappa_{max}$", "$\omega_{max}$", "$\sigma_{min}$"]
-    #ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
-
+    # ylabels = [r"$\kappa_\text{max}$", r"$\omega_\text{max}$", r"$\sigma_\text{min}$"]
 
     def linear_function(x, a, b):
         return a * x + b
@@ -121,11 +122,11 @@ if __name__ == "__main__":
 
         return returned_function
 
-    expected_slopes= [  # order matters:
-            -1.50,       # curvature
-            -1,          # vorticity
-            2*(1.506)-2,  # tension
-            ]
+    expected_slopes = [  # order matters:
+        -1.50,  # curvature
+        -1,  # vorticity
+        2 * (1.506) - 2,  # tension
+    ]
 
     # i want eparams to be formatted like params
 
@@ -133,12 +134,12 @@ if __name__ == "__main__":
     e_params = [0, 0, 0]
     scaling_errors = [0, 0, 0]
     e_scaling_errors = [0, 0, 0]
-    zipped_quantities =  zip(
-            quantities, 
-            fitting_index_ranges, 
-            range(3), 
-            expected_slopes,
-            )
+    zipped_quantities = zip(
+        quantities,
+        fitting_index_ranges,
+        range(3),
+        expected_slopes,
+    )
     for quantity, fitting_range, i, slope in zipped_quantities:
         params[i], param_errors = curve_fit(
             linear_function,
@@ -146,7 +147,7 @@ if __name__ == "__main__":
             np.log(quantity[fitting_range]),
         )
         scaling_errors[i] = np.sqrt(param_errors[0][0])
-    
+
         # expected y intercept given an expected (slope)
         e_params[i], e_param_errors = curve_fit(
             expected_function(slope),
@@ -156,13 +157,31 @@ if __name__ == "__main__":
         e_scaling_errors[i] = np.sqrt(e_param_errors[0][0])
 
     # reformat eparams like params as a list of numpy arrays ordered as slope, intercept
-    e_params = [np.array([expected_slope, e_param[0]]) 
-               for expected_slope, e_param in zip(expected_slopes, e_params)]
+    e_params = [
+        np.array([expected_slope, e_param[0]])
+        for expected_slope, e_param in zip(expected_slopes, e_params)
+    ]
 
     zipped_quantities = zip(
-        quantities, fitting_ranges, params, scaling_errors, e_params, axes, titles, ylabels
-    ) 
-    for quantity, fitting_range, param, scaling_error, eparam, axis, title, ylabel in zipped_quantities:
+        quantities,
+        fitting_ranges,
+        params,
+        scaling_errors,
+        e_params,
+        axes,
+        titles,
+        ylabels,
+    )
+    for (
+        quantity,
+        fitting_range,
+        param,
+        scaling_error,
+        eparam,
+        axis,
+        title,
+        ylabel,
+    ) in zipped_quantities:
         plot_quantity(tau, quantity, fitting_range, param, eparam, axis, title, ylabel)
         print(f"{title}: {param[0]} pm {scaling_error}")
 

@@ -38,41 +38,40 @@ if __name__ == "__main__":
     avg_min_tension = np.load(f"min_tension_avg_{i}.npy")
 
     blowup_index = max_curvature.argmax()
-    #max_vorticity.argmax()  
-    #min_tension[:max_vorticity.argmax()].argmin()
-    #max_curvature.argmax()
-    tau = (blowup_index - np.arange(0, blowup_index)) * delta_t #- 0.1
+    # max_vorticity.argmax()
+    # min_tension[:max_vorticity.argmax()].argmin()
+    # max_curvature.argmax()
+    tau = (blowup_index - np.arange(0, blowup_index)) * delta_t  # - 0.1
     tau_range = range(0, blowup_index)
     print(f"\nBlow up time: {tau[0]}\n")
 
-    same_range = (1e0, 7e0) # (1e0, 5e0)
-    curvature_fitting_range = same_range 
+    same_range = (1e0, 7e0)  # (1e0, 5e0)
+    curvature_fitting_range = same_range
     curvature_index_fitting_range = range(
-        blowup_index - int(curvature_fitting_range[1] / delta_t), 
-        blowup_index - int(curvature_fitting_range[0] / delta_t)
+        blowup_index - int(curvature_fitting_range[1] / delta_t),
+        blowup_index - int(curvature_fitting_range[0] / delta_t),
     )
     vorticity_fitting_range = same_range
     vorticity_index_fitting_range = range(
-        blowup_index - int(vorticity_fitting_range[1] / delta_t), 
-        blowup_index - int(vorticity_fitting_range[0] / delta_t)
+        blowup_index - int(vorticity_fitting_range[1] / delta_t),
+        blowup_index - int(vorticity_fitting_range[0] / delta_t),
     )
     tension_fitting_range = same_range
     tension_index_fitting_range = range(
-        blowup_index - int(tension_fitting_range[1] / delta_t), 
-        blowup_index - int(tension_fitting_range[0] / delta_t)
+        blowup_index - int(tension_fitting_range[1] / delta_t),
+        blowup_index - int(tension_fitting_range[0] / delta_t),
     )
 
     fitting_ranges = [
-            curvature_fitting_range,
-            vorticity_fitting_range,
-            tension_fitting_range,
-            ]
+        curvature_fitting_range,
+        vorticity_fitting_range,
+        tension_fitting_range,
+    ]
     fitting_index_ranges = [
-            curvature_index_fitting_range,
-            vorticity_index_fitting_range,
-            tension_index_fitting_range,
-            ]
-    
+        curvature_index_fitting_range,
+        vorticity_index_fitting_range,
+        tension_index_fitting_range,
+    ]
 
     def plot_quantity(tau, quantity, axis, title, ylabel, fitting_range):
         # plot data
@@ -80,18 +79,14 @@ if __name__ == "__main__":
         axis.grid()
         axis.axvline(fitting_range[0])
         axis.axvline(fitting_range[1])
-        axis.axvline(
-                tau[0] - max_curvature.argmax() * delta_t,
-                linestyle="dotted"
-                )
-        #axis.plot(tau, quantity, color="black", label="Data")
-
+        axis.axvline(tau[0] - max_curvature.argmax() * delta_t, linestyle="dotted")
+        # axis.plot(tau, quantity, color="black", label="Data")
 
         axis.set_title(title, fontsize=15, fontweight="bold")
         axis.set_xlabel(r"Time to blow up $\tau$")
         axis.set_ylabel(ylabel)
-        #axis.set_xlim((np.min(tau),np.max(tau)))
-        #axis.set_ylim((np.min(quantity),np.max(quantity)))
+        # axis.set_xlim((np.min(tau),np.max(tau)))
+        # axis.set_ylim((np.min(quantity),np.max(quantity)))
         axis.legend()
         return
 
@@ -103,19 +98,19 @@ if __name__ == "__main__":
             np.exp(flat_function(np.log(tau_space), params[0])),
             color=color,
             linestyle="dashed",
-            label=f"{line_label}: y = {np.exp(params[0]):.2f}"
+            label=f"{line_label}: y = {np.exp(params[0]):.2f}",
         )
         return
 
     def dlog_dlog(quantity, tau):
-        fd_log_tau = (np.roll(np.log(tau),1) - np.log(tau))[1:]
-        fd_log_quantity = (np.roll(np.log(quantity),1) - np.log(quantity))[1:]
+        fd_log_tau = (np.roll(np.log(tau), 1) - np.log(tau))[1:]
+        fd_log_quantity = (np.roll(np.log(quantity), 1) - np.log(quantity))[1:]
         # remove the last point because it won't roll properly
-        #print(f"Number of NaNs: {np.count_nonzero(np.isnan(fd_log_quantity/fd_log_tau))}")
-        return np.abs(fd_log_quantity/fd_log_tau)
+        # print(f"Number of NaNs: {np.count_nonzero(np.isnan(fd_log_quantity/fd_log_tau))}")
+        return np.abs(fd_log_quantity / fd_log_tau)
 
-    #print(f"""dlog curvature min:
-    #{(dlog_dlog(max_curvature[tau_range], tau).argmax() - max_vorticity.argmax()) 
+    # print(f"""dlog curvature min:
+    # {(dlog_dlog(max_curvature[tau_range], tau).argmax() - max_vorticity.argmax())
     #      * delta_t}""")
     quantities = [
         dlog_dlog(max_curvature[tau_range], tau),
@@ -124,7 +119,11 @@ if __name__ == "__main__":
         # dlog_dlog(avg_min_tension[tau_range], tau),
     ]
     titles = ["Maximum Curvature", "Maximum Vorticity", "Minimum Tension"]
-    ylabels = [r"$\zeta(\kappa_\text{max})$", r"$\zeta(\omega_\text{max})$", r"$\zeta(\sigma_\text{min})$"]
+    ylabels = [
+        r"$\zeta(\kappa_\text{max})$",
+        r"$\zeta(\omega_\text{max})$",
+        r"$\zeta(\sigma_\text{min})$",
+    ]
     # zeta(quantity) is abs(dlog(quantity)/dlog(tau))
 
     def flat_function(x, b):
@@ -143,25 +142,34 @@ if __name__ == "__main__":
             np.log(quantity[fitting_range]),
         )
         scaling_errors[i] = np.sqrt(param_errors[0])
-    
+
     eparams = [
-            [np.log(1.50)],
-            [np.log(1)],
-            [np.log(2*(1.506)-2)],
+        [np.log(1.50)],
+        [np.log(1)],
+        [np.log(2 * (1.506) - 2)],
     ]
 
     zipped_quantities = zip(
-        quantities, 
-        fitting_ranges, 
-        params, 
-        eparams, 
-        scaling_errors, 
-        axes, 
-        titles, 
+        quantities,
+        fitting_ranges,
+        params,
+        eparams,
+        scaling_errors,
+        axes,
+        titles,
         ylabels,
     )
 
-    for quantity, fitting_range, param, eparam, scaling_error, axis, title, ylabel in zipped_quantities:
+    for (
+        quantity,
+        fitting_range,
+        param,
+        eparam,
+        scaling_error,
+        axis,
+        title,
+        ylabel,
+    ) in zipped_quantities:
         if do_fit:
             plot_fit(fitting_range, param, axis, title, ylabel, "red", "Fit")
         if do_expected:
@@ -169,10 +177,10 @@ if __name__ == "__main__":
         plot_quantity(tau[:-1], quantity, axis, title, ylabel, fitting_range)
         print(f"{title}: {param[0]} pm {scaling_error[0]}")
 
-    #print("\nPercent errors from beta:")
-    #print(f"Curvature: {-(-1.5-params[0][0])/1.5}")
-    #print(f"Vorticity: {-(-2/3-params[1][0])/(2/3)}")
-    #print(f"Tension: {-(1-params[2][0])/1}")
+    # print("\nPercent errors from beta:")
+    # print(f"Curvature: {-(-1.5-params[0][0])/1.5}")
+    # print(f"Vorticity: {-(-2/3-params[1][0])/(2/3)}")
+    # print(f"Tension: {-(1-params[2][0])/1}")
 
     fig.tight_layout()
 

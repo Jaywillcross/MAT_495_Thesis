@@ -458,7 +458,7 @@ def movie_maker(last_frame):
         ax5.set_title(f"Curvature vs length")
         ax5.set_xlim(0, s[-1])
         bound_3 = max(curvature.max(), -curvature.min())
-        #ax5.set_ylim(0, bound_3)
+        # ax5.set_ylim(0, bound_3)
         ax5.set_ylim(curvature.min(), bound_3)
         line12.set_data(s, curvature)
 
@@ -530,7 +530,7 @@ def movie_maker(last_frame):
 
             # sigmaxss = np.load(f"sigmaxss_{i}.npy")
             energy = np.load(f"energy_{i}.npy")
-            #k = np.load(f"curvature_{i}.npy")
+            # k = np.load(f"curvature_{i}.npy")
             k = np.load(f"signed_curvature_{i}.npy")
             omega = np.load(f"vorticity_{i}.npy")
             cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
