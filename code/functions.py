@@ -3,7 +3,7 @@ Program:   Functions for chain solver. Adapted from string/whip solver.
 
 Author:     James Cross
 Created:    07/16/2024
-Edited:     08/18/2024
+Edited:     07/20/2025
 """
 
 # ----------
@@ -12,18 +12,15 @@ from parameters import delta_s, delta_t, N, nu
 # Import libraries
 import numpy as np
 from numpy.linalg import norm
-from scipy.sparse import csc_array, lil_array
+from scipy.sparse import lil_array
 from scipy.sparse.linalg import spsolve
-from scipy.interpolate import CubicSpline
 from scipy.signal import convolve
 import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation, FFMpegWriter
 import sympy as sp
 import sympy.vector as vt
 
-# FFMpegWriter is needed for FuncAnimation.save to save a file at all
 from time import perf_counter
-from multiprocessing import Pool, set_start_method
+from multiprocessing import Pool
 import os
 
 # Debug plot ------------------------------------------------------------------

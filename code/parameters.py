@@ -6,7 +6,7 @@ Program:   Holds all of the parameters for a given run of main.py
 
 Author:     James Cross
 Created:    10/17/2024
-Edited:     12/21/2024
+Edited:     07/20/2025
 """
 
 # ----------
@@ -14,24 +14,13 @@ Edited:     12/21/2024
 import numpy as np
 from numpy.linalg import norm
 import matplotlib.pyplot as plt
-from matplotlib.transforms import Affine2D
-from matplotlib.animation import FuncAnimation, FFMpegWriter
 
-# FFMpegWriter is needed for FuncAnimation.save to save a file at all
 import os
-from time import perf_counter
+from multiprocessing import cpu_count
 
 from functions import *
 
-windows_or_linux = "Linux"
-# "Windows" or "Linux"
-
-if windows_or_linux == "Windows":
-    ffmpeg_in_downloads = True
-    number_of_cores = 6
-else:
-    ffmpeg_in_downloads = False
-    number_of_cores = 4
+number_of_cores = cpu_count() - 1
 
 res = "high_res"  # "high_res" , "other"
 

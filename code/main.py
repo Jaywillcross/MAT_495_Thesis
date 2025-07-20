@@ -13,7 +13,7 @@ for a given frame specified in functions.py.
 
 Author:     James Cross
 Created:    07/23/2024
-Edited:     06/02/2025
+Edited:     07/20/2025
 """
 
 # ----------
@@ -24,20 +24,15 @@ from numpy.linalg import norm
 import matplotlib.pyplot as plt
 from matplotlib.transforms import Affine2D
 from matplotlib.animation import FuncAnimation, FFMpegWriter
-
 # FFMpegWriter is needed for FuncAnimation.save to save a file at all
+
 import random
 import sys
 from time import perf_counter
-from multiprocessing import Pool, Array
 
 from functions import *
 from parameters import *
 
-if windows_or_linux == "Windows":
-    plt.rcParams["animation.ffmpeg_path"] = (
-        "C:\\Users\\cross\\Downloads\\ffmpeg-2024-12-19-git-494c961379-essentials_build\\bin\\ffmpeg.exe"
-    )
 
 
 def load_from_disk():
@@ -382,43 +377,24 @@ def movie_maker(last_frame):
         # handling cusp coordinates skipping simulation frames
 
         # Cusp transformation to center, align, and scale
-        if windows_or_linux == "Linux":
-            cusp_transformation = Affine2D().translate(
-                cusp_coordinates[0, c_frame] + 0.5, cusp_coordinates[1, c_frame] + 0.5
-            )
-            cusp_transformation = cusp_transformation.rotate(
-                cusp_coordinates[2, c_frame]
-            )
-            scale_shift = 0.50
-            cusp_transformation = cusp_transformation.translate(
-                -scale_shift, -scale_shift
-            )
-            cusp_transformation = cusp_transformation.scale(
-                cusp_coordinates[3, c_frame]
-            )
-            cusp_transformation = cusp_transformation.translate(
-                scale_shift, scale_shift
-            )
-            line00.set_transform(cusp_transformation + ax0.transData)
-        else:
-            cusp_transformation = Affine2D().translate(
-                cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]
-            )
-            cusp_transformation = cusp_transformation.rotate(
-                cusp_coordinates[2, c_frame]
-            )
-            cusp_transformation = cusp_transformation.translate(0.5, 0.5)
-            scale_shift = 0.50
-            cusp_transformation = cusp_transformation.translate(
-                -scale_shift, -scale_shift
-            )
-            cusp_transformation = cusp_transformation.scale(
-                cusp_coordinates[3, c_frame]
-            )
-            cusp_transformation = cusp_transformation.translate(
-                scale_shift, scale_shift
-            )
-            line00.set_transform(cusp_transformation + ax0.transData)
+        cusp_transformation = Affine2D().translate(
+            cusp_coordinates[0, c_frame], cusp_coordinates[1, c_frame]
+        )
+        cusp_transformation = cusp_transformation.rotate(
+            cusp_coordinates[2, c_frame]
+        )
+        cusp_transformation = cusp_transformation.translate(0.5, 0.5)
+        scale_shift = 0.50
+        cusp_transformation = cusp_transformation.translate(
+            -scale_shift, -scale_shift
+        )
+        cusp_transformation = cusp_transformation.scale(
+            cusp_coordinates[3, c_frame]
+        )
+        cusp_transformation = cusp_transformation.translate(
+            scale_shift, scale_shift
+        )
+        line00.set_transform(cusp_transformation + ax0.transData)
 
         # Evolution
         ax3.set_xlim(-3, 3)
@@ -568,6 +544,7 @@ def movie_maker(last_frame):
     videos = [
         cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves + 1)
     ]
+    print(len(videos))
 
     os.chdir("..")
     if not os.path.isfile(f"{title_base}.mp4"):
@@ -576,14 +553,15 @@ def movie_maker(last_frame):
         width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
         writer = cv2.VideoWriter(
             f"{title_base}.mp4",
-            cv2.VideoWriter_fourcc(*"avc1"),
+            cv2.VideoWriter_fourcc(*"mp4v"),
+            # cv2.VideoWriter_fourcc(*"avc1"),
             # cv2.VideoWriter_fourcc(*"h264"),
-            fps,
-            (width, height),  # fps
-        )  # resolution
+            fps,                # fps
+            (width, height),    # resolution
+        )  
 
+        have_more_frame = True
         for i in range(0, number_of_saves):
-            have_more_frame = True
             while have_more_frame:
                 have_more_frame, frame = videos[i].read()
                 writer.write(frame)
