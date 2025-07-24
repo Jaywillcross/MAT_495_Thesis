@@ -711,11 +711,14 @@ def get_cusp_coordinates(i, processes, N_limit, time_steps_per_frame):
 
     r = np.load(f"r_data_{i}.npy")
 
+    # The problem here is that, later when I index r, I'm instantly out of range.
+    # I need to check if other "getters" are dependent on time in such a way
     start_frame = int(
         np.ceil(((i - 1) * N_limit / time_steps_per_frame) * time_steps_per_frame)
-    )
+    ) % N_limit
     last_frame = (
-        np.max(np.nonzero(np.linalg.norm(r, axis=0)), axis=1)[1] + (i - 1) * N_limit
+        # np.max(np.nonzero(np.linalg.norm(r, axis=0)), axis=1)[1] + (i - 1) * N_limit
+        np.max(np.nonzero(np.linalg.norm(r, axis=0)), axis=1)[1] 
     )
 
     cusp_finding_start_time = perf_counter()

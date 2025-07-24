@@ -52,7 +52,7 @@ def load_from_disk():
 
             start_frame = last_frame
             print(
-                f"Loaded data from frames {(number_of_saves - 1) * N_limit} to {number_of_saves * N_limit - 1}"
+                f"Loaded data from frames {(number_of_saves - 1) * N_limit} to {number_of_saves * (N_limit - 1)}"
             )
             number_of_saves += 1
 
@@ -359,10 +359,10 @@ def movie_maker(last_frame):
         # cusp coords = cusp coords
 
         s = np.array(range(0, M)) * delta_s
-        t = np.array(range(0, frame)) * delta_t
+        t = (np.array(range(0, frame)) + (i-1) * N_limit) * delta_t
 
         # Cusp
-        ax0.set_title(f"Frame: #{frame}, Time:{frame*delta_t:.2f}")
+        ax0.set_title(f"Frame: #{(i-1) * N_limit + frame}, Time:{((i-1) * N_limit + frame)*delta_t:.2f}")
         line00.set_data(pos[0, :], pos[1, :])  # Cusp
         line10.set_data(pos[0, :], pos[1, :])  # String evolution
         point10.set_data(
@@ -397,8 +397,8 @@ def movie_maker(last_frame):
         line00.set_transform(cusp_transformation + ax0.transData)
 
         # Evolution
-        ax3.set_xlim(-3, 3)
-        ax3.set_ylim(-3, 3)
+        ax3.set_xlim(-L/2, L/2)
+        ax3.set_ylim(-L/2, L/2)
         ax3.axis("equal")
         ax3.set_title(f"Number of elements M: {M}")
 
@@ -419,8 +419,9 @@ def movie_maker(last_frame):
         line11.set_data(s, vorticity)
 
         # Energy
+        # should use a 'combined energy'
         ax2.set_title(f"Energy vs time")
-        ax2.set_xlim(0, last_frame * delta_t)
+        ax2.set_xlim(0, N * delta_t)
         bound_2 = min(2 * energy[0], energy.max())
         ax2.set_ylim(0, 2 * bound_2)
         line02.set_data(t, energy[:frame])
@@ -472,7 +473,7 @@ def movie_maker(last_frame):
     # Make a different movie for each file
     # +1 because if there's only 1 save the range is empty
     for i in range(1, number_of_saves + 1):
-        print(f"Making movie for save {i}/{number_of_saves}")
+        print(f"\nMaking movie for save {i}/{number_of_saves}")
         if not os.path.isfile(f"{title_base}_{i}.mp4"):
             # Make new Figure and Axes objects
             fig = plt.figure(figsize=(20, 10))
@@ -503,23 +504,34 @@ def movie_maker(last_frame):
             # Load the correct data
             r = np.load(f"r_data_{i}.npy")
             sigma = np.load(f"sigma_{i}.npy")
-
             # sigmaxss = np.load(f"sigmaxss_{i}.npy")
             energy = np.load(f"energy_{i}.npy")
+            # make a combined energy function here, dont forget to rescale subsequent
+            # energy chunks to the initial energy chunk
             # k = np.load(f"curvature_{i}.npy")
             k = np.load(f"signed_curvature_{i}.npy")
             omega = np.load(f"vorticity_{i}.npy")
             cusp_coordinates = np.load(f"cusp_coordinates_{i}.npy")
 
+            # Normalize vorticity, tension, and curvature by initial maxes
+            sigma = sigma/np.max(np.abs(sigma[:,0]))
+            omega = omega/np.max(np.abs(omega[:,0]))
+            k = k/np.max(np.abs(k[:,0]))
+            #energy = energy/np.max(np.abs(energy[0])) 
+            # energy is not included because its really difference from initial energy
+
+
             start_frame = int(
                 np.ceil(
                     ((i - 1) * N_limit / time_steps_per_frame) * time_steps_per_frame
                 )
-            )
+            ) % N_limit
             last_frame = (
-                np.max(np.nonzero(np.linalg.norm(r, axis=0))[1]) + (i - 1) * N_limit
+                #np.max(np.nonzero(np.linalg.norm(r, axis=0))[1]) + (i - 1) * N_limit
+                np.max(np.nonzero(np.linalg.norm(r, axis=0))[1])
+                # ok this is wrong uighhhh
             )
-            print(f"The last frame is {last_frame} out of a possible {N} total frames")
+            print(f"The last frame of the {i}-th save is {last_frame+1} out of a possible {N_limit-1} frames")
 
             print(
                 f"""The animation start frame, final frame, and simulation/movie 
@@ -544,10 +556,10 @@ def movie_maker(last_frame):
     videos = [
         cv2.VideoCapture(f"{title_base}_{i}.mp4") for i in range(1, number_of_saves + 1)
     ]
-    print(len(videos))
 
     os.chdir("..")
     if not os.path.isfile(f"{title_base}.mp4"):
+        print(f"Combining {len(videos)} saves")
 
         height = int(videos[0].get(cv2.CAP_PROP_FRAME_HEIGHT))
         width = int(videos[0].get(cv2.CAP_PROP_FRAME_WIDTH))
@@ -565,12 +577,17 @@ def movie_maker(last_frame):
             while have_more_frame:
                 have_more_frame, frame = videos[i].read()
                 writer.write(frame)
+            print(f"Added video {i+1}/{number_of_saves}.")
             videos[i].release()
+            have_more_frame = True
 
         writer.release()
         cv2.destroyAllWindows()
 
         print(f"\nMovie saved as {title_base}.mp4")
+    else:
+        print("Combined movie already exists.")
+        print("If you're trying to regenerate the movie, remove or rename the existing one.")
 
     return
 

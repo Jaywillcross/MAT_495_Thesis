@@ -91,7 +91,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{July 16, 2025}
+\date{July 18, 2025}
 
 \begin{document}
 
@@ -158,7 +158,9 @@ extensively before by Preston in a series of papers
 Therewithin, Preston proved that the motion of the chain approximates the motion of the
 whip (Section 7.1) and the existence and uniqueness of solutions for times $[0,t)$ 
 (Theorem 7.5) in \cite{Preston_Motion}.
-While we do not show these here directly, we find basic analytical results for the
+While we do not show these here directly, we rely on the result to draw conclusions
+about the string from the chain simulation. 
+We find basic analytical results for the
 tension, curvature, and vorticity, which were found to be consistent with the 
 simulation despite it being an explicit first order method.
 
@@ -168,10 +170,10 @@ Section \ref{sec:curv_vort}, specifically, defines curvature and vorticity for
 the string and discusses some results about them with tension.
 Section \ref{sec:self-sim} reviews the apparent self-similar behavior driving
 the blow up seen in the numerics here and Thess et al. \cite{Thess}.
-Section \ref{sec:velocity_constraint} is a brief discussion on the complications arising
-from taking the time derivative of the no-stretch constraint.
-Section \ref{sec:disc} discusses the status of what is known about singularity
-formation.
+%Section \ref{sec:velocity_constraint} is a brief discussion on the complications arising
+%from taking the time derivative of the no-stretch constraint.
+Section \ref{sec:continuation} discusses possible post-blow up evolution and the
+results of running the chain simulation past the blow up time.
 Section \ref{sec:appendix} is the appendix containing the longer derivations,
 the details of the numerical scheme using Preston's chain 
 approximation \cite{Preston_Motion}, and energy conservation.
@@ -202,10 +204,10 @@ approximation \cite{Preston_Motion}, and energy conservation.
 The inextensible periodic string is described by the following system of equations.
 
 % Introduce equations
-% Simplify and remove unnecessary words
-Consider a map $x: [0,1) \times \R \to \R^2$, whose image is periodic 
+Fix a time $T>0$. 
+Consider a map $x: [0,1) \times [0,T) \to \R^2$, whose image is periodic 
 $x(s,t) = x(s+1,t)$ of length $1$ with
-variable tension $\sigma: [0,1) \times \R \to \R$, $\sigma(s,t) = \sigma(s+1,t)$.
+variable tension $\sigma: [0,1) \times [0,T) \to \R$, $\sigma(s,t) = \sigma(s+1,t)$.
 The string is inextensible
 \begin{equation}
 	\norm{\pd{s} x(s,t)}^2 = 1,
@@ -263,7 +265,7 @@ we can define vorticity $\omega: [0,1) \times [0,T) \to \R^2$ as
 \begin{align}
 	\omega(s,t) \coloneq \pd{s} x^\perp(s,t) \cdot \pd{st} x(s,t).
 \end{align}
-like in Thess et al. \cite{Thess}, since $\pd{s} x \cdot \pd{st} x = 0$ similar to 
+like in Thess et al. \cite{Thess}, since $\pd{s} x \cdot \pd{st} x = 0$, similar to 
 curvature.
 
 Curvature and vorticity are also equivalently thought of as how much the angle
@@ -324,7 +326,7 @@ differential equation governed by $\omega$ and $k$.
 \begin{proposition}
 	For any point $s \in [0,1)$ and time $t \in [0,T)$ on the string, 
 	\begin{equation}
-		(-\pd{ss} + \abs{k(s,t)}^2) \sigma(s,t) = \abs{\omega(s,t)}^2.
+		(-\pd{ss} + \left[k(s,t)\right]^2) \sigma(s,t) = \left[\omega(s,t)\right]^2.
 		\label{eq:tension}
 	\end{equation} 
 	\label{prop:tension_equation}
@@ -470,7 +472,7 @@ $[a,b] \subset S^1$ at time $t>0$.
 \end{proof}
 
 The enstrophy can thus be interpreted as the weighted $L^2$-norm of the curvature by
-the tension since the tension is positive \ref{prop:positive_tension}. 
+the tension since the tension is positive by Proposition \ref{prop:positive_tension}. 
 
 \begin{proposition}
 	Fix $t\in [0,T)$. If $a,b \in S^1$ are locations of tension extrema 
@@ -571,36 +573,73 @@ the tension since the tension is positive \ref{prop:positive_tension}.
 
 \subsection{Inflection points}
 The classification of the singularity comes down to it being either a corner or a cusp.
-The distinction comes down to if the tangent vector approaching the point from either
-side is merely discontinuous or entirely antiparallel of each other.
+The distinction comes down to if the tangent vectors approaching the point from either
+side are merely discontinuous or entirely antiparallel of each other.
 
-In the case of a corner, curves preceding the singularity would have inflection points
-approach each other in the limit.
+One way for a corner to form is by two inflection points approaching each other
+in the limit with discontinuous tangent vectors. 
 If a pair of inflection points $s_-, s_+$ where 
 $\pd{s} k(s_-,t) < 0 < \pd{s} k(s_-,t)$ meet in the limit, 
 they can do so either `peacefully' like when a bend in a curve 
 is pulled out or collide `violently' like when a knot is cinched tightly.
-While more complex behaviors may be possible, these two simple cases prove illustrative.
+While more complex behaviors may be possible, these two simple cases can be 
+illustrative.
 
-Let $s_m$ denote the curvature maximum between the inflection points.
-Since the phenomenon does not distinguish between inflection points, assume that
-$s_+ < s_-$, and only consider the $s_+$ inflection point. 
-This determines that towards $s_m$ is in the positive $s$-direction.
+We can describe the motion of the inflection points $s_+$ and $s_-$ using the implicit
+function theorem \cite{Munkres}.
 
-If $\pd{t}k < 0$, $s_+$ can only move along the string in the positive $s$-direction.
-In the `peaceful' pulling out case, the change in curvature along the string between $s_+$ and 
-$s_m$ is decreasing in time $\pd{st} k < 0$.
-In the `violent' case, $\pd{st} k > 0$.
-Since the signs are swapped on the $s_-$ side of the maximum, 
-the `violent' case, corresponds to $\pd{t} k$ attaining a positive
-maximum on the interior, while the `peaceful' case is a negative minimum.
+\begin{proposition}
+	Suppose $x \in C^3$, and $(s_0, t_0) \in [0,1) \times [0,T)$ such that 
+	$k(s_0, t_0) = 0, \; \pd{s} k(s_0, t_0) \neq 0$. 
+	Then $\exists I \subset [0, T) \text{ open}, \; t_0 \in I$, 
+	$\exists S_0 : I \to [0,1),\; S_0 \in C^1$ such that $S_0(t_0) = s_0$ and $\forall t \in I$
+	\begin{align}
+		k(S_0(t), t) = 0, \; \pd{s} k(S_0(t), t) \neq 0.
+	\end{align}
+	Furthermore,
+	\begin{align}
+		\frac{d}{dt} S_0(t) = - \frac{\pd{t} k(S_0(t), t)}{\pd{s} k(S_0(t), t)} \;.
+	\end{align}
+	\label{prop:inflection_points}
+\end{proposition}
+\begin{proof}
+	Recall that curvature is given by the map
+	$k: [0, 1) \times [0, T) \to \R, 
+	(s,t) \mapsto \pd{s} x^\perp (s,t) \cdot \pd{ss} x(s,t) $.
+	By hypothesis $x \in C^3$, and this implies that $k \in C^1$.
+	The given point $(s_0, t_0)$ meets the criteria for the implicit function theorem
+	\begin{align}
+		k(s_0, t_0) = 0, \; \pd{s} k(s_0, t_0) \neq 0.
+	\end{align}
+	This gives us the first part of the proposition that parametrizes a given 
+	inflection point.	
+	The second part of the proposition follows from theorem 9.1 in \cite{Munkres}.
+\end{proof}
+
+% Things to still discuss, 
+	% 1.) S_0 accelerates in the peaceful case but gets slower in the loop case.
+	% 2.) If there are lower bounds on the velocity and discontinuous tangent vectors, 
+		% then finite time singularity boom
+
+% Let $s_m$ denote the curvature maximum between the inflection points.
+% Since we are only concerned with motion towards or away the maximum, assume that
+% $s_+ < s_-$, and only consider the $s_+$ inflection point. 
+% This fixes towards $s_m$ in the positive $s$-direction.
+% 
+% If $\pd{t}k < 0$, $s_+$ can only move along the string in the positive $s$-direction.
+% In the `peaceful' pulling out case, the change in curvature along the string between $s_+$ and 
+% $s_m$ is decreasing in time $\pd{st} k < 0$.
+% In the `violent' case, $\pd{st} k > 0$.
+% Since the signs are swapped on the $s_-$ side of the maximum, 
+% the `violent' case, corresponds to $\pd{t} k$ attaining a positive
+% maximum on the interior, while the `peaceful' case is a negative minimum.
 
 These observations are all geometric. 
 The question remains if the dynamics, the behavior of $\sigma$ and the equation of
-motion \eqref{eq:eom}, yield a case with $\pd{t} k$ taking a positive maximum
-between the inflection points where a singularity could form. 
+motion \eqref{eq:eom}, yield such a case where $k$ grows 
+between the inflection points.  
 
-In the numerics that follow, we see that such a violent case may be possible when the
+In the numerics that follow, we see that such a case may be possible when the
 string passes through itself to create self-intersecting loops.
 
 \newpage
@@ -807,7 +846,7 @@ The maximum curvature occurs at $\xi = 0$.
 	k_\text{max} = \frac{2}{S(\tau) \mu^2} \; .
 \end{align}
 Comparing the curvature scaling expected from equation \eqref{eq:comp_curv} and above,
-we conclude that $S(\tau) = C\tau^{-\beta}$ for some constant $C$.
+we conclude that $S(\tau) = C\tau^{\beta}$ for some constant $C$.
 
 Using the data from the simulation, we fit for $C$ and $\mu$.
 \begin{figure}[H]
@@ -821,6 +860,9 @@ Using the data from the simulation, we fit for $C$ and $\mu$.
 From the fits, $C = -0.030 \pm 0.0001$ and $\mu = -0.670 \pm 0.0002$.
 If $\mu \to 0$ as $\tau \to 0$, then that would have indicated a cusp.
 However $\mu \nrightarrow 0$ still allows for a corner instead. 
+
+Using the tension equation \eqref{eq:tension}, one could go further and attempt to
+solve for the tension, but the differential equation becomes quite hairy.
 
 \section{Post-blow up evolution}
 \label{sec:continuation}
@@ -907,7 +949,7 @@ is convex, but to have larger total absolute curvature afterwards.
 		plot shows the total curvature against time. 
 		The first vertical line on both is when the string stops being convex, and the 
 		second vertical line is the blow up time. 
-		The orange line is a linear fit with a slope of $1.07372 \pm 0.00002$.
+		% The orange line is a linear fit with a slope of $1.07372 \pm 0.00002$.
 	}
 	\label{fig:curvatures}
 \end{figure}
@@ -919,9 +961,9 @@ index $n = -1$ and have a constant $-2\pi$ total signed curvature as observed.
 However, the curve after the blow up is suspected to be some kind of weak solution with
 a discontinuous first derivative. 
 
-Another, likely coincidental, observation is that the total absolute curvatures
-grows approximately linearly after becoming convex. 
-It has a slope of $1.07372 \pm 0.00002$.
+% Another, likely coincidental, observation is that the total absolute curvatures
+% grows approximately linearly after becoming convex. 
+% It has a slope of $1.07372 \pm 0.00002$.
 
 \subsection{Energy behavior}
 We are interested in if energy is conserved after the blow up. 
@@ -959,66 +1001,20 @@ progressively higher resolutions would need to be performed.
 \label{sec:disc}
 In this write-up, most of the numerical results from Thess et al. about the 
 inextensible periodic string have been reproduced, and we offer a classification
-of the singularity as a cusp. 
+of the singularity as a corner. 
 
-It is notable that there was no use of a Green's function for the tension 
-$\sigma$ as in Preston \cite{Preston_Motion}, and this is because we do not 
-prove that the motion of the chain approximates the motion of the periodic string.
-The analysis in Section \ref{sec:curv_vort} uses techniques found in an 
-introduction to analysis course.
+What remains to be shown is deeper analysis of the tension $\sigma$. 
+The motion of inflection points and the self-similar analysis of the profile
+$X^2 + Y(Y-\mu)^2 = 0$ suggests that the singularity is a corner instead of a cusp.
 
-Two interpretations not analyzed here are offered below. 
-\begin{itemize}
-	\item{
-			Physical:
-			One can also think about the problem in terms of its (internal) 
-			forces and the tension field $\sigma$ governing them.
-			The two forces are the normal force $\sigma \pd{ss}x$, and the 
-			tangent force $(\pd{s} \sigma) \pd{s}x$.  
-			By Proposition \ref{prop:convexity}, we know that at vorticity zeros, 
-			the tension field is convex. 
-
-			Thus around vorticity zeros, the tangent force points away from 
-			them.
-			Vorticity zeros happen when a point on the string is moving 
-			orthogonally to the tangent vector, 
-			$\omega = \pd{s}x^\perp \cdot \pd{st}x = 0$. 
-
-			At the vorticity zero, if the velocity is parallel to the curvature 
-			vector, or the string is bending in, then this force accelerates 
-			the motion, \\
-			$\pd{t}x \cdot \pd{ss} x > 0$. 
-			If the velocity is anti-parallel to the curvature vector, 
-			or the string is bending out, then this force decelerates the 
-			motion \\
-			$\pd{t}x \cdot \pd{ss} x < 0$.
-		}
-	\item{
-			Tangent vector:
-			Instead of studying the position vector $x(s,t)$ and its 
-			derivatives directly, the problem can be equivalently formulated 
-			in terms of the tangent vector $\pd{s} x(s,t)$ under 
-			the condition that $\pd{s} x(s,t)$ is periodic in $s$ with 
-			vanishing mean. 
-			These are necessary and sufficient conditions to reproduce
-			a closed periodic string from its tangent vector.
-			In this formulation of the problem, it is more natural to 
-			interpret the velocity condition \eqref{eq:velocity_constraint} 
-			as the statement that the tangent vector $\pd{s} x(s,t)$ is 
-			perpendicular to its velocity $\pd{ts} x(s,t)$. 
-			\begin{align*}
-				\forall (s,t) \in [0,L) \times [0, T), \qquad 
-				\pd{s} x(s,t) \cdot \pd{ts} x(s,t) = 0
-			\end{align*}
-			This interpretation is natural considering $\pd{s} x$ is constrained to
-			the circle $\{(x_1,x_2) \in \R^2 | x_1^2 + x_2^2 = 1 \}$.
-			Representing the tangent vector by its angle was done in the self-similar 
-			analysis. 
-		}
-\end{itemize}
-
-Additionally, we ask if there are `simple' sufficient conditions for initial
-conditions that obey the velocity constraint.
+While we have analyzed inflection points of the curve, we haven't studied zeros of
+vorticity and the importance of $\pd{s} \omega$ at said zeros.
+We note that in the simualtion, at the singular points $\omega = 0$ and 
+$\pd{s} \omega > 0$, while at the `waist' of the curve $\omega = 0$ as well, but
+$\pd{s} \omega < 0$. 
+The periodicity of $\omega$ and conservation of total curvature encapsulates the 
+information that more bending in one spot on the string means bending less somewhere 
+else.
 
 Finally, we note that the energy growth after the blow up is unexpected.
 Under the analogy that the string is similar to fluids, one may expect to
@@ -1051,6 +1047,7 @@ on the physical intuition of the string.
 I express my gratitude for the Summer Math Foundation for funding this 
 project.
 
+\appendix
 \section{Appendix}
 \label{sec:appendix}
 

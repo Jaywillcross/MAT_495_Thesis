@@ -22,16 +22,27 @@ from functions import *
 
 number_of_cores = cpu_count() - 1
 
-res = "high_res"  # "high_res" , "other"
+res = "normed"  # "high_res" , "other"
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
+if res == "normed":
+    N = int(125000 / 0.5)
+    delta_t = 0.0002 / 8  # time size
+
+    # Chain, length, grid spacing parameters
+    M = int(1000 / 1)  # number of string segments
+    L = 1 # 2 * np.pi  # total string length
+    delta_s = L / M  # segment size
+    grid_information = [delta_s, M]
+    s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
+
 if res == "high_res":
     N = 125000
     delta_t = 0.0002  # time size
 
     # Chain, length, grid spacing parameters
     M = 1000  # number of string segments
-    L = 2 * np.pi  # total string length
+    L = 1 # 2 * np.pi  # total string length
     delta_s = L / M  # segment size
     grid_information = [delta_s, M]
     s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
@@ -42,7 +53,7 @@ if res == "low_res":
 
     # Chain, length, grid spacing parameters
     M = 200  # number of string segments
-    L = 2 * np.pi  # total string length
+    L = 1 # 2 * np.pi  # total string length
     delta_s = L / M  # segment size
     grid_information = [delta_s, M]
     s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
@@ -91,6 +102,8 @@ scalar_array_shape = (M, N_limit)
 system_scalar_array_shape = N_limit
 
 # --------------------------------MOVIE PARAMETERS-----------------------------
+if res == "normed":
+    time_steps_per_frame = 40 * 5
 if res == "high_res":
     time_steps_per_frame = 40 * 5  # How many time steps go into each animation frame
 if res == "low_res":
