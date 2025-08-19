@@ -79,7 +79,7 @@ if __name__ == "__main__":
     # Loop through the frames
     fitted_parameters = np.empty((r.shape[2], 2))
     fitted_std = np.empty((r.shape[2], 2))
-    guess = (1.0, 1.0)
+    guess = (1.0, -1.0)
     for frame in range(r.shape[2]):
         bend_index = int(cusp_coordinates[4, frame])
 
@@ -102,16 +102,16 @@ if __name__ == "__main__":
         beta = 1.5  # a priori chosen based on earlier analysis
 
         def implicit_function(y, C, mu):
-            x = C * tau**beta * (np.power(y + 1 / 3, 1.5) + mu * np.sqrt(y + 1 / 3))
+            x = C * tau**beta * (np.power(np.abs(y + 1 / 3), 1.5) + mu * np.sqrt(np.abs(y + 1 / 3)))
             return x
 
         popt, pcov = curve_fit(
             f=implicit_function,
             xdata=r[1, bend_index:, frame][s_mask],  # Recall x(y), so
-            ydata=r[0, bend_index:, frame][s_mask],
+            ydata=-r[0, bend_index:, frame][s_mask],
             p0=guess,
         )
-        guess = popt
+        #guess = popt
         fitted_parameters[frame, :] = popt
         fitted_std[frame, :] = np.sqrt(np.diag(pcov))
 
@@ -135,7 +135,7 @@ if __name__ == "__main__":
                     color='black',
                     linestyle='solid',
                     )
-            yspace = np.linspace(-1.1, 1, 1000)
+            yspace = np.linspace(-1/3, 1, 1000)
             ax.plot(
                     # also do a plot of the curve, flipped over the y axis to get a 
                     # symmetric view
@@ -155,7 +155,6 @@ if __name__ == "__main__":
             ax.set_title(
                 rf"$t$={(frame*interval+start_frame)*delta_t:.2f}, $\tau$={(r.shape[2]-frame+1)*interval*delta_t:.2f}"
             )
-            # plt.show()
 
             title = "fit_snapshot.eps"
             working_path = os.getcwd()
