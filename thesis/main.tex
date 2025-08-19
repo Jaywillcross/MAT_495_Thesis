@@ -91,7 +91,7 @@
 	Stony Brook, New York \\
 	james.cross@stonybrook.edu \\
 }
-\date{July 18, 2025}
+\date{August 5, 2025}
 
 \begin{document}
 
@@ -182,8 +182,8 @@ approximation \cite{Preston_Motion}, and energy conservation.
 	\centering
 	\includegraphics[width=\textwidth]{./images/time_series}
 	\caption{
-		To-scale evolution of $2\pi$-long periodic chain at 
-		times $t=0$, $4.5$, $9$, $13.5$, and $18$ with
+		To-scale evolution of unit length periodic chain at 
+		times $t=0$, $0.75$, $1.5$, $2.25$, and $2.9$ with
 		initial position $x(s,0) = \cos(s) e_x + \sin(s) e_y$ and initial
 		velocity $\pd{t} x(s,0) =-2/30 \cos^3(s) e_x + 2/30 \sin^3(s) e_y$
 		by a numerical simulation.
@@ -291,11 +291,11 @@ differential equation governed by $\omega$ and $k$.
 	\centering
 	\includegraphics[width=\textwidth]{./images/time_series_curvature_vorticity_tension}
 	\caption{Curvature $k$, vorticity $\omega$, and tension $\sigma$ 
-		throughout a $2\pi$-long chain at $t=8.0$, $10.5$, $13.0$, $15.5$,
-		and $18.0$ in light-to-dark order from the chain simulation 
+		throughout a unit length chain at $t=0.0$, $0.75$, $1.50$, $2.25$,
+		and $2.90$ in light-to-dark order from the chain simulation 
 		(M=1000 links). Curvature and vorticity plots are cut off to show the
 		detail at times farther from the blow up time. 
-		$s=0.5 \pi$ and $s=1.5 \pi$ correspond to the top and bottom tips of 
+		$s=0.25$ and $s=0.75$ correspond to the top and bottom tips of 
 		the string in the simulation respectively.
 	}
 \end{figure}
@@ -306,7 +306,7 @@ differential equation governed by $\omega$ and $k$.
 	\caption{Maximum curvature $\abs{k}_\text{max}$, 
 		maximum vorticity $\omega_\text{max}$, 
 		and minimum tension $\sigma_\text{min}$ 
-		throughout a $2\pi$-long chain plotted against 
+		throughout a unit length chain plotted against 
 		remaining time to blow up $\tau$
 		fitted after the appearance of self-similarity and before loss of resolution
 		(M=1000 links). 
@@ -315,9 +315,9 @@ differential equation governed by $\omega$ and $k$.
 		vorticity \eqref{eq:comp_vort}, and
 		tension \eqref{eq:comp_tens} at $\beta = 3/2$, 
 		the fitted slopes deviate from their expected values by
-		curvature $12.9\%$, 
+		curvature $7.7\%$, 
 		vorticity $-12.9\%$, and
-		tension $-13.1\%$.
+		tension $-1\%$.
 	}
 \end{figure}
 \newpage
@@ -708,14 +708,14 @@ This justifies scanning around $\beta = 3/2$ to calculate the compensated
 quantities from equations
 \eqref{eq:comp_vort}, \eqref{eq:comp_curv}, and \eqref{eq:comp_tens}.
 We found that 
-$\beta = 1.520$ optimized vorticity and $\beta = 1.506$ optimized tension for
+$\beta = 1.581$ optimized vorticity and $\beta = 1.529$ optimized tension for
 orthogonal distance to their fit lines.
 No $\beta \in [1,2]$ optimized curvature. 
 However, this is entirely unproblematic because the range of residuals
-between different $\beta$'s is very small, only 0.0067.
+between different $\beta$'s is very small, only 0.0064.
 See the Figure \ref{fig:residual} in Section \ref{sec:optimizing_beta} for more 
 details about the optimized $\beta$'s.
-The plots for $\beta=1.50$ are pictured below.
+The plots for $\beta=1.500$ are pictured below.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{./images/curvature_vorticity_tension_ss_1.500}
@@ -726,12 +726,12 @@ The plots for $\beta=1.50$ are pictured below.
 		 self-similar variable $\xi = s\tau^{-\beta}$, where $\beta = 3/2$, from 
 		 the numerical simulation. 
 		 The data shown is only for five links left and right of the blow up
-		 link ($M=1000$ links) for times $t=17.5$ up until the blow up time
-		 $T=18.2724$.
+		 link ($M=1000$ links) for times $t=2.89$ up until the blow up time
+		 $T=2.90815$.
 		 The fitted red, dashed lines have slopes of 
-		 $-1.018 \pm 0.034$ (curvature),
-		 $-0.667 \pm 0.020$ (vorticity), and 
-		 $0.672 \pm 0.022$ (tension) on the fitted region.
+		 $-1.038 \pm 0.015$ (curvature),
+		 $-0.659 \pm 0.009$ (vorticity), and 
+		 $0.688 \pm 0.009$ (tension) on the fitted region.
 	}
 	\label{fig:curvature_vorticity_tension_ss}
 \end{figure}
@@ -747,7 +747,7 @@ leading order up to multiplication by a constant.
 \subsection{Optimizing $\beta$}
 \label{sec:optimizing_beta}
 When justifying the estimate of $\beta$, we made several plots of the 
-quantities on the region of $3\cdot 10^0 \leq \xi \leq 1\cdot 10^5$ 
+quantities on the region of $3\cdot 10^{-1} \leq \xi \leq 4\cdot 10^4$ 
 where they appeared self-similar and 
 measured the orthogonal distance of each point from the fit line.
 To get the `normalized residual,' we then divided by the number of points
@@ -763,18 +763,18 @@ region, but curvature had no such obvious minimum.
 	\caption{
 		Normalized residuals of curvature, vorticity, and tension from the 
 		line of fit on the self-similar region 
-		$(\xi \in [3\cdot10^0,1\cdot10^5])$ in a scan through $\beta$'s 
+		$(\xi \in [3\cdot10^{-1},4\cdot10^4])$ in a scan through $\beta$'s 
 		spaced $0.001$ apart.
 		The dots indicate the minimum values for quantities. 
-		The minima are $1.000$ (curvature), $1.520$ (vorticity), and 
-		$1.506$ (tension).
+		The minima are $2.000$ (curvature), $1.581$ (vorticity), and 
+		$1.529$ (tension).
 	}
 	\label{fig:residual}
 \end{figure}
 
 Despite the curvature not minimizing on the interior of this region of
-$\beta$'s, the range of the curvature residuals is $0.0067$, when their 
-mean is an order of magnitude larger at $0.0273 \pm 0.0020$.
+$\beta$'s, the range of the curvature residuals is $0.0063$, when their 
+mean is an order of magnitude larger at $0.0336 \pm 0.0020$.
 
 
 % \subsection{Eggers's self-similarity}
@@ -817,8 +817,19 @@ The profile seen in Figure \ref{fig:time_series_self_similarity} resembles the
 algebraic curve $X^2 + Y(Y-\mu)^2 = 0$, which can be parametrized as
 \begin{align}
 	(X(\xi), Y(\xi)) = (\xi^3 + \mu \xi, -\xi^2) 
+	\label{eq:profile}
 \end{align}
 for some $\mu<0$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=5in]{./images/fit_snapshot}
+	\caption{
+		Fitted curve (red, dashed) of \eqref{eq:profile} 
+		plotted against the unit length chain (black, solid) 
+		at $t = 1.91$ or $\tau = 1.00$.
+	}
+\end{figure}
 
 With the profile alone, we could study the tangential angle $\phi$ and curvature $k$.
 However with the numerical evidence for the self-similar variable 
@@ -853,11 +864,14 @@ Using the data from the simulation, we fit for $C$ and $\mu$.
 	\centering
 	\includegraphics[width=\linewidth]{./images/uniform_scaling_fits.eps}
 	\caption{
-		Fits of $C$ and $\mu$ to a sample of the curve over time where $\beta = 1.5$.
-		To read the graph forward in time, read from right to left.
+		Fits (black, dashed) of $C$ (top) and $\mu$ (middle) to a sample over time of 
+		the curve where $\beta = 1.5$.
+		To read the $C$ and $\mu$ graphs forward in time, read from right to left.
+		Below are the rescaled views of the loop (black, solid) and the fit 
+		(red, dashed) at a $\tau = 0.1$, $0.5$, $0.9$, and $1.3$.
 	}
 \end{figure}
-From the fits, $C = -0.030 \pm 0.0001$ and $\mu = -0.670 \pm 0.0002$.
+From the fits, $C = -0.08 \pm 0.001$ and $\mu = -0.671 \pm 0.0002$.
 If $\mu \to 0$ as $\tau \to 0$, then that would have indicated a cusp.
 However $\mu \nrightarrow 0$ still allows for a corner instead. 
 
@@ -874,7 +888,7 @@ on finite differences instead of derivatives.
 	\centering
 	\includegraphics[width=\textwidth]{./images/time_series_post_blow_up}
 	\caption{
-		Evolution of the string after the blow up from the numerical 
+		Evolution of the chain after the blow up from the numerical 
 		simulation ($M=1000$ links) 
 	}
 \end{figure}
@@ -889,7 +903,7 @@ vector or weak shocks may be singularities in the continuous limit.
 	\centering
 	\includegraphics[width=\textwidth]{./images/time_series_post_blow_up_low_res}
 	\caption{
-		Evolution of the string after the blow up from the numerical 
+		Evolution of the chain after the blow up from the numerical 
 		simulation ($M=200$ links) 
 	}
 \end{figure}
@@ -904,6 +918,7 @@ This possibility of dissipative generalized solutions was discussed by Shnirelma
 	weak sense where the constraint \eqref{eq:constraint} holds almost everywhere.
 \end{conjecture}
 
+\newpage
 \subsection{Curvature behavior}
 Based on the definition of curvature in Section \ref{sec:curv_vort}, 
 we expect the curvature to stay constant through evolution up to the singular time. 
@@ -965,6 +980,7 @@ a discontinuous first derivative.
 % grows approximately linearly after becoming convex. 
 % It has a slope of $1.07372 \pm 0.00002$.
 
+\newpage
 \subsection{Energy behavior}
 We are interested in if energy is conserved after the blow up. 
 In Section \ref{sec:conservation}, we show that energy is conserved for smooth
@@ -981,8 +997,8 @@ as
 	\centering
 	\includegraphics[width=\linewidth]{./images/energy_conservation}
 	\caption{
-	Plot of the energy over time in the numerical simulation for $2\pi$-long
-	chain with $M=200$ and $M=1000$ links.
+	Plot of the energy over time in the numerical simulation for unit length chain 
+	with $M=200$ and $M=1000$ links.
 	}
 \end{figure}
 
@@ -999,6 +1015,7 @@ progressively higher resolutions would need to be performed.
 \newpage
 \section{Discussion}
 \label{sec:disc}
+
 In this write-up, most of the numerical results from Thess et al. about the 
 inextensible periodic string have been reproduced, and we offer a classification
 of the singularity as a corner. 
