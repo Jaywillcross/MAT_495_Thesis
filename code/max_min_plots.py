@@ -43,7 +43,8 @@ if __name__ == "__main__":
     tau = (max_curvature.argmax() - np.arange(0, max_curvature.argmax())) * delta_t
     tau_range = range(0, max_curvature.argmax())
 
-    same_range = (10e-1, 5e0)  # (1e0, 5e0)
+    same_range = (2e-1, 1e0)  # used for unit length chain
+    # same_range = (10e-1, 5e0) # used for 2pi chain 
     curvature_fitting_range = same_range
     curvature_index_fitting_range = range(
         max_curvature.argmax() - int(curvature_fitting_range[1] / delta_t),

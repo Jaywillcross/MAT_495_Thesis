@@ -29,7 +29,8 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
 
     blow_up_i = maximum_curvature.argmax()  # index of the blowup
     T = blow_up_i * delta_t  # blowup time
-    start_i = int(17.5 / delta_t)
+    start_i = int(2.89 / delta_t) # for 2pi long string
+    # start_i = int(17.5 / delta_t) # for 2pi long string
     tau_slice = slice(start_i, blow_up_i)
     tau = T - t[tau_slice]  # time until blowup time
     print(f"tau size {tau.size}")
@@ -84,7 +85,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     # curvature is between elements between elements so its on top of elements
     # since they're all evenly spaced
 
-    xi_lower = 3e0  # 1e1 gave voticity and tension minima right near 1.5
+    xi_lower = 3e-1# 3e0  # 1e1 gave voticity and tension minima right near 1.5
     xi_upper = 1e5
 
     curv_grid_mask = np.logical_and(curv_grid_xi >= xi_lower, curv_grid_xi <= xi_upper)
@@ -206,7 +207,7 @@ def main(beta, r, curvature, vorticity, tension, maximum_curvature, saveloc):
     # ss_fig.tight_layout()
 
     os.chdir(saveloc)
-    title = f"curvature_vorticity_tension_ss_{beta:.3f}.png"  # png"
+    title = f"curvature_vorticity_tension_ss_{beta:.3f}.eps"  # png"
     print(f"Figure saved as {title}")
     # plt.savefig(title, pad_inches=0)
     plt.close()

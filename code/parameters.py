@@ -26,11 +26,23 @@ res = "normed"  # "high_res" , "other"
 
 # ---------------------------SIMULATION PARAMETERS-----------------------------
 if res == "normed":
-    N = int(125000 / 0.5)
+    N = int(150000 / 0.5)
+    #N = int(125000 / 0.5)
     delta_t = 0.0002 / 8  # time size
 
     # Chain, length, grid spacing parameters
     M = int(1000 / 1)  # number of string segments
+    L = 1 # 2 * np.pi  # total string length
+    delta_s = L / M  # segment size
+    grid_information = [delta_s, M]
+    s = np.array([i * delta_s / L * 2 * np.pi for i in range(M)])
+
+if res == "normed_low_res":
+    N = int(25000 / 0.5)
+    delta_t = 0.001 / 8  # time size
+
+    # Chain, length, grid spacing parameters
+    M = int(200 / 1)  # number of string segments
     L = 1 # 2 * np.pi  # total string length
     delta_s = L / M  # segment size
     grid_information = [delta_s, M]
@@ -106,6 +118,8 @@ if res == "normed":
     time_steps_per_frame = 40 * 5
 if res == "high_res":
     time_steps_per_frame = 40 * 5  # How many time steps go into each animation frame
+if res == "normed_low_res":
+    time_steps_per_frame = 40 * 2
 if res == "low_res":
     time_steps_per_frame = 40 * 2
 fps = 15

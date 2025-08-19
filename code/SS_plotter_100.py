@@ -103,7 +103,7 @@ if __name__ == "__main__":
     plt.xlabel(r"Beta $\beta$")
     plt.ylabel("Normalized residual")
     plt.legend()
-    plt.savefig("residual_plot.eps", pad_inches=0)
+    plt.savefig("residual_plot.png", pad_inches=0)
     # plt.show()
 
     print("\n\n\n")

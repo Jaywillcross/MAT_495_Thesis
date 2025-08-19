@@ -79,7 +79,7 @@ if __name__ == "__main__":
     # Loop through the frames
     fitted_parameters = np.empty((r.shape[2], 2))
     fitted_std = np.empty((r.shape[2], 2))
-    guess = (0.05, 0.3)
+    guess = (1.0, 1.0)
     for frame in range(r.shape[2]):
         bend_index = int(cusp_coordinates[4, frame])
 
@@ -116,8 +116,10 @@ if __name__ == "__main__":
         fitted_std[frame, :] = np.sqrt(np.diag(pcov))
 
         # change 0 to something to see what the fit looks like by eye
-        if tau < 0:
-            plt.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
+        nearest_tau = round( 0.5 / (interval * delta_t) ) * interval * delta_t
+        if tau == nearest_tau:
+            fig, ax = plt.subplots(figsize=(6,6))
+            #ax.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
 
             x_mask_plot = np.logical_and(
                 (-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5)
@@ -127,30 +129,68 @@ if __name__ == "__main__":
             )
             s_mask_plot = np.logical_and(x_mask_plot, y_mask_plot)
 
-            plt.plot(r[0, :, frame][s_mask_plot], r[1, :, frame][s_mask_plot])
-            yspace = np.linspace(-1, 1, 1000)
-            plt.plot(
-                implicit_function(yspace, popt[0], popt[1]),
-                yspace,
+            ax.plot(
+                    r[0, :, frame][s_mask_plot], 
+                    -r[1, :, frame][s_mask_plot],
+                    color='black',
+                    linestyle='solid',
+                    )
+            yspace = np.linspace(-1.1, 1, 1000)
+            ax.plot(
+                    # also do a plot of the curve, flipped over the y axis to get a 
+                    # symmetric view
+                    np.concatenate(
+                        [ 
+                         -implicit_function(yspace, popt[0], popt[1])[::-1], 
+                         implicit_function(yspace, popt[0], popt[1]),
+                         ]
+                        ),
+                    -np.concatenate( [yspace[::-1], yspace] ),
+                color='red',
+                linestyle='dashed',
             )
-            plt.xlim(-0.5, 0.5)
-            plt.ylim(-0.5, 0.5)
-            plt.title(
-                f"Time {(frame*interval+start_frame)*delta_t:.2f}, tau={(r.shape[2]-frame)*interval*delta_t:.2f}"
+            ax.set_xlim(-0.5, 0.5)
+            ax.set_ylim(-0.5, 0.5)
+            ax.axis('off')
+            ax.set_title(
+                rf"$t$={(frame*interval+start_frame)*delta_t:.2f}, $\tau$={(r.shape[2]-frame+1)*interval*delta_t:.2f}"
             )
-            print(popt)
-            plt.show()
+            # plt.show()
 
-    fig, axes = plt.subplots(2, figsize=(6, 3), sharex=True, layout="constrained")
+            title = "fit_snapshot.eps"
+            working_path = os.getcwd()
+            os.chdir(original_path)
+            plt.savefig(title, pad_inches=0) #, bbox_inches='tight')
+            os.chdir(working_path)
+            print(f"Figure saved as {title} ")
+
+    # fig, axes = plt.subplots(2, figsize=(6, 3), sharex=True, layout="constrained")
+    fig = plt.figure(figsize=(6,6), layout="constrained")
+    axes = []
+    axes.append(fig.add_subplot(3, 4, (1,4)))
+    axes.append(fig.add_subplot(3, 4, (5,8), sharex=axes[0]))
+    for i in range(9,13):
+        axes.append(fig.add_subplot(3, 4, i))
 
     # Recale the curves were set to one scale for fitting, so this scales them back up.
     fitted_parameters[:, 0] = fitted_parameters[:, 0] / cusp_coordinates[3, :]
 
     # Chop off the first 8.0 and last 1.0 seconds because that's before the loops shows
     # and after loss of resolution.
-    start_index = int(8 / (interval * delta_t))
-    end_index = int(1 / (interval * delta_t))
+    start_index = int(1.4 / (interval * delta_t))
+    end_index = int(0.05 / (interval * delta_t))
     fitted_parameters = fitted_parameters[-start_index:-end_index:1, :]
+    # fitted_parameters counts frames up 
+    # fp starts at what used to be 
+    # -start_index which is r.shape[2] - start_index and goes up to
+    # -end_index which is r.shape[2] - end_index
+    # so it starts now at what used to be frame = r.shape[2] - start_index 
+    # is now 0, so if I want to get the frame of 
+    # tau = T - t = (r.shape[2] - current_frame) * interval * delta_t
+    # i now have to replace r.shape[2] - start_index with 0
+    # tau = (start_index - current_frame) * interval * delta_t
+    # so it should be start_index - tau///
+    # tau is counting down
     tau_space = (
         np.arange(fitted_parameters.shape[0] + end_index, end_index, -1)
         * interval
@@ -164,27 +204,88 @@ if __name__ == "__main__":
         return a
 
     popt = curve_fit(f=line, xdata=tau_space, ydata=fitted_parameters[:, 0], p0=[-0.3])
-    fitted_lines[0, 0] = popt[0]
-    fitted_lines[1, 0] = popt[1]
+    fitted_lines[0, 0] = popt[0][0]
+    fitted_lines[1, 0] = popt[1][0][0]
 
     popt = curve_fit(f=line, xdata=tau_space, ydata=fitted_parameters[:, 1], p0=[-0.66])
-    fitted_lines[0, 1] = popt[0]
-    fitted_lines[1, 1] = popt[1]
+    fitted_lines[0, 1] = popt[0][0]
+    fitted_lines[1, 1] = popt[1][0][0]
 
     axes[0].plot(tau_space, fitted_parameters[:, 0], color="black")
     axes[0].set_title(r"Fitted $C$ vs. $\tau$ ")
     axes[0].axhline(y=fitted_lines[0, 0], ls="dashed", color="black", label=f"$y={fitted_lines[0, 0]:.3f}$")
+    axes[0].axhline(y=-3/40, ls="dotted", color="black", label=f"$y={-3/40:.3f}$")
     axes[0].legend()
 
     axes[1].plot(tau_space, fitted_parameters[:, 1], color="black")
     axes[1].set_title(r"Fitted $\mu$ vs. $\tau$ ")
     axes[1].set_xlabel(r"$\tau$")
     axes[1].axhline(y=fitted_lines[0, 1], ls="dashed", color="black", label=f"$y={fitted_lines[0, 1]:.3f}$")
+    axes[1].axhline(y=-2/3, ls="dotted", color="black", label=f"$y={-2/3:.3f}$")
     axes[1].legend()
+
+    inset_taus = np.linspace(0.1, 1.3, 4) 
+    insets = axes[2:]
+    for axis, tau in zip(insets, inset_taus):
+        # set frame and popt to what they were in this version of the code above 
+        # plotting the inset should really just be a function, but this is short-lived
+        # code. I'm at the end of my project and it's for two, one-time use images.
+        #frame = r.shape[2] - int(tau / (interval * delta_t)) + 1
+        #popt = fitted_parameters[frame - start_index, :] 
+        frame = r.shape[2] - int(tau / (interval * delta_t)) + 1
+        popt = fitted_parameters[frame - (r.shape[2] + 1) + start_index, :] 
+        popt[0] *= cusp_coordinates[3, frame]
+
+        bend_index = int(cusp_coordinates[4, frame])
+
+        x_mask = np.logical_and(
+            (-0.5 < r[0, bend_index:, frame]), (r[0, bend_index:, frame] < 0.5)
+        )
+        y_mask = np.logical_and(
+            (-0.5 < r[1, bend_index:, frame]), (r[1, bend_index:, frame] < 0.5)
+        )
+        s_mask = np.logical_and(x_mask, y_mask)
+
+        # axis.plot(r[0, bend_index:, frame][s_mask], r[1, bend_index:, frame][s_mask])
+
+        x_mask_plot = np.logical_and(
+            (-0.5 < r[0, :, frame]), (r[0, :, frame] < 0.5)
+        )
+        y_mask_plot = np.logical_and(
+            (-0.5 < r[1, :, frame]), (r[1, :, frame] < 0.5)
+        )
+        s_mask_plot = np.logical_and(x_mask_plot, y_mask_plot)
+
+        axis.plot(
+                r[0, :, frame][s_mask_plot], 
+                -r[1, :, frame][s_mask_plot],
+                color='black',
+                linestyle='solid',
+                )
+        yspace = np.linspace(-1.1, 1, 1000)
+        axis.plot(
+                # also do a plot of the curve, flipped over the y axis to get a 
+                # symmetric view
+                np.concatenate(
+                    [ 
+                     -implicit_function(yspace, popt[0], popt[1])[::-1], 
+                     implicit_function(yspace, popt[0], popt[1]),
+                     ]
+                    ),
+                -np.concatenate( [yspace[::-1], yspace] ),
+            color='red',
+            linestyle='dashed',
+        )
+        axis.set_xlim(-0.5, 0.5)
+        axis.set_ylim(-0.5, 0.5)
+        axis.axis('off')
+        axis.set_title(
+            rf"$\tau$={(r.shape[2]-frame+1)*interval*delta_t:.2f}"
+        )
 
     title = "uniform_scaling_fits.eps"
     os.chdir(original_path)
     plt.savefig(title, pad_inches=0)
-    print(f"{np.sqrt(fitted_lines[1, 0])}")
-    print(f"{np.sqrt(fitted_lines[1, 1])}")
+    print(f"Scaling: {fitted_lines[0, 0]} pm {np.sqrt(fitted_lines[1, 0])}")
+    print(f"Shape: {fitted_lines[0, 1]} pm {np.sqrt(fitted_lines[1, 1])}")
     print(f"Figure saved as {title} ")

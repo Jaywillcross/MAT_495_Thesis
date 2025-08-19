@@ -7,10 +7,10 @@ rc("font", **{"family": "serif", "serif": ["Computer Modern"]})
 rc("text", usetex=True)
 
 # Each frame time is when in the simulation to grab the frame
-first_time = 18
-last_time = 25
+first_time = 3.0
+last_time = 6.0
 frame_times = [
-    first_time,
+    2.9, # first_time,
     (last_time - first_time) * (1 / 4) + first_time,
     (last_time - first_time) * (2 / 4) + first_time,
     (last_time - first_time) * (3 / 4) + first_time,
@@ -21,6 +21,7 @@ frame_times = [
 if __name__ == "__main__":
     # try to change directory, if it fails quit
     try:
+        original_path = os.getcwd()
         change_directory()
     except OSError as error:
         print("Check that the parameters match an existing simulation.")
@@ -40,9 +41,10 @@ if __name__ == "__main__":
     # load data for one frame, plot it, trash it, load the next
     for time, axis in zip(frame_times, axes):
         frame = int(time // delta_t)
+        shifted_frame = frame - int(frame // N_limit) * N_limit
         # counting is ones-based for the data
         r = np.load(f"r_data_{int(1 + frame//N_limit)}.npy")
-        axis.plot(r[0, :, frame], r[1, :, frame], color="black")
+        axis.plot(r[0, :, shifted_frame], r[1, :, shifted_frame], color="black")
         axis.axis("off")
         axis.set_title(
             f"t={time:.2f}",
@@ -60,6 +62,7 @@ if __name__ == "__main__":
 
     title = "time_series.eps"
     print(f"Figure saved as {title} ")
+    os.chdir(original_path)
     plt.savefig(
         title,
         pad_inches=0,

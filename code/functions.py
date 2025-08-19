@@ -736,6 +736,18 @@ def get_cusp_coordinates(i, processes, N_limit, time_steps_per_frame):
     print(
         f"Total time for finding the intersections : {perf_counter()-cusp_finding_start_time}"
     )
+
+    # Track the point of highest curvature when there are not self-intersections
+    count = 0
+    for scale_factor in cusp_coordinates[3, :]:
+        if scale_factor == float(1):
+            count += 1
+        else:
+            if count+1 < cusp_coordinates[3, :].size:
+                cusp_coordinates[3, :count+1] = cusp_coordinates[3, count+1]
+            break
+    
+
     return cusp_coordinates
 
 

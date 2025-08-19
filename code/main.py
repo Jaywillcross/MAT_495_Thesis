@@ -223,7 +223,7 @@ def main(
             total_time = perf_end_time - perf_start_time
 
             sys.stdout.flush()
-            sys.stdout.write(f"\rSimulation frames: {i+1}/{N} in {total_time:}s")
+            sys.stdout.write(f"\rSimulation frames: {i_unshifted+1} * N_limit}/{N} in {total_time:}s")
 
         number_of_saves += 1
         np.save(f"r_data_{number_of_saves}.npy", r)
@@ -358,11 +358,13 @@ def movie_maker(last_frame):
         # energy = energy
         # cusp coords = cusp coords
 
-        s = np.array(range(0, M)) * delta_s
-        t = (np.array(range(0, frame)) + (i-1) * N_limit) * delta_t
+        s = np.arange(0, M) * delta_s
+        t = np.arange(0, frame + (i-1) * N_limit) * delta_t
 
         # Cusp
         ax0.set_title(f"Frame: #{(i-1) * N_limit + frame}, Time:{((i-1) * N_limit + frame)*delta_t:.2f}")
+        ax0.axes.xaxis.set_visible(False)
+        ax0.axes.yaxis.set_visible(False)
         line00.set_data(pos[0, :], pos[1, :])  # Cusp
         line10.set_data(pos[0, :], pos[1, :])  # String evolution
         point10.set_data(
@@ -419,12 +421,12 @@ def movie_maker(last_frame):
         line11.set_data(s, vorticity)
 
         # Energy
-        # should use a 'combined energy'
         ax2.set_title(f"Energy vs time")
         ax2.set_xlim(0, N * delta_t)
         bound_2 = min(2 * energy[0], energy.max())
         ax2.set_ylim(0, 2 * bound_2)
-        line02.set_data(t, energy[:frame])
+        print(t.shape)
+        line02.set_data(t, energy[:frame + (i-1) * N_limit])
 
         # Sigmaxss
         # ax2.set_title(f"Tension times curvature squared")
@@ -505,7 +507,12 @@ def movie_maker(last_frame):
             r = np.load(f"r_data_{i}.npy")
             sigma = np.load(f"sigma_{i}.npy")
             # sigmaxss = np.load(f"sigmaxss_{i}.npy")
-            energy = np.load(f"energy_{i}.npy")
+            energy = np.concatenate([np.load(f"energy_{i}.npy") for i in range(1, 1+int(N/(N_limit-1)))])
+            # print(N)
+            # print(N_limit-1)
+            # print(range(1, 1+int(N/(N_limit-1))))
+            # print(energy.shape)
+            # quit()
             # make a combined energy function here, dont forget to rescale subsequent
             # energy chunks to the initial energy chunk
             # k = np.load(f"curvature_{i}.npy")
